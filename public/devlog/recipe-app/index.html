@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111e">
+<title>Restaurant Recipe: Get the Cost per Serving Right | Mauro Interactive</title><meta name="description" content="What we fixed in Restaurant Recipe &amp; Menu Management: portion costing, invoice dates, duplicate inventory imports, and phone layouts.">
+<link rel="canonical" href="https://maurointeractive.com/devlog/recipe-app/"><meta property="og:url" content="https://maurointeractive.com/devlog/recipe-app/"><meta property="og:title" content="Restaurant Recipe: Get the Cost per Serving Right"><meta property="og:description" content="What we fixed in Restaurant Recipe &amp; Menu Management: portion costing, invoice dates, duplicate inventory imports, and phone layouts.">
+<link rel="stylesheet" href="/assets/css/site.css"><link rel="stylesheet" href="/assets/css/devlog.css"><script src="/assets/js/devlog-reader.js" defer></script></head>
+<body><a class="skip-link" href="#main">Skip to main content</a>
+<header><a class="brand" href="/">MAURO<span>INTERACTIVE</span></a><nav aria-label="Primary"><a href="/">Home</a><a href="/games/">Games</a><a href="/software/">Software</a><a href="/nerveclock/">NERVECLOCK</a><a href="/devlog/">Devlog</a><a href="/contact/">Contact</a></nav></header>
+<main id="main"><p class="trail"><a href="/devlog/">Back to Devlog</a></p><article class="story" data-story>
+<p class="eyebrow">Restaurant Recipe &amp; Menu Management · Kitchen operations</p>
+<h1 data-read>Restaurant Recipe: Get the Cost per Serving Right</h1>
+<p class="lead" data-read>A kitchen tool has to get the small things right: a pound is sixteen ounces, an invoice date shouldn’t move, and adding stock twice should take more than a second tap.</p>
+<p class="byline">By Thomas Mauro · <time datetime="2026-12-06">December 6, 2026</time></p>
+<section class="reader" data-reader aria-label="Read-aloud controls">
+<div class="controls"><button class="btn" type="button" data-play>Read aloud</button><button class="btn secondary" type="button" data-stop disabled>Stop</button></div>
+<p class="muted">Uses an English voice available on your device. No account required.</p><p role="status" aria-live="polite"></p></section>
+<p data-read>I wanted one place to develop a recipe, calculate what a serving costs, and see what we have in stock. Recipe development only gets you halfway there if the ingredient price and quantity don’t line up.</p>
+<h2 data-read>Cost the recipe in the units the kitchen uses</h2>
+<p data-read>If potatoes cost $4 per pound and a four-serving recipe calls for eight ounces, the potatoes should contribute $2 to the batch, or 50 cents per serving. The app now converts compatible units before it does that math. If a price is missing or the units don’t match, it flags the gap instead of guessing.</p>
+<h2 data-read>Review an invoice before it changes inventory</h2>
+<p data-read>A scanned invoice is a draft to check, not a stock count to trust blindly. Once you save it, you can review the lines before adding them to inventory. I fixed a date bug that could show an invoice a day early in some time zones, and made retries safe for lines from the same saved invoice. Uploading the same invoice as a separate record is still something to watch for.</p>
+<h2 data-read>Make it usable away from the desk</h2>
+<p data-read>The desktop layout is handy when you’re comparing prices or scanning a long inventory list. On a phone, you need to be able to review an invoice or check a recipe without fighting the table. The new layout gives those controls room without taking the desktop tables away.</p>
+<p data-read>The updated app is live in a limited rollout. Existing accounts can sign in, but invoice scanning, recipe generation, and recipe improvements are not open to everyone yet.</p>
+<p><a class="btn" href="https://mauro-recipe-app.onrender.com/login">Sign in to Restaurant Recipe</a></p>
+<nav class="story-nav" aria-label="More about Restaurant Recipe"><a href="/software/#restaurant-recipe">See it on the Software page</a> · <a href="/devlog/">All devlog stories</a></nav>
+</article></main>
+<footer><p>© 2026 Mauro Interactive. Independent games and software.</p><a href="/privacy/">Privacy policies</a><a href="mailto:support@maurointeractive.com">Support</a><a href="mailto:privacy@maurointeractive.com">Privacy</a></footer>
+</body></html>
