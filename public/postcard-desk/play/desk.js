@@ -57,7 +57,23 @@ else {
   }
   game.append(cards);if(focus)h.focus();
  }
- function artwork(e){return el('img',null,{src:'exhibits/'+e.file,alt:''});}
+ function artwork(e){
+  const img=el('img',null,{src:'exhibits/'+e.file,alt:''});
+  const positions={'starlight-motel.png':[386,235,3.5],'marian-diner-photo.png':[1536*.74,1024*.24,-4]};
+  const spot=positions[e.file];
+  if(!spot)return img;
+  // Match the desktop composition in source pixels; the SVG scales with the photo.
+  const [x,y,s]=spot, ns='http://www.w3.org/2000/svg', plate=el('div',null,{class:'star-exhibit'});
+  const svgNode=(tag,attrs)=>{const node=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,v));return node;};
+  const svg=svgNode('svg',{class:'neon-overlay',viewBox:'0 0 1536 1024','aria-hidden':'true',focusable:'false'});
+  const group=svgNode('g',{transform:'translate('+x+' '+y+') scale('+s+' '+Math.abs(s)+')'});
+  const tails='M-61 14 C-43 3 -23 -3 8 -6 M-49 20 C-32 10 -14 5 7 2 M-35 23 C-22 16 -8 12 9 10';
+  const star=Array.from({length:10},(_,i)=>{const a=i*Math.PI/5-Math.PI/2,r=i%2===0?23:10;return (i===0?'M':'L')+(29+Math.cos(a)*r).toFixed(4)+' '+(Math.sin(a)*r).toFixed(4);}).join(' ')+' Z';
+  group.append(svgNode('path',{d:tails,fill:'none',stroke:'#203c42','stroke-width':'5','stroke-linecap':'round'}),
+   svgNode('path',{d:tails,fill:'none',stroke:'#ffca6c','stroke-width':'2.6','stroke-linecap':'round'}),
+   svgNode('path',{d:star,fill:'#203c42',stroke:'#ffca6c','stroke-width':'3.2'}));
+  svg.append(group);plate.append(img,svg);return plate;
+ }
  function showCase(){
   const m=cases[active], item=state.cases[active];
   game.replaceChildren();
