@@ -46,12 +46,12 @@ else {
  function actions(...items){const row=el('div',null,{class:'actions'});row.append(...items);return row;}
  function dialog(title, filler){const d=el('dialog',null,{'aria-label':title});const close=btn('Close',()=>d.close());d.append(el('h2',title),filler,close);d.onclose=()=>d.remove();document.body.append(d);d.showModal();close.focus();return d;}
  function caseList(focus=true){
-  active=null;game.replaceChildren();
+  active=null;deskAudio.setCase(null);game.replaceChildren();
   const h=focusHeading('Choose a case'), cards=el('div',null,{class:'cards'});
   for(const [id,m] of Object.entries(cases)){
    const c=el('article',null,{class:'card'});
    const stored=state.cases[id], verb=stored?.solved?'Revisit':stored?'Continue':'Open';
-   c.append(el('p',m.shelf,{class:'tag'}),el('h3',m.title),btn(verb+' '+m.title,()=>{active=id;if(!stored){state.cases[id]={values:[],solved:false};save();}showCase();},true));
+   c.append(el('p',m.shelf,{class:'tag'}),el('h3',m.title),btn(verb+' '+m.title,()=>{active=id;deskAudio.setCase(id);deskAudio.cue("envelope");if(!stored){state.cases[id]={values:[],solved:false};save();}showCase();},true));
    if(stored)c.append(actions(btn('Start over: '+m.title,()=>{const body=el('div',null);body.append(el('p','This clears only this case’s findings. Your text size and the other case stay saved.'));const d=dialog('Start this case over?',body);body.append(actions(btn('Clear this case',()=>{delete state.cases[id];save();d.close();caseList();},true)));})));
    cards.append(c);
   }
@@ -61,7 +61,7 @@ else {
  function showCase(){
   const m=cases[active], item=state.cases[active];
   game.replaceChildren();
-  game.append(actions(btn('Back to the desk',()=>caseList())));
+  game.append(actions(btn('Back to the desk',()=>{deskAudio.cue('paper');caseList();})));
   const h=focusHeading(m.title);
   game.append(el('p',m.shelf,{class:'tag'}),el(m.by?'blockquote':'p',m.intro));
   if(m.by)game.append(el('p',m.by));
@@ -72,10 +72,10 @@ else {
    for(const e of m.evidence){
     const fig=el('figure',null,{class:'card'});const cap=el('figcaption',null);
     cap.append(el('h3',e.title),el('p',e.description));
-    fig.append(artwork(e),cap,btn('Enlarge '+e.title.toLowerCase(),()=>{const content=el('div',null);content.append(artwork(e),el('p',e.description));dialog(e.title,content);}));
+    fig.append(artwork(e),cap,btn('Enlarge '+e.title.toLowerCase(),()=>{deskAudio.cue('paper');const content=el('div',null);content.append(artwork(e),el('p',e.description));dialog(e.title,content);}));
     exhibit.append(fig);
    }game.append(exhibit);
-  }else for(const e of m.evidence){const details=el('details',null); details.append(el('summary',e.title));for(const line of e.body.split('\n\n'))details.append(el('p',line));game.append(details);}
+  }else for(const e of m.evidence){const details=el('details',null); details.append(el('summary',e.title)); details.ontoggle=()=>{if(details.open)deskAudio.cue('paper');};for(const line of e.body.split('\n\n'))details.append(el('p',line));game.append(details);}
   if(!item.solved){
    game.append(el('h3','Your findings'));
    const form=el('form',null), feedback=el('p','',{role:'status'});
@@ -84,13 +84,13 @@ else {
     for(const [id,title] of opts){const label=el('label',null);const radio=el('input',null,{type:'radio',name:'q'+index,value:id});radio.checked=item.values[index]===id;radio.onchange=()=>{item.values[index]=id;save();feedback.textContent='';};label.append(radio,el('span',title));f.append(label);}form.append(f);
    });
    const submit=el('button','File your findings',{type:'submit',class:'primary'});form.append(actions(submit),feedback);
-   form.onsubmit=(event)=>{event.preventDefault();const result=assess(m,item.values);if(result==='correct'){item.solved=true;save();showReport();}else feedback.textContent=result==='incorrect'?m.hint:'Choose one answer in each group before filing.';};
+   form.onsubmit=(event)=>{event.preventDefault();const result=assess(m,item.values);if(result==='correct'){item.solved=true;save();deskAudio.cue('solved');showReport();}else feedback.textContent=result==='incorrect'?m.hint:'Choose one answer in each group before filing.';};
    game.append(form);
   } h.focus();
  }
  function showReport(){
   const m=cases[active];game.replaceChildren();
-  game.append(actions(btn('Back to the desk',()=>caseList()),btn('Review the evidence',showCase)));
+  game.append(actions(btn('Back to the desk',()=>{deskAudio.cue('paper');caseList();}),btn('Review the evidence',()=>{deskAudio.cue('paper');showCase();})));
   const h=focusHeading(m.report);
   game.append(el('p','Case filed',{class:'tag'}),el('p',m.resolution,{class:'card'}));h.focus();
  }
