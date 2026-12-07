@@ -20,3 +20,5 @@ fieldset+fieldset{margin-top:1rem}legend{font-weight:bold}form label{display:fle
 input[type=radio]{width:1.1em;height:1.1em;flex:0 0 auto;accent-color:var(--ink)}
 :focus-visible{outline:3px solid var(--seal);outline-offset:4px}[tabindex="-1"]:focus{outline:none}
 blockquote{border-inline-start:4px solid var(--rule);margin-inline:0;padding-inline-start:.9em;font-family:Georgia,serif}
+
+.settings button[aria-pressed="true"]{background:var(--ink);color:#fff}#audio-status:empty{display:none}
