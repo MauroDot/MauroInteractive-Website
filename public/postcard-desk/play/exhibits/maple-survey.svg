@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 550" role="img" aria-labelledby="title desc">
+<title id="title">Maple Street frontage survey</title><desc id="desc">Juniper Motor Court is north of Maple. Bellwether and Union have north-facing windows; Clover has an east-facing window on Oak.</desc>
+<defs><pattern id="paper" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#dfd4b5" stroke-width="1"/></pattern></defs>
+<rect width="800" height="550" fill="#f4ecd6"/><rect x="18" y="18" width="764" height="514" fill="url(#paper)" stroke="#6b5b43"/>
+<path d="M35 235H765M654 105V480" fill="none" stroke="#d5c3a5" stroke-width="74"/>
+<path d="M35 235H765M654 105V480" fill="none" stroke="#826e55" stroke-width="2" stroke-dasharray="8 12"/>
+<g fill="#293d39" font-family="Georgia,serif"><text x="42" y="70" font-size="32">Maple Street frontage survey</text><text x="42" y="100" font-size="20">Newspaper reference map · not to scale</text><text x="45" y="247" font-size="25">Maple Street</text><text x="660" y="400" font-size="24" transform="rotate(-90 660 400)">Oak Street</text><text x="716" y="84" font-size="24">N ↑</text></g>
+<g fill="#fff8e7" stroke="#655944" stroke-width="2"><rect x="218" y="119" width="330" height="66"/><rect x="83" y="302" width="193" height="110"/><rect x="304" y="302" width="145" height="110"/><rect x="470" y="302" width="137" height="110"/></g>
+<path d="M99 302H259M316 302H437M607 328V395" stroke="#165650" stroke-width="9"/>
+<path d="M361 184L173 297M361 184L376 297" fill="none" stroke="#8a4c2f" stroke-width="2" stroke-dasharray="6 7"/>
+<g fill="#293d39" font-family="system-ui,sans-serif" font-size="21"><text x="233" y="147">Juniper Motor Court</text><text x="233" y="172">Sign on Maple frontage</text><text x="96" y="350">Bellwether Diner</text><text x="96" y="381">20 Maple</text><text x="317" y="350">Union Lunch</text><text x="317" y="381">24 Maple</text><text x="481" y="350">Clover Diner</text><text x="481" y="381">2 Oak</text><text x="76" y="477">━━ Front window</text><text x="332" y="477">┄┄ View of motel sign</text></g>
+</svg>
