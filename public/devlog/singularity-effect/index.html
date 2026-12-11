@@ -29,7 +29,7 @@
     <p class="lead">From a Unity black hole experiment to an Unreal Engine space sandbox.</p>
     <p class="byline">Thomas Mauro &middot; <time datetime="2026-12-11">December 11, 2026</time></p>
     <figure class="tse-hero"><a href="media/03-observatory.webp"><img src="media/03-observatory.webp" width="1440" height="810" alt="A bright orange accretion disk bends around the central shadow of Cygnus against a purple starfield."></a></figure>
-    <nav class="tse-jump" aria-label="In this devlog"><a href="#origins">Unity origins</a><a href="#gravity">What changed</a><a href="#footage">Gameplay footage</a></nav>
+    <nav class="tse-jump" aria-label="In this devlog"><a href="#cosmic-sandbox">Latest: Cosmic Sandbox</a><a href="#origins">Unity origins</a><a href="#gravity">What changed</a><a href="#footage">Gameplay footage</a></nav>
     <h2 id="origins">2023: I just wanted to make a black hole</h2>
     <p>The original started in Unity. At first I just wanted a black hole to look at. Then I added a ship, a gravity slider, and objects that responded when I turned it up. Flying into the core could throw you somewhere else, and warp got you back faster. That experiment became one of my favorite things I&rsquo;ve made.</p>
     <h3>From the original Unity project</h3>
@@ -57,6 +57,21 @@
       <figcaption><strong>Celestial Lab</strong> &middot; 7:34<br>Trying the gravity and visual controls, then switching to a stellar system and following the planets. This recording is silent. <a href="media/celestial-lab.mp4">Open recording</a></figcaption>
     </figure>
     <p>The remake is still in private development. I&rsquo;ll keep this journal going as the project grows, including what changes and what I learn along the way.</p>
+    <section id="cosmic-sandbox" aria-labelledby="cosmic-sandbox-title">
+      <p class="eyebrow">Entry 02 &middot; <time datetime="2026-12-11">December 11, 2026</time></p>
+      <h2 id="cosmic-sandbox-title">Building an experiment in the Cosmic Sandbox</h2>
+      <p>I wanted to be able to set up a new experiment without rebuilding the level. In the Cosmic Sandbox, I can add a star, planet, moon or black hole while flying, then change its mass, starting position or velocity and see what happens next.</p>
+      <p>One test starts with Cygnus and a fixed probe. Doubling Cygnus&rsquo;s gravitational parameter nearly doubled the pull at the probe without snapping the orbiters onto fresh paths. In the twin experiment, I move the blue black hole, Vesper, and both sources keep contributing to the same field. The rings in the pictures are an artistic effect; the sandbox&rsquo;s orbits use a simplified gravity model.</p>
+      <figure><a href="media/cosmic-sandbox/mass-controls.webp"><img src="media/cosmic-sandbox/mass-controls.webp" width="1920" height="540" loading="lazy" alt="The mass and gravity controls beside Cygnus, with orbiting bodies in the background."></a><figcaption>The mass controls change the field without resetting an orbit.</figcaption></figure>
+      <figure><a href="media/cosmic-sandbox/twin-singularities.webp"><img src="media/cosmic-sandbox/twin-singularities.webp" width="1920" height="540" loading="lazy" alt="A smaller blue black hole beside a larger orange one, with nearby planets."></a><figcaption>Twin Singularities: Cygnus and Vesper can be configured separately.</figcaption></figure>
+      <figure><a href="media/cosmic-sandbox/moving-source.webp"><img src="media/cosmic-sandbox/moving-source.webp" width="1920" height="540" loading="lazy" alt="The twin black hole experiment as Vesper moves and field diagnostics follow the live simulation."></a><figcaption>Moving Vesper moves the source of its gravity as well as its image.</figcaption></figure>
+      <h3>Walk through the test</h3>
+      <figure>
+        <video controls playsinline preload="none" poster="media/cosmic-sandbox/twin-singularities.webp" aria-label="Cosmic Sandbox development test walkthrough" width="1920" height="1080"><source src="media/cosmic-sandbox/sandbox-test-walkthrough.mp4" type="video/mp4"></video>
+        <figcaption>Actual Windows development gameplay, cut in test order. I start with the gravity controls, then add bodies, set a black hole in motion, change the simulation clock, and restore a saved experiment. <a href="media/cosmic-sandbox/sandbox-test-walkthrough.mp4">Open walkthrough</a></figcaption>
+      </figure>
+      <p>The Unreal remake remains in private development.</p>
+    </section>
   </article>
   <p class="story-nav"><a href="/devlog/">&larr; Back to the Mauro Interactive devlog</a></p>
 </main>
