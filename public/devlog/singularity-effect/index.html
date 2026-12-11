@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07111e">
+  <title>The Singularity Effect: From Unity to Unreal | Mauro Interactive Devlog</title>
+  <meta name="description" content="Thomas Mauro revisits his original Unity black hole sandbox in Unreal Engine, with early screenshots and two gameplay recordings.">
+  <link rel="canonical" href="https://maurointeractive.com/devlog/singularity-effect/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The Singularity Effect: From Unity to Unreal">
+  <meta property="og:description" content="From a first experiment with gravity to the Black Hole Observatory and the Celestial Lab.">
+  <meta property="og:url" content="https://maurointeractive.com/devlog/singularity-effect/">
+  <meta property="og:image" content="https://maurointeractive.com/devlog/singularity-effect/media/share.jpg">
+  <meta property="og:image:alt" content="Cygnus and its bright accretion disk in The Singularity Effect">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/devlog.css">
+  <link rel="stylesheet" href="story.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/mi-32.png">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header><a class="brand" href="/">MAURO<span>INTERACTIVE</span></a><nav aria-label="Primary"><a href="/">Home</a><a href="/games/">Games</a><a href="/software/">Software</a><a href="/nerveclock/">NERVECLOCK</a><a href="/devlog/" aria-current="true">Devlog</a><a href="/contact/">Contact</a></nav></header>
+<main id="main" class="story tse-story">
+  <article>
+    <p class="eyebrow">Development journal &middot; Entry 01</p>
+    <h1>The Singularity Effect</h1>
+    <p class="lead">From a Unity black hole experiment to an Unreal Engine space sandbox.</p>
+    <p class="byline">Thomas Mauro &middot; <time datetime="2026-12-11">December 11, 2026</time></p>
+    <figure class="tse-hero"><a href="media/03-observatory.webp"><img src="media/03-observatory.webp" width="1440" height="810" alt="A bright orange accretion disk bends around the central shadow of Cygnus against a purple starfield."></a></figure>
+    <nav class="tse-jump" aria-label="In this devlog"><a href="#origins">Where it started</a><a href="#gravity">What changed</a><a href="#footage">Gameplay footage</a></nav>
+    <h2 id="origins">I just wanted to make a black hole</h2>
+    <p>The original started in Unity. At first I just wanted a black hole to look at. Then I added a ship, a gravity slider, and objects that responded when I turned it up. Flying into the core could throw you somewhere else, and warp got you back faster. That experiment became one of my favorite things I&rsquo;ve made. <a href="https://maurodot.itch.io/singularity-effect">The original Unity version is still on itch.io.</a></p>
+    <p>The Unreal remake started with a bare test map and a placeholder singularity. I wanted to get the feel of flying right before building the view around it: six-axis movement, assisted and inertial flight, pilot and chase cameras, and controls that work with a gamepad as well as a mouse and keyboard.</p>
+    <div class="tse-pair">
+      <figure><a href="media/01-foundation.webp"><img src="media/01-foundation.webp" width="1280" height="720" loading="lazy" alt="Early Unreal development build in the stripped-back Foundation test map."></a><figcaption>Foundation: the first private Windows build, before the Observatory.</figcaption></figure>
+      <figure><a href="media/02-survey-scout.webp"><img src="media/02-survey-scout.webp" width="1280" height="720" loading="lazy" alt="Early Survey Scout spacecraft in chase view against a deep-space backdrop."></a><figcaption>Flight and camera testing with the temporary Survey Scout.</figcaption></figure>
+    </div>
+    <h2 id="gravity">Making gravity change what happens</h2>
+    <p>The Observatory gave Cygnus its bright accretion disk and the warped starfield around it. In the Celestial Lab, I wanted changing the black hole&rsquo;s mass to do something you could see. In the current Cygnus scene, increasing the mass changes how the planets move. Push it far enough and you can watch Ashfall fall in. You can keep the camera on a planet while continuing to fly the ship independently.</p>
+    <p>The ship starts with experimental anti-gravity enabled. Switch it off to feel the pull without touching the throttle. The planets keep responding either way. This is a game simulation: the Cygnus scene models orbits around a central body, while the lensing is a visual approximation.</p>
+    <figure><a href="media/04-cygnus-orbits.webp"><img src="media/04-cygnus-orbits.webp" width="1920" height="540" loading="lazy" alt="The Celestial Lab following the planet Ashfall, with Cygnus and its warped accretion disk in view."></a><figcaption>Current Windows build: camera focus tracks Ashfall without steering the ship.</figcaption></figure>
+    <h2 id="footage">Two recordings from the Windows builds</h2>
+    <figure>
+      <video controls playsinline preload="none" poster="media/03-observatory.webp" aria-label="Black Hole Observatory gameplay" width="1440" height="810"><source src="media/observatory.mp4" type="video/mp4"></video>
+      <figcaption><strong>Black Hole Observatory</strong> &middot; 1:44<br>Changing how Cygnus looks and flying in for a close pass. <a href="media/observatory.mp4">Open recording</a></figcaption>
+    </figure>
+    <figure>
+      <video controls playsinline preload="none" poster="media/05-celestial-lab.webp" aria-label="Celestial Lab gameplay" width="1440" height="810"><source src="media/celestial-lab.mp4" type="video/mp4"></video>
+      <figcaption><strong>Celestial Lab</strong> &middot; 7:34<br>Trying the gravity and visual controls, then switching to a stellar system and following the planets. This recording is silent. <a href="media/celestial-lab.mp4">Open recording</a></figcaption>
+    </figure>
+    <p>The remake is still in private development. I&rsquo;ll keep this journal going as the project grows, including what changes and what I learn along the way.</p>
+  </article>
+  <p class="story-nav"><a href="/devlog/">&larr; Back to the Mauro Interactive devlog</a></p>
+</main>
+<footer><p>&copy; 2026 Mauro Interactive. Independent games and software.</p><a href="/privacy/">Privacy policies</a><a href="mailto:support@maurointeractive.com">Support</a><a href="mailto:privacy@maurointeractive.com">Privacy</a></footer>
+</body>
+</html>
