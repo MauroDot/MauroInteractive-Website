@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#07111e">
   <title>The Singularity Effect: From Unity to Unreal | Mauro Interactive Devlog</title>
-  <meta name="description" content="Thomas Mauro revisits his original Unity black hole sandbox in Unreal Engine, with early screenshots and two gameplay recordings.">
+  <meta name="description" content="Thomas Mauro revisits his original Unity black hole sandbox in Unreal Engine, with gameplay recordings of the Cosmic Sandbox and four spacecraft cameras.">
   <link rel="canonical" href="https://maurointeractive.com/devlog/singularity-effect/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="The Singularity Effect: From Unity to Unreal">
-  <meta property="og:description" content="From a first experiment with gravity to the Black Hole Observatory and the Celestial Lab.">
+  <meta property="og:description" content="From a Unity gravity experiment to an interactive Unreal sandbox with four spacecraft cameras.">
   <meta property="og:url" content="https://maurointeractive.com/devlog/singularity-effect/">
   <meta property="og:image" content="https://maurointeractive.com/devlog/singularity-effect/media/share.jpg">
   <meta property="og:image:alt" content="Cygnus and its bright accretion disk in The Singularity Effect">
@@ -29,7 +29,7 @@
     <p class="lead">From a Unity black hole experiment to an Unreal Engine space sandbox.</p>
     <p class="byline">Thomas Mauro &middot; <time datetime="2026-12-11">December 11, 2026</time></p>
     <figure class="tse-hero"><a href="media/03-observatory.webp"><img src="media/03-observatory.webp" width="1440" height="810" alt="A bright orange accretion disk bends around the central shadow of Cygnus against a purple starfield."></a></figure>
-    <nav class="tse-jump" aria-label="In this devlog"><a href="#cosmic-sandbox">Latest: Cosmic Sandbox</a><a href="#origins">Unity origins</a><a href="#gravity">What changed</a><a href="#footage">Gameplay footage</a></nav>
+    <nav class="tse-jump" aria-label="In this devlog"><a href="#spacecraft-cameras">Latest: Spacecraft cameras</a><a href="#cosmic-sandbox">Cosmic Sandbox</a><a href="#origins">Unity origins</a><a href="#gravity">What changed</a><a href="#footage">Gameplay footage</a></nav>
     <h2 id="origins">2023: I just wanted to make a black hole</h2>
     <p>The original started in Unity. At first I just wanted a black hole to look at. Then I added a ship, a gravity slider, and objects that responded when I turned it up. Flying into the core could throw you somewhere else, and warp got you back faster. That experiment became one of my favorite things I&rsquo;ve made.</p>
     <h3>From the original Unity project</h3>
@@ -86,6 +86,22 @@
       </details>
       <p>The Unreal remake remains in private development.</p>
     </section>
+    <section id="spacecraft-cameras" aria-labelledby="spacecraft-cameras-title">
+      <p class="eyebrow">Entry 03 &middot; <time datetime="2026-12-11">December 11, 2026</time></p>
+      <h2 id="spacecraft-cameras-title">Four ways to fly the Survey Scout</h2>
+      <p>I wanted to keep the open Pilot and external Chase views, but also see the universe from the bow and from inside the ship. Hood keeps the nose in frame on a close pass. Cockpit puts you behind the canopy and lets you look out either side without turning the ship.</p>
+      <figure><video controls playsinline preload="none" poster="media/spacecraft-cameras/cockpit.webp" aria-label="Spacecraft camera gameplay walkthrough" width="1920" height="1080"><source src="media/spacecraft-cameras/camera-walkthrough.mp4" type="video/mp4"><track kind="chapters" src="media/spacecraft-cameras/chapters.vtt" srclang="en" label="Camera chapters" default></video>
+      <figcaption>Actual Windows gameplay, 0:48. Watch the heading and speed stay steady as the view moves. The video is silent with on-screen notes. <a href="media/spacecraft-cameras/camera-walkthrough.mp4">Open video</a>.</figcaption></figure>
+      <div class="tse-pair">
+        <figure><a href="media/spacecraft-cameras/pilot.webp"><img src="media/spacecraft-cameras/pilot.webp" width="1920" height="1080" loading="lazy" alt="Open Pilot view of Cygnus"></a><figcaption><strong>Pilot:</strong> Open first person for a clear view ahead.</figcaption></figure>
+        <figure><a href="media/spacecraft-cameras/chase.webp"><img src="media/spacecraft-cameras/chase.webp" width="1920" height="1080" loading="lazy" alt="Survey Scout seen from behind with Cygnus ahead"></a><figcaption><strong>Chase:</strong> An external view that follows the ship.</figcaption></figure>
+        <figure><a href="media/spacecraft-cameras/hood.webp"><img src="media/spacecraft-cameras/hood.webp" width="1920" height="1080" loading="lazy" alt="The Scout nose visible below Cygnus"></a><figcaption><strong>Hood:</strong> A bow-mounted view with part of the hull in frame.</figcaption></figure>
+        <figure><a href="media/spacecraft-cameras/cockpit.webp"><img src="media/spacecraft-cameras/cockpit.webp" width="1920" height="1080" loading="lazy" alt="Cygnus viewed through the cockpit canopy"></a><figcaption><strong>Cockpit:</strong> A seated view through a temporary canopy.</figcaption></figure>
+        <figure><a href="media/spacecraft-cameras/cockpit-right.webp"><img src="media/spacecraft-cameras/cockpit-right.webp" width="1920" height="1080" loading="lazy" alt="Looking through the right-side cockpit window"></a><figcaption><strong>Head-look:</strong> Looking right from the same seat. The ship does not turn with your view.</figcaption></figure>
+      </div>
+      <p>Celestial observation is still separate: you can lock the view on a body and keep flying. The cockpit geometry is temporary, and the playable build remains private.</p>
+    </section>
+
   </article>
   <p class="story-nav"><a href="/devlog/">&larr; Back to the Mauro Interactive devlog</a></p>
 </main>
