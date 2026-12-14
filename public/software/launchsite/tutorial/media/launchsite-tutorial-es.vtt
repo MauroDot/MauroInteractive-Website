@@ -1,0 +1,135 @@
+WEBVTT
+
+00:00:00.120 --> 00:00:01.600
+[Suena una campanilla suave]
+
+00:00:02.000 --> 00:00:06.005
+Vamos a crear desde cero el sitio web de un
+pequeño negocio.
+
+00:00:06.005 --> 00:00:11.506
+Para este ejemplo usaremos Cedar Finch Bicycle
+Repair, un taller de bicicletas ficticio en
+
+00:00:11.506 --> 00:00:12.760
+Tulsa.
+
+00:00:12.760 --> 00:00:14.063
+Empecemos por lo básico.
+
+00:00:14.063 --> 00:00:18.901
+Escribe el nombre de tu negocio, a qué te
+dedicas y en qué zona trabajas.
+
+00:00:18.901 --> 00:00:21.855
+Luego agrega tus servicios, uno por uno.
+
+00:00:21.855 --> 00:00:26.250
+En este taller reparamos llantas ponchadas y
+hacemos ajustes generales.
+
+00:00:26.250 --> 00:00:29.800
+Explica en palabras sencillas qué incluye cada
+servicio.
+
+00:00:29.800 --> 00:00:34.870
+Ahora cuéntale a LaunchSite quiénes son tus
+clientes y qué distingue a tu negocio.
+
+00:00:34.870 --> 00:00:40.525
+Elegimos un tono cercano y pusimos «Solicitar
+una cotización» como la acción principal.
+
+00:00:40.525 --> 00:00:45.439
+Si tienes fotos de tus trabajos o reseñas
+reales de clientes, puedes agregarlas.
+
+00:00:45.439 --> 00:00:48.360
+En este ejemplo saltaremos esos pasos.
+
+00:00:48.360 --> 00:00:51.620
+Antes de generar el sitio, comparemos algunos
+diseños.
+
+00:00:51.620 --> 00:00:54.728
+Conversion destaca las razones para
+contratarte.
+
+00:00:54.728 --> 00:00:57.467
+Showcase da más espacio a las imágenes.
+
+00:00:57.467 --> 00:01:01.019
+Directory permite encontrar los servicios de
+un vistazo.
+
+00:01:01.019 --> 00:01:06.408
+En los ejemplos también puedes comparar el
+azul frío de Summit Ridge con los tonos
+cálidos de
+
+00:01:06.408 --> 00:01:07.524
+Juniper and Kiln.
+
+00:01:07.524 --> 00:01:12.240
+Para nuestro taller voy a elegir el estilo
+Friendly y el diseño Directory.
+
+00:01:12.240 --> 00:01:16.408
+Revisa los datos y selecciona Save project
+para guardar el borrador.
+
+00:01:16.408 --> 00:01:20.874
+Luego elige Generate website content para
+generar el contenido.
+
+00:01:20.874 --> 00:01:24.968
+Abre Preview website y mira la página como si
+fueras un cliente.
+
+00:01:24.968 --> 00:01:26.906
+¿Queda claro qué hace el taller?
+
+00:01:26.906 --> 00:01:30.189
+¿Es fácil encontrar un servicio y pedir una
+cotización?
+
+00:01:30.189 --> 00:01:33.100
+La vista previa no publica el sitio.
+
+00:01:33.100 --> 00:01:34.629
+Ahora abre Payments.
+
+00:01:34.629 --> 00:01:39.499
+Para aceptar tarjetas con Stripe, LaunchSite
+requiere un plan Starter o Business.
+
+00:01:39.499 --> 00:01:45.186
+Si tu plan lo permite, empieza en Stripe card
+payments y completa la configuración en
+Stripe.
+
+00:01:45.186 --> 00:01:50.301
+Cuando tu cuenta esté lista, puedes crear un
+cobro por un monto fijo, pedir un anticipo o
+
+00:01:50.301 --> 00:01:52.629
+dejar que el cliente ingrese el monto.
+
+00:01:52.629 --> 00:01:56.820
+Con el plan gratuito, puedes usar un enlace de
+pago de tu proveedor.
+
+00:01:56.820 --> 00:02:00.957
+Como este taller es ficticio, no vamos a
+conectar Stripe ni a cobrar nada.
+
+00:02:00.957 --> 00:02:05.520
+Cuando tu propio sitio esté listo, vuelve al
+proyecto y selecciona Publish site para
+
+00:02:05.520 --> 00:02:06.680
+publicarlo.
+
+00:02:08.120 --> 00:02:09.780
+[Campanilla final]
+

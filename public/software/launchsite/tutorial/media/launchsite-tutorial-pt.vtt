@@ -1,0 +1,139 @@
+WEBVTT
+
+00:00:00.120 --> 00:00:01.600
+[Toque suave de abertura]
+
+00:00:02.000 --> 00:00:06.722
+Vamos criar do zero um site para um pequeno
+negócio usando o LaunchSite.
+
+00:00:06.722 --> 00:00:13.170
+O nosso exemplo é a Cedar Finch Bicycle
+Repair, uma oficina de bicicletas fictícia em
+Tulsa.
+
+00:00:13.170 --> 00:00:18.188
+Comece pelo básico: informe o nome da empresa,
+o que ela faz e onde atende.
+
+00:00:18.188 --> 00:00:21.120
+Depois, cadastre os serviços um por um.
+
+00:00:21.120 --> 00:00:26.188
+Na nossa oficina, fazemos conserto de pneu
+furado e revisão básica da bicicleta.
+
+00:00:26.188 --> 00:00:29.890
+Explique em linguagem simples o que cada
+serviço inclui.
+
+00:00:29.890 --> 00:00:34.700
+Agora conte ao LaunchSite quem são seus
+clientes e o que diferencia seu negócio.
+
+00:00:34.700 --> 00:00:39.723
+A gente escolheu um tom próximo e colocou
+“Pedir orçamento” como a ação principal.
+
+00:00:39.723 --> 00:00:45.136
+Se você tiver fotos dos seus trabalhos ou
+avaliações reais de clientes, pode
+adicioná-las.
+
+00:00:45.136 --> 00:00:48.360
+Neste exemplo, vamos pular essas duas etapas.
+
+00:00:48.360 --> 00:00:51.432
+Antes de gerar o site, compare alguns layouts.
+
+00:00:51.432 --> 00:00:55.015
+O Conversion destaca os motivos para contratar
+a empresa.
+
+00:00:55.015 --> 00:00:57.841
+O Showcase dá mais espaço para fotos.
+
+00:00:57.841 --> 00:01:01.861
+Já o Directory deixa a lista de serviços fácil
+de consultar.
+
+00:01:01.861 --> 00:01:07.962
+Para comparar cores, veja o azul frio do
+exemplo Summit Ridge e os tons quentes de
+argila e creme
+
+00:01:07.962 --> 00:01:09.909
+do Juniper and Kiln.
+
+00:01:09.909 --> 00:01:15.120
+Para a nossa oficina de bairro, vamos escolher
+o estilo Friendly e o layout Directory.
+
+00:01:15.120 --> 00:01:19.285
+Confira os dados e selecione Save project para
+salvar o rascunho.
+
+00:01:19.285 --> 00:01:22.577
+Depois, clique em Generate website content.
+
+00:01:22.577 --> 00:01:26.856
+Abra Preview website e veja a página com os
+olhos de um cliente.
+
+00:01:26.856 --> 00:01:31.601
+Dá para entender o que a oficina faz,
+encontrar um serviço e pedir um orçamento?
+
+00:01:31.601 --> 00:01:34.280
+A prévia não coloca o site no ar.
+
+00:01:34.280 --> 00:01:35.923
+Agora abra Payments.
+
+00:01:35.923 --> 00:01:41.252
+Para aceitar cartões com Stripe no LaunchSite,
+você precisa do plano Starter ou Business, e
+sua
+
+00:01:41.252 --> 00:01:44.563
+empresa precisa atender aos requisitos da
+Stripe.
+
+00:01:44.563 --> 00:01:49.914
+Se a opção estiver disponível, comece na seção
+Stripe card payments e conclua a configuração
+na
+
+00:01:49.914 --> 00:01:50.994
+Stripe.
+
+00:01:50.994 --> 00:01:55.936
+Com a conta pronta, você pode definir um preço
+fixo, pedir um sinal ou deixar o cliente
+
+00:01:55.936 --> 00:01:57.217
+informar o valor.
+
+00:01:57.217 --> 00:02:02.080
+No plano gratuito, dá para usar um link de
+pagamento hospedado pelo seu provedor.
+
+00:02:02.080 --> 00:02:06.839
+Como a oficina é fictícia, não vamos conectar
+a Stripe nem receber pagamentos.
+
+00:02:06.839 --> 00:02:11.981
+Quando o seu site estiver pronto, volte ao
+projeto e selecione Publish site para colocar
+o
+
+00:02:11.981 --> 00:02:13.260
+site no ar.
+
+00:02:13.260 --> 00:02:16.900
+Se ficar com alguma dúvida, fale com o suporte
+do LaunchSite.
+
+00:02:17.536 --> 00:02:19.196
+[Toque de encerramento]
+

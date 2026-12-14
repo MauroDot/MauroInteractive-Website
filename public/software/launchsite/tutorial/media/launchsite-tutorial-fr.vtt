@@ -1,0 +1,151 @@
+WEBVTT
+
+00:00:00.120 --> 00:00:01.600
+[Son doux d’ouverture]
+
+00:00:02.000 --> 00:00:05.976
+Créons de zéro un site pour une petite
+entreprise avec LaunchSite.
+
+00:00:05.976 --> 00:00:09.371
+Notre exemple s’appelle Cedar Finch Bicycle
+Repair.
+
+00:00:09.371 --> 00:00:13.110
+C’est un atelier de réparation de vélos fictif
+à Tulsa.
+
+00:00:13.110 --> 00:00:18.075
+Commencez par les informations essentielles :
+le nom de votre entreprise, votre activité et
+votre
+
+00:00:18.075 --> 00:00:19.826
+zone d’intervention.
+
+00:00:19.826 --> 00:00:23.071
+Ajoutez ensuite vos services un par un.
+
+00:00:23.071 --> 00:00:26.639
+Ici, on répare les crevaisons et on propose
+des révisions de vélo.
+
+00:00:26.639 --> 00:00:30.070
+Expliquez simplement ce que comprend chaque
+service.
+
+00:00:30.070 --> 00:00:34.730
+Indiquez ensuite à LaunchSite qui sont vos
+clients et ce qui distingue votre entreprise.
+
+00:00:34.730 --> 00:00:40.475
+Pour notre atelier, on choisit un ton
+accessible et on met en avant l’action «
+Demander un devis
+
+00:00:40.475 --> 00:00:41.125
+».
+
+00:00:41.125 --> 00:00:44.577
+Vous pouvez ajouter des photos de vos
+réalisations et de vrais avis clients.
+
+00:00:44.577 --> 00:00:47.480
+Pour cette démo, on passe ces deux étapes.
+
+00:00:47.480 --> 00:00:50.958
+Avant de générer le site, comparez plusieurs
+mises en page.
+
+00:00:50.958 --> 00:00:54.572
+Conversion présente d’abord les bonnes raisons
+de faire appel à vous.
+
+00:00:54.572 --> 00:00:57.309
+Showcase laisse plus de place aux images.
+
+00:00:57.309 --> 00:01:00.631
+Directory permet de repérer rapidement les
+services.
+
+00:01:00.631 --> 00:01:06.902
+Côté couleurs, comparez le bleu froid de
+Summit Ridge aux teintes chaudes et naturelles
+de
+
+00:01:06.902 --> 00:01:07.552
+Juniper and Kiln.
+
+00:01:07.552 --> 00:01:12.470
+Pour notre atelier de quartier, on retient le
+style Friendly et la mise en page Directory.
+
+00:01:12.470 --> 00:01:17.325
+Relisez vos informations et cliquez sur Save
+project pour enregistrer le brouillon.
+
+00:01:17.325 --> 00:01:20.574
+Sélectionnez ensuite Generate website content.
+
+00:01:20.574 --> 00:01:24.658
+Ouvrez Preview website et regardez le site
+comme le ferait un client.
+
+00:01:24.658 --> 00:01:26.865
+L’activité de l’atelier est-elle claire ?
+
+00:01:26.865 --> 00:01:29.999
+Est-il facile de trouver un service et de
+demander un devis ?
+
+00:01:29.999 --> 00:01:32.470
+L’aperçu ne publie pas le site.
+
+00:01:32.470 --> 00:01:34.165
+Ouvrez maintenant Payments.
+
+00:01:34.165 --> 00:01:38.927
+Pour accepter les cartes avec Stripe,
+LaunchSite exige une formule Starter ou
+Business, et votre
+
+00:01:38.927 --> 00:01:41.569
+entreprise doit être admissible à Stripe.
+
+00:01:41.569 --> 00:01:45.661
+Si l’option est disponible, commencez dans
+Stripe card payments et terminez la
+
+00:01:45.661 --> 00:01:47.381
+configuration chez Stripe.
+
+00:01:47.381 --> 00:01:52.042
+Une fois le compte prêt, vous pouvez proposer
+un prix fixe, demander un acompte ou laisser
+le
+
+00:01:52.042 --> 00:01:53.786
+client saisir le montant.
+
+00:01:53.786 --> 00:01:57.994
+Avec la formule gratuite, vous pouvez utiliser
+un lien de paiement hébergé par votre
+
+00:01:57.994 --> 00:01:59.120
+prestataire.
+
+00:01:59.120 --> 00:02:03.534
+Notre atelier est fictif : on ne connecte donc
+pas Stripe et on n’encaisse rien.
+
+00:02:03.534 --> 00:02:08.533
+Quand votre propre site est prêt, retournez
+dans le projet et sélectionnez Publish site.
+
+00:02:08.533 --> 00:02:12.100
+Si vous avez des questions, contactez l’équipe
+d’assistance de LaunchSite.
+
+00:02:12.745 --> 00:02:14.405
+[Son de fin]
+
