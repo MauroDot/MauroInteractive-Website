@@ -1,0 +1,84 @@
+:root {
+  color-scheme: dark;
+  --page: #151917;
+  --panel: #1e2520;
+  --line: #3b473e;
+  --cream: #f2eee3;
+  --muted: #c2cbbf;
+  --copper: #edb987;
+  --teal: #a7d6cc;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  color: var(--cream);
+  background: var(--page);
+  font: 16px/1.55 Calibri, "Segoe UI", sans-serif;
+}
+main { width: min(1500px, 100%); margin: auto; padding: 0 clamp(14px, 5vw, 66px) 48px; }
+header { padding: clamp(34px, 6vw, 70px) 0 26px; }
+h1, h2, h3 { font-weight: 600; line-height: 1.07; }
+h1, h2 { font-family: Georgia, serif; letter-spacing: -.036em; }
+h1 { font-size: clamp(39px, 7vw, 92px); margin: 0 0 18px; }
+h2 { font-size: clamp(31px, 4vw, 50px); margin: 0 0 17px; }
+h3 { font-size: clamp(19px, 2.4vw, 26px); margin: 0 0 12px; }
+nav { display: flex; flex-wrap: wrap; gap: 10px 21px; padding: 15px 0; border-top: 1px solid var(--line); }
+p { max-width: 80ch; color: var(--muted); margin: 0 0 17px; }
+a { color: var(--copper); text-underline-offset: .19em; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 4px;
+}
+section { border-top: 1px solid var(--line); padding: 35px 0 40px; scroll-margin-top: 16px; }
+.intro { font-size: 1.125rem; }
+.intro strong { color: var(--cream); white-space: nowrap; }
+.hero { margin: 0 0 23px; border-radius: 12px; }
+.grid, .paired { display: grid; gap: 14px; }
+.grid { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
+.paired, .adjoining { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.adjoining { display: grid; gap: 13px; }
+.kits { display: grid; gap: 21px; }
+.team { border-top: 2px solid var(--copper); padding-top: 13px; }
+.team.harbor { border-color: var(--teal); }
+.kit { min-width: 0; }
+.kit figure + figure { margin-top: 12px; }
+figure { overflow: hidden; min-width: 0; margin: 0; background: var(--panel); border-radius: 8px; }
+figcaption { display: flex; justify-content: space-between; gap: 8px; padding: 9px 11px; font-size: .86rem; }
+figcaption a { white-space: nowrap; }
+img, video { display: block; width: 100%; height: auto; background: #0d100e; }
+video { border-radius: 9px; }
+.tools { display: none; margin: 0 0 22px; }
+.js .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+button {
+  cursor: pointer; font: inherit; color: var(--cream); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 5px; padding: 6px 13px;
+}
+button[aria-pressed="true"] { color: #231b14; background: var(--copper); border-color: var(--copper); }
+[hidden] { display: none !important; }
+.expanded + .expanded, .comparison + .comparison { margin-top: 26px; }
+details { margin-top: 9px; }
+summary { cursor: pointer; color: var(--teal); max-width: max-content; }
+.wipe { position: relative; overflow: hidden; border-radius: 8px; margin: 9px 0; }
+.wipe .before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0); }
+.wipe::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--split, 50%); width: 2px; background: var(--cream); pointer-events: none; }
+.wipe-control { display: flex; align-items: center; gap: 10px; font-size: .83rem; }
+.wipe-control input { width: min(100%, 340px); min-width: 70px; accent-color: var(--teal); }
+.hud-zoom { overflow: hidden; aspect-ratio: 16 / 9; margin-top: 9px; border-radius: 8px; }
+.hud-zoom img { width: 200%; margin-inline-start: -50%; }
+.pitch-zoom { position: relative; overflow: hidden; aspect-ratio: 216 / 144; border-radius: 8px; }
+.pitch-zoom img { position: absolute; width: 888.9%; left: -394.4%; top: -320.8%; }
+.keys { display: grid; gap: 8px; grid-template-columns: max-content 1fr; max-width: min(100%, 550px); }
+.keys dt { font-weight: 600; }
+.keys dd { margin: 0; color: var(--muted); }
+.foot { margin: 8px 0 13px; font-size: .88rem; }
+@media (max-width: 690px) {
+  .paired, .adjoining { gap: 6px; }
+  figcaption { display: block; padding: 7px 8px; }
+  figcaption a { display: block; }
+  section { padding: 24px 0 28px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+header p a { font-weight: 600; }
+figure img { object-fit: contain; }
+summary { padding-block: 4px; }
