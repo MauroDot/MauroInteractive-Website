@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07111e">
 <title>Diamond Ascension | Mauro Interactive Devlog</title>
-<meta name="description" content="The first Diamond Ascension development update: playable batting, a regulation-scale diamond, and a field realism pass made with free materials.">
+<meta name="description" content="Diamond Ascension development: playable batting, a regulation-scale field, and a before-and-after look at the first rigged batter and pitcher.">
 <link rel="canonical" href="https://maurointeractive.com/devlog/diamond-ascension/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Diamond Ascension: Building the ballpark">
@@ -27,7 +27,7 @@
 <p class="eyebrow">Baseball simulation · Development journal 01</p>
 <h1>Diamond Ascension</h1>
 <p class="lead">The swing started to feel right. Now the field is starting to look the part.</p>
-<p class="byline">Thomas Mauro · <time datetime="2026-12-13">December 13, 2026</time></p>
+<p class="byline">Thomas Mauro · <time datetime="2026-12-13">December 13, 2026</time> · <a href="#athlete-comparison">Latest: player comparison</a></p>
 <section id="first-look-video" aria-labelledby="first-look-heading">
 <h2 id="first-look-heading">Watch the first look</h2>
 <figure>
@@ -37,6 +37,30 @@
 </video>
 <figcaption>34 seconds. Matched before-and-after views, an equipment close-up, and batting practice footage showing a miss, a weak foul, and a solid hit. Instrumental music; no narration. <a href="media/diamond-ascension-devlog-01.mp4">Open the video</a>.</figcaption>
 </figure>
+</section>
+<section id="athlete-comparison" aria-labelledby="athlete-comparison-heading">
+<h2 id="athlete-comparison-heading">Meet the new batter and pitcher</h2>
+<p class="da-copy">The field pass gave us a ballpark. This pass gives us our first two rigged athletes: Summit batter Leon Mercer in navy and Harbor pitcher Ellis Vale in teal. In the video, the earlier models are on the left and the new ones are on the right. The catcher and other fielders are still stand-ins.</p>
+<figure>
+<video controls playsinline preload="none" poster="media/athlete-comparison-poster.jpg" width="1280" height="720" style="display:block;width:100%;height:auto;border-radius:10px;background:#081718" aria-label="Diamond Ascension before-and-after athlete comparison with instrumental music">
+<source src="media/diamond-ascension-athletes-side-by-side.mp4" type="video/mp4">
+<a href="media/diamond-ascension-athletes-side-by-side.mp4">Open the comparison video</a>
+</video>
+<figcaption>27 seconds. Matched before-and-after game captures, quarter-speed replays, and normal-speed batting practice. Instrumental music; no narration. <a href="media/diamond-ascension-athletes-side-by-side.mp4">Open the comparison video</a>.</figcaption>
+</figure>
+<ul class="da-copy">
+<li><strong>0:00</strong> Same camera, new batter.</li>
+<li><strong>0:04</strong> Close-up of the hands and bat grip.</li>
+<li><strong>0:08</strong> The same swing side by side at quarter speed.</li>
+<li><strong>0:12</strong> Old and new pitching windups, then a slow-motion release.</li>
+<li><strong>0:20</strong> Batting practice at normal speed.</li>
+</ul>
+<div class="da-copy">
+<h3>What changed under the hood</h3>
+<p>Both players use the same skeleton, with separate uniforms and equipment. The poses follow the existing batting and pitching logic: the simulation still decides where the ball leaves the pitcher's hand, whether the bat connects, and where the ball goes. The new animations show those events without deciding the outcome.</p>
+<p>The motion is still a first pass, especially the wrists and pitching follow-through. The Windows build stays private while development continues.</p>
+<p class="da-credits">Athlete art: Mauro Interactive uniforms and character work, built with <a href="https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md">MakeHuman Community CC0 base assets</a>. Music: <em>Off the Bat</em>, the instrumental from the first devlog.</p>
+</div>
 </section>
 <div class="da-copy">
 <p>I’m building an original baseball game in Unreal Engine for Windows first. I wanted to get the basics right before dressing up the ballpark: make the pitch readable, make a good swing feel earned, and let you follow the ball after contact.</p>
@@ -63,7 +87,7 @@
 <div class="da-copy">
 <figure class="da-detail"><img src="media/baseball-detail.jpg" width="1280" height="720" loading="lazy" alt="Close view of white baseball leather and red stitching against turf"><figcaption>Equipment close-up from the art build. The seam and leather grain are visible here; the baseball uses the same gameplay size.</figcaption></figure>
 <h2 id="next">Where it goes next</h2>
-<p>I may invest in higher-end assets where they make a difference, but the free materials have taken the prototype farther than I expected. The next visual step is more believable athletes and movement. I’ll keep sharing what changes as Diamond Ascension comes together. The playable build is private for now.</p>
+<p>I may invest in higher-end assets where they make a difference, but the free materials have taken the prototype farther than I expected. The first rigged athletes are now on the field. More natural movement and a wider range of players are next. I’ll keep sharing what changes as Diamond Ascension comes together. The playable build is private for now.</p>
 <p class="da-credits">Material credits: ambientCG’s <a href="https://ambientcg.com/view?id=Grass001">Grass 001</a> and <a href="https://ambientcg.com/view?id=Ground102">Ground 102</a>, and Poly Haven’s <a href="https://polyhaven.com/a/leather_white">Leather White</a>.</p>
 </div>
 </article>
