@@ -27,7 +27,7 @@
 <p class="eyebrow">Interactive cinematic &middot; Development journal 01</p>
 <h1>The Thaw Beneath the Arches</h1>
 <p class="lead">One place, one continuous shot. Walk into winter and come out in summer.</p>
-<p><a href="#origins">See the original blockout</a> &middot; <a href="#art-sources">Art sources and credits</a></p>
+<p><a href="#origins">See the original blockout</a> &middot; <a href="#art-sources">Art sources and credits</a> &middot; <a href="#how-the-thaw-works">How the thaw works</a></p>
 <p class="byline">Thomas Mauro &middot; <time datetime="2026-12-11">December 11, 2026</time></p>
 <p><a href="#full-playthrough">Latest: watch the full ruins-to-river playthrough</a></p>
 <section id="valley-polish" aria-labelledby="valley-polish-title">
@@ -47,6 +47,15 @@
 <li>Leave the director camera, explore the river and watchtower, then resume the shot.</li>
 </ul>
 <p>This is the current build, with the original arches. In the next cut, the journey will start at the winter river and follow the woodland trail to the ridge. The watchtower stays.</p>
+</section>
+<section id="how-the-thaw-works" aria-labelledby="thaw-programming-title">
+<h2 id="thaw-programming-title">How we program winter to become summer</h2>
+<p>Unreal&rsquo;s Sequencer moves the camera through one level. C++ turns that same playback time into a shared season value, from 0 for winter to 1 for summer. In the 80-second shot above, the thaw starts around 0:10, eases through the woodland, and reaches full summer around 1:02 as the valley opens up. The camera and the seasonal changes stay in sync without swapping maps or cutting between versions of the landscape.</p>
+<ul>
+<li><strong>Snow melts in patches.</strong> The C++ controller feeds the season value to Unreal&rsquo;s materials. The ground shader combines it with a map of where snow should linger, so the path can clear while snow stays in pockets beside it. In this pass, both sides of a terrain join use the same location-based pattern. That&rsquo;s what removed the ruler-straight snow edge you can see in the before-and-after.</li>
+<li><strong>Leaves change shape, not just color.</strong> The controller scales clusters of leaf meshes at staggered rates, so the trees don&rsquo;t all fill out at once. As those canopies grow, the shadows they cast change too. The same season value tapers snowfall and adjusts light color, intensity and fog.</li>
+<li><strong>Two clocks make free flight work.</strong> Leaving the director&rsquo;s camera freezes the shot and the current season. A separate clock keeps wind, water ripples and any active weather moving. Return to the director&rsquo;s camera and playback picks up from the saved frame, with the thaw where you left it.</li>
+</ul>
 </section>
 <section id="origins" aria-labelledby="origins-title">
 <p class="eyebrow">Prototype archive &middot; December 2026</p>
