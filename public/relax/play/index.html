@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="guide-file" content="Serena-Welcome.mp3"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>Midnight Mycelium • Nocturnal Worlds</title>
+<html lang="en"><meta charset="utf-8"><meta name="guide-file" content="Serena-Welcome.mp3"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#07041b"><link rel="icon" href="/relax/midnight-mycelium.svg" type="image/svg+xml"><meta name="color-scheme" content="dark"><title>Midnight Mycelium • Nocturnal Worlds</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07041b;color:#f8ecff;font:14px system-ui,sans-serif}canvas{position:absolute;width:100%;height:100%;inset:0;touch-action:none}.ui{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(16px,4vw,56px);transition:opacity .7s}.idle .ui:not(:focus-within){opacity:0}.idle{cursor:none}.idle .ui:not(:focus-within) :is(button,label,select,input){pointer-events:none}.intro{width:max-content;max-width:100%;padding:15px 19px;border-left:1px solid #ba83ff;background:linear-gradient(90deg,#0b0527bb,transparent)}.k{font-size:10px;letter-spacing:.33em;color:#e4b9ff;text-transform:uppercase}.intro h1{font:normal clamp(27px,4vw,54px) Georgia,serif;margin:6px 0;color:#fff4fc;letter-spacing:-.035em}.intro p{margin:0;color:#dfcef3}.dock{width:max-content;max-width:100%;padding:12px 14px;background:#0c0622ed;border:1px solid #a16cc56b;border-radius:16px;box-shadow:0 12px 42px #04021580}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:7px}button,select{pointer-events:auto;background:#21133d;border:1px solid #9b72c6;border-radius:10px;color:#fff4ff;padding:8px 10px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#522c72;border-color:#f7a0ee}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #72ffd9;outline-offset:3px}label{pointer-events:auto;color:#f1ddff;display:inline-flex;align-items:center;gap:6px;padding:4px}input{accent-color:#d184ff;width:70px}.help{color:#cfb8e5;margin:7px 0 0;font-size:11px}.status{color:#91f9df}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(max-width:550px){.ui{padding:12px}.dock{width:100%}.intro p{font-size:12px}.help{line-height:1.4}}@media(prefers-reduced-motion:reduce){.ui{transition:none}}
 .dock{max-width:min(880px,100%)}.scenes{margin-bottom:8px}.scenes span{color:#dfcef3;padding-right:4px}.queue{margin-top:10px;border-top:1px solid #82639a;max-height:min(44vh,360px);overflow:auto;pointer-events:auto;padding:8px 2px 2px}.queue[hidden]{display:none}.queue h2{font:20px Georgia,serif;margin:0 0 8px}.queue ol{margin:10px 0;padding-left:28px}.queue li{margin:6px 0}.queue li span{display:inline-block;min-width:min(290px,40vw);color:#f5e5ff}.queue button{padding:4px 7px;margin-left:4px}.queue:focus-visible{outline:2px solid #72ffd9}.idle .queue{pointer-events:none}#now{color:#a5f6d9}.queue-status{min-height:1.2em}.guide-ui audio{display:none}@media(max-width:550px){button,select{padding:6px;font-size:12px}.queue{max-height:36vh}}
@@ -12,10 +12,31 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 .mi-return{position:absolute;right:clamp(16px,4vw,56px);top:clamp(16px,4vw,56px);z-index:3;padding:8px 11px;border:1px solid #8666a8;border-radius:999px;color:#f8edff;background:#140c28db;text-decoration:none;font-size:13px}
 .mi-return:focus-visible{outline:2px solid #72ffd9;outline-offset:3px}.idle .mi-return:not(:focus-visible){opacity:0}.dock{max-height:min(58dvh,385px);overflow:auto;pointer-events:auto;scrollbar-width:thin;overscroll-behavior:contain}.idle .dock:not(:focus-within){pointer-events:none}
 @media(max-width:550px){.mi-return{right:12px;top:12px;font-size:11px;padding:6px 9px}.intro{margin-top:35px}.dock{max-height:54dvh}.controls{gap:5px}button,select{min-height:32px}}
+
+/* Immersive mode is an explicit lock, not the desktop inactivity timer. */
+.ui[hidden],.mi-return[hidden]{display:none}
+.mm-brand{display:flex;align-items:center;gap:12px}.mm-mark{width:clamp(43px,5vw,62px);height:auto;flex:none}
+.mm-tools{position:absolute;z-index:4;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;top:max(clamp(12px,4vw,56px),env(safe-area-inset-top));right:max(clamp(12px,4vw,56px),env(safe-area-inset-right));left:max(12px,env(safe-area-inset-left));pointer-events:none}
+.mm-tools .mi-return{position:static;display:inline-flex;align-items:center;pointer-events:auto}
+.mm-tools .mi-return[hidden]{display:none}
+.mm-toggle,.mm-tools .mi-return{min-height:44px;padding:8px 12px;font-size:13px}
+.mm-toggle{border-radius:999px;background:#140c28ee}
+.controls-locked .mm-toggle{width:44px;padding:0;display:grid;place-items:center}
+.mm-toggle svg{display:none}.controls-locked .mm-toggle svg{display:block}.controls-locked .mm-toggle span{display:none}
+.idle .mi-return:not(:focus-visible){visibility:hidden}
+@media(max-width:600px),(pointer:coarse){
+ .ui{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+ .intro{margin-top:52px;padding:8px 10px}.intro h1{font-size:clamp(22px,6.4vw,35px)}.mm-brand{gap:8px}
+ .dock{width:100%;max-height:47vh;max-height:47dvh;padding:9px;touch-action:pan-y}
+ .dock button,.dock select,.dock label{min-height:44px;font-size:14px}.dock button,.dock select{padding:7px 9px}.dock select{max-width:100%}
+ .dock .controls{gap:6px}.queue{max-height:34dvh;touch-action:pan-y}.queue li span{display:block}
+}
+@media(max-height:500px) and (pointer:coarse){.intro{margin-top:42px}.dock{max-height:48dvh}.intro h1{font-size:23px}}
+@media(hover:none),(pointer:coarse){.keyboard-help{display:none}}
 </style>
-<a class="mi-return" href="/relax/">Back to MI Relax</a>
+<div class="mm-tools"><a id="back" class="mi-return" href="/relax/">Back to MI Relax</a><button id="uiToggle" class="mm-toggle" type="button" aria-controls="sceneUI back" aria-expanded="true" aria-label="Hide UI"><span>Hide UI</span><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#140c28"/><circle cx="15" cy="12" r="2" fill="#140c28"/><circle cx="10" cy="18" r="2" fill="#140c28"/></svg></button></div>
 <canvas id="sky" aria-label="Animated blacklight mushroom grove. Tap for a ripple. Hold and drag to draw a blooming river. Press R for a ripple."></canvas>
-<div class="ui"><header class="intro"><div class="k">Blacklight Sessions / 002</div><h1>Midnight Mycelium</h1><p id="now">Velvet Grove · Orchid Night</p></header>
+<div class="ui" id="sceneUI"><header class="intro mm-brand"><img class="mm-mark" src="/relax/midnight-mycelium.svg" alt="" width="62" height="62"><div><div class="k">Blacklight Sessions / 002</div><h1>Midnight Mycelium</h1><p id="now">Velvet Grove · Orchid Night</p></div></header>
 <section class="dock" aria-label="Screensaver controls"><div class="controls scenes">
 <select id="scene" aria-label="World"><option>Velvet Grove</option><option>Lantern Marsh</option><option>Starbloom Basin</option></select>
 <button id="auto" aria-pressed="false" title="Cycle every scene, palette and sound choice. Sound starts only if you enable it.">Auto Drift</button>
@@ -32,7 +53,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <button id="add" type="button">Add current mix</button><button id="playlist" type="button" aria-pressed="false">Play playlist</button><button id="next" type="button">Next step</button></div>
 <p class="help">Each step saves the current world, palette, and sound. Saved on this device.</p>
 <ol id="entries"></ol><p class="help queue-status" id="qstatus" role="status"></p>
-</div><p class="help">Tap for a ripple. Hold and drag to draw a blooming river. · F full screen · M sound · P palette · R ripple · Esc shows controls / exits full screen</p><p class="help"><span class="status" id="state" role="status">Sound is off.</span> Tones are sound choices, not a treatment.</p></section></div>
+</div><p class="help">Tap for a ripple. Hold and drag to draw a blooming river. <span class="keyboard-help">· H hide/show UI · F full screen · M sound · P palette · R ripple · Esc exits full screen</span></p><p class="help"><span class="status" id="state" role="status">Sound is off.</span> Tones are sound choices, not a treatment.</p></section></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), cvs=$('sky'),g=cvs.getContext('2d',{alpha:false});
@@ -241,9 +262,23 @@ function draw(){
  }
 }
 function animate(now){frameId=0;const d=Math.min(.075,(now-last)/1000);last=now;if(!document.hidden&&(!freeze||ripples.length||xf)){if(!freeze||ripples.length){sim+=d;updateSoundMotion(d)}draw()}frameId=requestAnimationFrame(animate)}
+let uiLocked=false;
+const touchControls=matchMedia('(pointer: coarse), (hover: none)');
 function wake(){hot=performance.now();if(idled){idled=false;document.body.classList.remove('idle')}}
+function setUILocked(next){
+ uiLocked=next;
+ $('sceneUI').hidden=next;$('back').hidden=next;
+ document.body.classList.toggle('controls-locked',next);
+ const button=$('uiToggle');
+ button.setAttribute('aria-expanded',String(!next));
+ button.setAttribute('aria-label',next?'Show UI':'Hide UI');
+ button.title=next?'Show UI':'Hide UI';
+ wake();
+}
+$('uiToggle').addEventListener('click',()=>setUILocked(!uiLocked));
+touchControls.addEventListener('change',wake);
 function ripple(x,y){rippleSound();if(ripples.length>=7)ripples.shift();ripples.push({x,y,t:sim});draw()}
-setInterval(()=>{if(!idled&&$('queue').hidden&&performance.now()-hot>5500&&!document.querySelector('.dock :focus-visible')){idled=true;document.body.classList.add('idle');if(document.activeElement?.matches('.dock button,.dock select,.dock input'))document.activeElement.blur()}},600);
+setInterval(()=>{if(!uiLocked&&!touchControls.matches&&!riverHold&&!idled&&$('queue').hidden&&performance.now()-hot>5500&&!document.querySelector('.dock :focus-visible')){idled=true;document.body.classList.add('idle');if(document.activeElement?.matches('.dock button,.dock select,.dock input'))document.activeElement.blur()}},600);
 const scores=[
  {root:130.813,interval:4.7,chords:[[0,7,14,16],[5,12,16,19],[9,16,19,24],[7,14,17,21]],notes:[19,24,26,28,31,28,26,24]},
  {root:146.832,interval:5.7,chords:[[0,7,12,15],[3,10,17,22],[8,15,20,24],[5,12,19,22]],notes:[15,17,19,22,24,22,19,17]},
@@ -308,7 +343,7 @@ $('track').onchange=()=>{stopCycle();if(sounding){renew();status('Playing '+$('t
 $('vol').oninput=()=>{if(ac&&sounding)master.gain.setTargetAtTime(guideOn?volume()*.20:volume(),ac.currentTime,.11);if(wantsFern())syncFern()};
 // Tap managed by the river gesture.
 addEventListener('pointermove',e=>{pointer={x:e.clientX/W,y:e.clientY/H};wake()});
-addEventListener('keydown',e=>{wake();if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||/^(INPUT|SELECT|BUTTON)$/.test(e.target.tagName))return;const a={f:full,m:toggleSound,p:palette,r:()=>{if(!freeze)ripple(.51,.47)}}[e.key.toLowerCase()];if(a){e.preventDefault();a()}});
+addEventListener('keydown',e=>{wake();if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)||e.target.isContentEditable)return;if(e.key.toLowerCase()==='h'){e.preventDefault();const inside=$('sceneUI').contains(document.activeElement)||document.activeElement===$('back');setUILocked(!uiLocked);if(inside)$('uiToggle').focus();return}if(e.target.tagName==='BUTTON')return;const a={f:full,m:toggleSound,p:palette,r:()=>{if(!freeze)ripple(.51,.47)}}[e.key.toLowerCase()];if(a){e.preventDefault();a()}});
 addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)quietAll()});
 $('still').textContent=freeze?'Resume motion':'Pause motion';$('still').setAttribute('aria-pressed',String(freeze));
