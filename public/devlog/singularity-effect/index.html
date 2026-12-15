@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#07111e">
   <title>The Singularity Effect: From Unity to Unreal | Mauro Interactive Devlog</title>
-  <meta name="description" content="Thomas Mauro revisits his original Unity black hole sandbox in Unreal Engine, with gameplay recordings of black hole mergers, the Cosmic Sandbox and four spacecraft cameras.">
+  <meta name="description" content="Thomas Mauro revisits his original Unity black hole sandbox in Unreal Engine, with gameplay recordings of stellar evolution, supernova flybys, black hole mergers and the Cosmic Sandbox.">
   <link rel="canonical" href="https://maurointeractive.com/devlog/singularity-effect/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="The Singularity Effect: From Unity to Unreal">
@@ -29,9 +29,32 @@
     <p class="lead">From a Unity black hole experiment to an Unreal Engine space sandbox.</p>
     <p class="byline">Thomas Mauro &middot; <time datetime="2026-12-11">December 11, 2026</time></p>
     <figure class="tse-hero"><a href="media/03-observatory.webp"><img src="media/03-observatory.webp" width="1440" height="810" alt="A bright orange accretion disk bends around the central shadow of Cygnus against a purple starfield."></a></figure>
-    <nav class="tse-jump" aria-label="In this devlog"><a href="#black-hole-mergers">Latest: Black hole mergers</a><a href="#seeded-systems">Full feature walkthrough</a><a href="#spacecraft-cameras">Spacecraft cameras</a><a href="#cosmic-sandbox">Cosmic Sandbox</a><a href="#origins">Unity origins</a><a href="#gravity">What changed</a><a href="#footage">Gameplay footage</a></nav>
-    <section id="black-hole-mergers" aria-labelledby="black-hole-mergers-title">
+    <nav class="tse-jump" aria-label="In this devlog"><a href="#stellar-evolution">Latest: Supernova flyby</a><a href="#black-hole-mergers">Black hole mergers</a><a href="#seeded-systems">Full feature walkthrough</a><a href="#spacecraft-cameras">Spacecraft cameras</a><a href="#cosmic-sandbox">Cosmic Sandbox</a><a href="#origins">Unity origins</a><a href="#gravity">What changed</a><a href="#footage">Gameplay footage</a></nav>
+    <section id="stellar-evolution" aria-labelledby="stellar-evolution-title">
       <p class="eyebrow">Latest update &middot; <time datetime="2026-12-15">December 15, 2026</time></p>
+      <h2 id="stellar-evolution-title">When a Star Dies</h2>
+      <p>The larger of two stars contracts, flashes, and throws a glowing shell out into space. The new stellar evolution update lets us pause that moment without stopping the ship. We fly along the shell and through its filaments, then let it expand again. Look for the tiny point of light at the center: that&rsquo;s the neutron star left behind in this run.</p>
+      <figure>
+        <video controls playsinline preload="none" poster="media/stellar-evolution-poster.webp" aria-label="When a Star Dies: narrated supernova gameplay" width="1600" height="900">
+          <source src="media/stellar-evolution-supernova.mp4" type="video/mp4">
+          <track kind="captions" src="media/stellar-evolution.en.vtt" srclang="en" label="English">
+          <a href="media/stellar-evolution-supernova.mp4">Open the supernova video</a>
+        </video>
+        <figcaption>1:06 of Windows gameplay from the private Unreal Engine build. Narration: Austin (ElevenLabs). Music: <cite>Light After the Collapse</cite>, created with Suno. Optional English captions. Contains brief bright flashes. <a href="media/stellar-evolution-supernova.mp4">Open the video directly</a>.</figcaption>
+      </figure>
+      <h3>What to watch for</h3>
+      <ul>
+        <li><strong>0:09:</strong> Core collapse and the expanding shell.</li>
+        <li><strong>0:11:</strong> Pause the celestial clock. The close flyby follows, with the filaments held in place while the ship moves.</li>
+        <li><strong>0:28:</strong> Resume expansion. In this run, the star loses enough mass that its companion is no longer bound.</li>
+        <li><strong>0:38:</strong> Three other endings: a white dwarf, a stellar black hole after a quieter collapse, and a Type Ia disruption that leaves the companion intact.</li>
+      </ul>
+      <p>Under the hood, the celestial clock and the ship run independently. The simulation updates the gravity of the remnant after the event, so a companion can stay in orbit or escape, depending on the setup. The milestone also adds configurable starting stages and aging rates, reduced flash, and the ability to save and restore an event in progress.</p>
+      <p>Stellar lifecycles and orbital responses are simplified gameplay models; the visuals are still in development. Thomas passed all 14 owner checks for this milestone. The footage is public; the playable build remains private.</p>
+    </section>
+
+    <section id="black-hole-mergers" aria-labelledby="black-hole-mergers-title">
+      <p class="eyebrow">Previous update &middot; <time datetime="2026-12-15">December 15, 2026</time></p>
       <h2 id="black-hole-mergers-title">From a close encounter to a black hole merger</h2>
       <p>What happens if you put two black holes in an empty sandbox and let go? In this run they fall straight toward each other, and the simulation pauses. The controls still work while it&rsquo;s paused. Set up a circular orbit, resume, then switch on modeled radiation loss to watch the orbit tighten until the two merge.</p>
       <figure>
