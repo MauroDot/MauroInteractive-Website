@@ -1,66 +1,66 @@
 WEBVTT
 
-00:00:00.490 --> 00:00:06.088
+00:00:00.500 --> 00:00:05.417
 This is The Singularity Effect, an early
 Unreal Engine prototype. We’re starting
 
-00:00:06.108 --> 00:00:07.960
+00:00:05.443 --> 00:00:07.065
 in an empty sandbox.
 
-00:00:08.520 --> 00:00:13.073
+00:00:08.530 --> 00:00:13.222
 Two black holes start from rest and fall
 toward each other. The simulation pauses
 
-00:00:13.093 --> 00:00:17.647
+00:00:13.247 --> 00:00:17.939
 when they get too close. The controls
 still work: the sandbox refuses a third
 
-00:00:17.667 --> 00:00:20.260
+00:00:17.964 --> 00:00:20.635
 black hole, but lets us add a star.
 
-00:00:27.490 --> 00:00:33.125
-We remove the star and set the two black
-holes into a circular orbit. The preview
+00:00:27.500 --> 00:00:32.740
+We remove the star and set up a circular
+orbit for the two black holes. The
 
-00:00:33.145 --> 00:00:37.720
-shows the new velocities before we
-confirm. Now we can resume with radiation
+00:00:32.765 --> 00:00:36.688
+preview shows their new velocities. We
+confirm the orbit and resume with
 
-00:00:37.740 --> 00:00:38.780
-loss switched off.
+00:00:36.713 --> 00:00:37.675
+radiation loss off.
 
-00:00:42.170 --> 00:00:47.350
+00:00:42.180 --> 00:00:47.694
 Now we turn radiation loss on. In this
 model, the pair loses orbital energy, so
 
-00:00:47.370 --> 00:00:51.510
+00:00:47.719 --> 00:00:52.125
 the orbit tightens. Watch the gap between
 them shrink with each pass.
 
-00:01:08.980 --> 00:01:13.395
+00:01:08.990 --> 00:01:13.685
 They’ve merged into one remnant. The wave
 display shows a fading ringdown, an
 
-00:01:13.415 --> 00:01:17.830
+00:01:13.710 --> 00:01:18.405
 illustration of the aftermath. We can
 still add a new body and fly.
 
-00:01:32.540 --> 00:01:37.991
+00:01:32.550 --> 00:01:36.865
 Next, we set up two stars. Here the
 simulation runs at five times normal
 
-00:01:38.011 --> 00:01:42.680
+00:01:36.890 --> 00:01:40.585
 speed so you can see the pair move around
 their shared center.
 
-00:01:59.280 --> 00:02:04.110
+00:01:59.290 --> 00:02:03.897
 Last, a star and a black hole orbit at
 normal simulation speed. The visuals and
 
-00:02:04.130 --> 00:02:08.637
+00:02:03.922 --> 00:02:08.220
 physics are still in development, and
 this footage is a look at the current
 
-00:02:08.657 --> 00:02:09.930
+00:02:08.245 --> 00:02:09.455
 build, not a release.
 
