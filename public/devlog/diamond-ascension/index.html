@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07111e">
 <title>Diamond Ascension | Mauro Interactive Devlog</title>
-<meta name="description" content="Diamond Ascension development: playable batting, a regulation-scale field, and side-by-side looks at the athletes and the new team uniforms.">
+<meta name="description" content="Diamond Ascension development: playable batting, a regulation-scale field, and side-by-side looks at pitching mechanics, athletes, and team uniforms.">
 <link rel="canonical" href="https://maurointeractive.com/devlog/diamond-ascension/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Diamond Ascension: Building the ballpark">
@@ -27,10 +27,29 @@
 <p class="eyebrow">Baseball simulation · Development journal 01</p>
 <h1>Diamond Ascension</h1>
 <p class="lead">The swing started to feel right. Now the field is starting to look the part.</p>
-<p class="byline">Thomas Mauro · <time datetime="2026-12-13">December 13, 2026</time> · <a href="#athlete-profiles">Latest: athlete profiles and batting grip</a></p>
+<p class="byline">Thomas Mauro · <time datetime="2026-12-13">December 13, 2026</time> · <a href="#pitching-comparison">Latest: pitching mechanics</a></p>
 <p class="da-copy"><strong><a href="uniform-review/">Explore the uniform and equipment gallery →</a></strong> · <a href="#first-look-video">Watch the original 35-second comparison</a></p>
-<section id="athlete-profiles" aria-labelledby="athlete-profiles-heading">
+<section id="pitching-comparison" aria-labelledby="pitching-comparison-heading">
   <p class="eyebrow">Latest update &middot; December 15, 2026</p>
+  <h2 id="pitching-comparison-heading">Taking the twirl out of the pitch</h2>
+  <p class="da-copy">From behind home plate, something about Ellis Vale&rsquo;s throw kept pulling our eyes away from the ball. Measuring the motion revealed an extra full turn in the upper arm in both older deliveries. Two new options remove that measured turn without changing when the ball leaves his hand: 680 milliseconds after the pitch command.</p>
+  <figure>
+    <video controls playsinline preload="none" poster="media/pitching-comparison-poster.webp" width="1600" height="900" style="display:block;width:100%;height:auto;border-radius:10px;background:#081718" aria-label="Before-and-after pitching comparisons, slow motion, animation inspection, and batting practice">
+      <source src="media/diamond-ascension-pitching-comparison.mp4" type="video/mp4">
+      <a href="media/diamond-ascension-pitching-comparison.mp4">Open the pitching comparison</a>
+    </video>
+    <figcaption>37 seconds of Windows development footage. Matched pitches and camera angles, with quarter-speed replays labeled on screen. Instrumental music; no narration. <a href="media/diamond-ascension-pitching-comparison.mp4">Open the video directly</a>.</figcaption>
+  </figure>
+  <ul class="da-copy">
+    <li><strong>0:03:</strong> Conventional and Original from the batting camera at normal speed.</li>
+    <li><strong>0:06:</strong> Quarter-speed views show the throwing arm side by side. Refined Hybrid follows at <strong>0:12</strong>, alongside the earlier Hybrid.</li>
+    <li><strong>0:20:</strong> The inspection tool can pause at release and switch deliveries without moving the clock. Batting practice follows at <strong>0:28</strong>.</li>
+  </ul>
+  <p class="da-copy">The peak change in hand angle between 120 Hz samples was 16.79&deg; in the older deliveries, 10.19&deg; in Refined Hybrid, and 8.43&deg; in Conventional. It&rsquo;s one useful measurement, not a verdict on which motion looks best. All 31 hands-on checks passed. Conventional is the comparison build&rsquo;s starting option, not the final choice. The playable build is still private, and sustained performance under heavy graphics load remains unconfirmed.</p>
+  <p class="da-credits">Motion capture used in the hybrid deliveries came from the <a href="https://mocap.cs.cmu.edu/">CMU Graphics Lab Motion Capture Database</a>, funded by NSF grant EIA-0196217. Music: <em>Under the Ballpark Lights</em>, created with Suno.</p>
+</section>
+<section id="athlete-profiles" aria-labelledby="athlete-profiles-heading">
+  <p class="eyebrow">December 15, 2026</p>
   <h2 id="athlete-profiles-heading">Six athlete profiles and a revised batting grip</h2>
   <p class="da-copy">With the team colors and names turned off, you can compare six fictional athletes at the same scale. Summit&rsquo;s Leon Mercer is still the live batter, and Harbor&rsquo;s Ellis Vale is the live pitcher. Hayes, Brooks, Castillo, and Reed are available for inspection only.</p>
   <figure>
