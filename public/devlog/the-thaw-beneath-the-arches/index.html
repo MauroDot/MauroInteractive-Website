@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07111e">
 <title>The Thaw Beneath the Arches | Mauro Interactive Devlog</title>
-<meta name="description" content="Watch Mauro Interactive's 80-second Unreal Engine cinematic walkthrough from winter ruins through the mountains to a summer river valley.">
+<meta name="description" content="Watch the winter-to-summer Unreal Engine cinematic and a new development demo: explore the valley on foot, meet the Historian, and return to the saved shot.">
 <link rel="canonical" href="https://maurointeractive.com/devlog/the-thaw-beneath-the-arches/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="The Thaw Beneath the Arches">
@@ -27,7 +27,7 @@
 <p class="eyebrow">Interactive cinematic &middot; Development journal 01</p>
 <h1>The Thaw Beneath the Arches</h1>
 <p class="lead">One place, one continuous shot. Walk into winter and come out in summer.</p>
-<p><a href="#origins">See the original blockout</a> &middot; <a href="#art-sources">Art sources and credits</a> &middot; <a href="#how-the-thaw-works">How the thaw works</a></p>
+<p><a href="#meet-the-historian">Latest: Meet the Historian</a> &middot; <a href="#origins">See the original blockout</a> &middot; <a href="#art-sources">Art sources and credits</a> &middot; <a href="#how-the-thaw-works">How the thaw works</a></p>
 <p class="byline">Thomas Mauro &middot; <time datetime="2026-12-11">December 11, 2026</time></p>
 <section id="awakening-of-seasons" aria-labelledby="awakening-title">
 <h2 id="awakening-title">The Awakening of Seasons</h2>
@@ -80,6 +80,25 @@
 <li><a href="media/awakening-making-of-coding.mp4#t=4896">1:21:36 · Verify footage and prepare the handback</a></li>
 </ul>
 </details>
+</section>
+<section id="meet-the-historian" aria-labelledby="historian-title">
+<p class="eyebrow">Development preview &middot; <time datetime="2026-12-14">December 14, 2026</time></p>
+<h2 id="historian-title">Meet the Historian</h2>
+<p>Until now, you could leave the cinematic to fly around the valley. This update puts you on the ground. Walk up to the ruined watchtower, meet the Historian, and type a question about the arch, the tower, or what changes with the seasons.</p>
+<figure>
+<video controls playsinline preload="none" poster="media/meet-the-historian-poster.jpg" width="960" height="540" aria-label="Meet the Historian: a 46-second Unreal Engine exploration and dialogue demo">
+<source src="media/meet-the-historian.mp4" type="video/mp4">
+<a href="media/meet-the-historian.mp4">Open the Historian demo</a>
+</video>
+<figcaption>46 seconds of uninterrupted footage from the Windows prototype, with on-screen labels and the existing score, &ldquo;The First Light Over the Ridge.&rdquo; <a href="media/meet-the-historian.mp4">Open the video</a>.</figcaption>
+</figure>
+<ul>
+<li><strong>0:05</strong> Leave the free-flight camera and walk up to the tower.</li>
+<li><strong>0:14</strong> Open the conversation and type three questions.</li>
+<li><strong>0:38</strong> Close the conversation and return to the saved director shot.</li>
+</ul>
+<p><strong>Under the hood:</strong> Leaving the director saves the camera, exact frame, season, and daylight. Water, wind, and particles can keep moving while the seasonal timeline waits. When you return, the same shot continues from where you left it.</p>
+<p>Both characters are temporary. The Historian answers with scripted dialogue that runs entirely offline. This is a preview, and the playable build remains private.</p>
 </section>
 <section id="valley-polish" aria-labelledby="valley-polish-title">
 <p class="eyebrow">Development journal 05 &middot; <time datetime="2026-12-13">December 13, 2026</time></p>
