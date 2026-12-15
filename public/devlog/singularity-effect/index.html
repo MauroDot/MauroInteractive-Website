@@ -29,9 +29,34 @@
     <p class="lead">From a Unity black hole experiment to an Unreal Engine space sandbox.</p>
     <p class="byline">Thomas Mauro &middot; <time datetime="2026-12-11">December 11, 2026</time></p>
     <figure class="tse-hero"><a href="media/03-observatory.webp"><img src="media/03-observatory.webp" width="1440" height="810" alt="A bright orange accretion disk bends around the central shadow of Cygnus against a purple starfield."></a></figure>
-    <nav class="tse-jump" aria-label="In this devlog"><a href="#stellar-evolution">Latest: Supernova flyby</a><a href="#black-hole-mergers">Black hole mergers</a><a href="#seeded-systems">Full feature walkthrough</a><a href="#spacecraft-cameras">Spacecraft cameras</a><a href="#cosmic-sandbox">Cosmic Sandbox</a><a href="#origins">Unity origins</a><a href="#gravity">What changed</a><a href="#footage">Gameplay footage</a></nav>
+    <nav class="tse-jump" aria-label="In this devlog"><a href="#full-walkthrough">Latest: Full walkthrough</a><a href="#stellar-evolution">Supernova flyby</a><a href="#black-hole-mergers">Black hole mergers</a><a href="#seeded-systems">Seeded systems</a><a href="#spacecraft-cameras">Spacecraft cameras</a><a href="#cosmic-sandbox">Cosmic Sandbox</a><a href="#origins">Unity origins</a><a href="#gravity">What changed</a><a href="#footage">Gameplay footage</a></nav>
+    <section id="full-walkthrough" aria-labelledby="full-walkthrough-title">
+      <p class="eyebrow">Latest walkthrough &middot; <time datetime="2026-12-15">December 15, 2026</time></p>
+      <h2 id="full-walkthrough-title">A Flight Through the Cosmic Sandbox</h2>
+      <p>Take the Survey Scout out, generate a system, and set up a two-star orbit. Then watch a close pass strip material, a pair of black holes merge, and a massive star collapse. We stop the celestial clock mid-expansion and fly into the shell to see the filaments up close before letting the event continue.</p>
+      <figure>
+        <video controls playsinline preload="none" poster="media/cosmic-sandbox-tour-poster.webp" aria-label="The Singularity Effect: Full narrated gameplay walkthrough" width="1280" height="720">
+          <source src="media/cosmic-sandbox-tour.mp4" type="video/mp4">
+          <track kind="captions" src="media/cosmic-sandbox-tour-en.vtt" srclang="en" label="English">
+          <track kind="chapters" src="media/cosmic-sandbox-tour-chapters.vtt" srclang="en" label="Walkthrough chapters">
+          <a href="media/cosmic-sandbox-tour.mp4">Open the full walkthrough</a>
+        </video>
+        <figcaption>4:46 of actual gameplay from the private Windows build. Narration: Austin (ElevenLabs). Music: <cite>Light After the Collapse</cite> (Suno). Optional English captions. Contains brief bright flashes. <a href="media/cosmic-sandbox-tour.mp4">Open the video directly</a>.</figcaption>
+      </figure>
+      <h3>Where to jump in</h3>
+      <ul>
+        <li><strong>0:12:</strong> Pilot, Chase, Hood and Cockpit cameras.</li>
+        <li><strong>0:38:</strong> Generate a seeded system and build a binary from an empty scene.</li>
+        <li><strong>1:12:</strong> Tidal deformation, stripping and debris.</li>
+        <li><strong>1:53:</strong> The black hole pair spirals inward and leaves one remnant.</li>
+        <li><strong>2:36:</strong> Core collapse, a paused fly-through, and the shell expanding again.</li>
+        <li><strong>3:23:</strong> A white dwarf, quiet collapse and a Type Ia disruption.</li>
+        <li><strong>4:02:</strong> Arm a gateway, fly through the core and arrive in another system.</li>
+      </ul>
+      <p>The footage is from a development build, not a playable release. The visuals are still in progress, and the physics and wave display are simplified gameplay models.</p>
+    </section>
     <section id="stellar-evolution" aria-labelledby="stellar-evolution-title">
-      <p class="eyebrow">Latest update &middot; <time datetime="2026-12-15">December 15, 2026</time></p>
+      <p class="eyebrow">Stellar evolution update &middot; <time datetime="2026-12-15">December 15, 2026</time></p>
       <h2 id="stellar-evolution-title">When a Star Dies</h2>
       <p>The larger of two stars contracts, flashes, and throws a glowing shell out into space. The new stellar evolution update lets us pause that moment without stopping the ship. We fly along the shell and through its filaments, then let it expand again. Look for the tiny point of light at the center: that&rsquo;s the neutron star left behind in this run.</p>
       <figure>
@@ -72,7 +97,7 @@
         <li><strong>1:09:</strong> One remnant remains. The wave display illustrates ringdown, and the sandbox stays playable.</li>
         <li><strong>1:30:</strong> Set up a star pair, then a star and black hole pair at 1:51.</li>
       </ul>
-      <p>This is footage from a private Unreal Engine build, not a playable release. The visuals are still early. The orbital physics and wave display are gameplay approximations, not a full general-relativity simulation. For earlier features, see the <a href="#seeded-systems">original full feature walkthrough</a>.</p>
+      <p>This is footage from a private Unreal Engine build, not a playable release. The visuals are still early. The orbital physics and wave display are gameplay approximations, not a full general-relativity simulation. For earlier features, see the <a href="#full-walkthrough">full narrated walkthrough</a>.</p>
     </section>
 
     <h2 id="origins">2023: I just wanted to make a black hole</h2>
@@ -151,13 +176,9 @@
       <p class="eyebrow">December 11, 2026</p>
       <h2 id="seeded-systems-title">A solar system you can make again</h2>
       <p>Give the Cosmic Sandbox a seed and it builds a solar system you can explore, with stars, planets, moons and rings. Use the same seed to return to the starting layout. If you add a body and want to keep it, save the experiment. The seed and the save do different jobs.</p>
-      <figure>
-        <video controls playsinline preload="none" poster="media/03-observatory.webp" aria-label="The Singularity Effect: Full Feature Walkthrough" width="1440" height="810">
-          <source src="media/full-feature-walkthrough.mp4" type="video/mp4">
-          <a href="media/full-feature-walkthrough.mp4">Open the full feature walkthrough</a>
-        </video>
-        <figcaption>4:47 silent walkthrough, from the Unity origins to runtime footage from an earlier Unreal Windows build. <a href="media/full-feature-walkthrough.mp4">Open the video</a>.</figcaption>
-      </figure>
+      <p><a href="media/full-feature-walkthrough.mp4">Watch the earlier 4:47 silent walkthrough</a>. It covers the Unity origins and an older Unreal build.</p>
+      <details>
+        <summary>Chapters in the earlier walkthrough</summary>
       <h3>What to watch for</h3>
       <ol>
         <li><strong>0:00 From Unity to Unreal:</strong> See the Unity origins, the Observatory and the Celestial Lab.</li>
@@ -171,7 +192,8 @@
         <li><strong>3:33 Explore a seeded system:</strong> Find stars, planets, moons and rings; switch to a second seed to compare layouts.</li>
         <li><strong>3:59 A seed and a save do different jobs:</strong> Add a body and save it. Regenerate the same seed to start clean, then reload the save to bring the body back.</li>
       </ol>
-      <p>The generated systems are fictional, with compressed distances and live gravity. Warp works inside the current system. This update does not include inter-system travel or black-hole traversal.</p>
+      </details>
+      <p>The generated systems are fictional, with compressed distances and live gravity. In that earlier build, Warp worked within one system. The current build adds a separate seeded gateway route, shown in the <a href="#full-walkthrough">new walkthrough</a>.</p>
     </section>
   </article>
   <p class="story-nav"><a href="/devlog/">&larr; Back to the Mauro Interactive devlog</a></p>
