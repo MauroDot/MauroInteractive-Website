@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="/assets/css/site.css">
 <link rel="stylesheet" href="/assets/css/devlog.css">
 <link rel="stylesheet" href="story.css">
+<link rel="stylesheet" href="/assets/css/audio-intros.css">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/mi-32.png">
 </head>
 <body>
@@ -85,6 +86,16 @@
 <p class="eyebrow">Development preview &middot; <time datetime="2026-12-14">December 14, 2026</time></p>
 <h2 id="historian-title">Meet the Historian</h2>
 <p>Until now, you could leave the cinematic to fly around the valley. This update puts you on the ground. Walk up to the ruined watchtower, meet the Historian, and type a question about the arch, the tower, or what changes with the seasons.</p>
+<details class="mi-audio-intro">
+<summary>Listen to the intro<span class="mi-audio-sr-only">: Meet the Historian</span></summary>
+<div class="mi-audio-body">
+<audio controls preload="none" aria-label="Meet the Historian audio introduction">
+<source src="media/historian-intro.mp3" type="audio/mpeg">
+</audio>
+<p><a href="media/historian-intro.mp3">Open the audio directly</a></p>
+<p><strong>Transcript:</strong> In The Thaw Beneath the Arches, you can leave the cinematic and explore the valley yourself. Here, we trade the free camera for a walk through the snowy woods. At the foot of the old watchtower, we meet the Historian. You can type a question about the arch, the tower, or the changing seasons. For now, the answers are written for this scene and work entirely offline. When you’re done exploring, the film picks up from the exact shot and moment you left.</p>
+</div>
+</details>
 <figure>
 <video controls playsinline preload="none" poster="media/meet-the-historian-poster.jpg" width="960" height="540" aria-label="Meet the Historian: a 46-second Unreal Engine exploration and dialogue demo">
 <source src="media/meet-the-historian.mp4" type="video/mp4">
@@ -220,6 +231,7 @@
 </dialog>
 </main>
 <script src="image-viewer.js" defer></script>
+<script src="/assets/js/audio-intros.js" defer></script>
 <footer><p>c 2026 Mauro Interactive. Independent games and software.</p><a href="/privacy/">Privacy policies</a><a href="mailto:support@maurointeractive.com">Support</a><a href="mailto:privacy@maurointeractive.com">Privacy</a></footer>
 </body>
 </html>
