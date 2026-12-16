@@ -1,0 +1,51 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const dir=require('node:path').join(__dirname,'..','public','relax','play');
+const read=f=>fs.readFileSync(require('node:path').join(dir,f),'utf8');
+const frame=[],ops=[],listeners={};
+const gradient={addColorStop(){}};
+const ctx=new Proxy({createRadialGradient:()=>gradient,createLinearGradient:()=>gradient,measureText:()=>({width:60})},{get(o,k){if(k in o)return o[k];return (...a)=>{if(!a.some(n=>typeof n==='number'&&!Number.isFinite(n))){if(['lineTo','fillText','quadraticCurveTo','fillRect'].includes(k))ops.push([k,...a]);return}throw Error('nonfinite '+k+' '+a)}}});
+const element=(id='')=>{
+ const e={id,tagName:'BUTTON',attributes:{},style:{},classList:{add(){},remove(){},toggle(){}},children:[],hidden:true,value:id==='track'?'0':'23',paused:true,
+ setAttribute(k,v){this.attributes[k]=v},removeAttribute(k){delete this.attributes[k]},getAttribute(k){return this.attributes[k]},
+ addEventListener(k,v){(listeners[id+':'+k]??=[]).push(v)},getContext:()=>ctx,getBoundingClientRect:()=>({width:land.innerWidth,height:land.innerHeight,left:0,top:0}),
+ hasPointerCapture:()=>false,setPointerCapture(){},replaceChildren(){},append(){},appendChild(){},querySelector(){return null},querySelectorAll(){return []},contains(){return false},focus(){},load(){}};
+ if(id==='track'){e.options=Array.from({length:15},(_,i)=>({text:'Sound '+i,textContent:'Sound '+i}));Object.defineProperty(e,'selectedOptions',{get(){return [e.options[+e.value]]}})}
+ return e;
+};
+const els={};const M=Object.create(Math);M.random=()=>.38;
+const land=vm.createContext({Math:M,console,performance:{now:()=>0},innerWidth:1280,innerHeight:720,devicePixelRatio:1,matchMedia:()=>({matches:false,addEventListener(){}}),Audio:class{constructor(){return element('audio-file')}},
+ document:{hidden:false,body:element('body'),getElementById:id=>els[id]??=element(id),querySelector:()=>null,createElement:()=>element(),addEventListener(){}},
+ requestAnimationFrame:f=>{frame[0]=f;return 1},setTimeout:()=>1,clearTimeout(){},setInterval(){},addEventListener(){},Path2D:class{moveTo(){} bezierCurveTo(){} quadraticCurveTo(){} lineTo(){} closePath(){}},localStorage:{getItem:()=>null,setItem(){}},});
+land.window=land;
+const run=s=>vm.runInContext(s,land);
+for(const f of ['starlit-highway.js','cosmic-web.js','lone-star-night.js','halloween-night.js','christmas-night.js','living-valley.js'])run(read(f));
+run(read('index.html').match(/<script>\s*([\s\S]*?)<\/script>/)[1]);
+assert.equal(run('world'),0);assert.equal(run('sketchOn||paletteDrift||sounding'),false);
+run("let audioHits=0;rippleSound=()=>audioHits++;$('autoSketch').onclick();sim=2;tickSketch()");
+assert.ok(run('sketch&&riverMarks.length&&ripples.length'));
+run('for(let j=0;j<90;j++){sim+=.1;tickSketch()}');
+assert.equal(run('audioHits'),0);
+assert.equal(run('sketch'),null);
+run("mix(3,0,9);$('paletteDrift').onclick();sim=paletteAt;animate(20)");
+assert.equal(run('world'),3);assert.equal(run("+$('track').value"),9);assert.notEqual(run('pal'),0);
+run('const pBefore=pal;cycleMode="playlist";sim=paletteAt;animate(40)');
+assert.equal(run('pal===pBefore'),true);
+run('cycleMode="";still();const ageBefore=highwayAge;const simBefore=sim;animate(60)');
+assert.equal(run('ageBefore===highwayAge && simBefore===sim && !sketch'),true);
+run('still();const ageUnpaused=highwayAge;animate(80)');
+assert.equal(run('highwayAge>ageUnpaused'),true);
+for(let w=0;w<9;w++){
+ run('mix('+w+',0,9);sim=sketchAt+.1;tickSketch();sim+=.20;tickSketch();draw()');
+ assert.equal(run('audioHits'),0);
+ assert.ok(run('sketch.last'));
+ run('sim=paletteAt;animate(last+20)');
+ assert.equal(run('world'),w);assert.equal(run("+$('track').value"),9);assert.notEqual(run('pal'),0);
+}
+run('mix(3,0,9);innerWidth=390;innerHeight=844;resize();');
+const measures=[];
+for(const t of [5,26,49,79,119,155]){
+ ops.length=0;run('highwayAge='+t+';draw()');measures.push(ops.length);
+}
+assert.ok(new Set(measures).size>4);
+assert.equal(run('W===390 && H===844 && !sounding'),true);
+console.log('PASS: all nine worlds render and rotate palette; Auto Sketch paints silently; playlist guard, pause/resume, phone canvas, and highway visual variation.');
