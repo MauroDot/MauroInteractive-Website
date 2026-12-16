@@ -35,7 +35,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 @media(hover:none),(pointer:coarse){.keyboard-help{display:none}}
 </style>
 <div class="mm-tools"><a id="back" class="mi-return" href="/relax/">Back to MI Relax</a><button id="uiToggle" class="mm-toggle" type="button" aria-controls="sceneUI back" aria-expanded="true" aria-label="Hide UI"><span>Hide UI</span><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#140c28"/><circle cx="15" cy="12" r="2" fill="#140c28"/><circle cx="10" cy="18" r="2" fill="#140c28"/></svg></button></div>
-<canvas id="sky" aria-label="Animated blacklight mushroom grove. Tap for a ripple. Hold and drag to draw a blooming river. Press R for a ripple."></canvas>
+<canvas id="sky" aria-label="Animated blacklight mushroom grove. Tap for a blossom. Hold and drag to draw a blooming river. Press R for a blossom."></canvas>
 <div class="ui" id="sceneUI"><header class="intro mm-brand"><img class="mm-mark" src="/relax/midnight-mycelium.svg" alt="" width="62" height="62"><div><div class="k">Blacklight Sessions / 002</div><h1>Midnight Mycelium</h1><p id="now">Velvet Grove · Orchid Night</p></div></header>
 <section class="dock" aria-label="Screensaver controls"><div class="controls scenes">
 <select id="scene" aria-label="World"><option>Velvet Grove</option><option>Lantern Marsh</option><option>Starbloom Basin</option></select>
@@ -45,15 +45,15 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 </div><div class="controls">
 <button id="audio" aria-pressed="false">Enable sound</button>
 <select id="track" aria-label="Soundscape"><option value="0">Velvet Canopy</option><option value="1">Spore Drift</option><option value="2">Afterglow Pool</option><option value="3">Soft tone · 174 Hz</option><option value="4">Soft tone · 220 Hz</option><option value="5">Soft tone · 432 Hz</option><option value="6">Soft tone · 528 Hz</option><option value="7">Silence</option><option value="8">Under the Velvet Ferns</option></select>
-<label>Volume <input id="vol" type="range" min="0" max="100" value="23"></label>
-<button id="ripplesfx" type="button" aria-pressed="false">Ripple sound: off</button><button id="riversfx" type="button" aria-pressed="false" hidden>Trail sound: off</button><button id="palette">Palette</button><button id="still" aria-pressed="false">Pause motion</button><button id="full">Full screen</button><button id="silenceAll" type="button">Silence all</button>
+<label>Music volume <input id="vol" type="range" min="0" max="100" value="23"></label>
+<button id="ripplesfx" type="button" aria-pressed="false">Tap sound: off</button><button id="riversfx" type="button" aria-pressed="false" hidden>Trail sound: off</button><label id="trailvolWrap" hidden>Trail volume <input id="trailvol" type="range" min="0" max="100" value="14"></label><button id="palette">Palette</button><button id="still" aria-pressed="false">Pause motion</button><button id="full">Full screen</button><button id="silenceAll" type="button">Silence all</button>
 </div><div class="queue" id="queue" hidden tabindex="-1">
 <h2>My Playlist</h2>
 <div class="controls"><label>Hold <select id="hold" aria-label="Time per playlist step"><option value="10">10 sec (preview)</option><option value="60">1 min</option><option value="180" selected>3 min</option><option value="300">5 min</option><option value="600">10 min</option></select></label>
 <button id="add" type="button">Add current mix</button><button id="playlist" type="button" aria-pressed="false">Play playlist</button><button id="next" type="button">Next step</button></div>
 <p class="help">Each step saves the current world, palette, and sound. Saved on this device.</p>
 <ol id="entries"></ol><p class="help queue-status" id="qstatus" role="status"></p>
-</div><p class="help">Tap for a ripple. Hold and drag to draw a blooming river. <span class="keyboard-help">· H hide/show UI · F full screen · M sound · P palette · R ripple · Esc exits full screen</span></p><p class="help"><span class="status" id="state" role="status">Sound is off.</span> Tones are sound choices, not a treatment.</p></section></div>
+</div><p class="help">Tap for a blossom. Hold and drag to draw a blooming river. <span class="keyboard-help">· H hide/show UI · F full screen · M sound · P palette · R blossom · Esc exits full screen</span></p><p class="help"><span class="status" id="state" role="status">Sound is off.</span> Tones are sound choices, not a treatment.</p></section></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), cvs=$('sky'),g=cvs.getContext('2d',{alpha:false});
@@ -255,8 +255,8 @@ function draw(){
  if(world===1)marshFoliage(g,t,c);
  if(world===2)starbloomFoliage(g,t,c);
  g.drawImage(bloom,0,0,W,H);
- for(const item of ripples){const k=(t-item.t)/3.5;if(k>=1)continue;const rr=Math.max(1,7+k*Math.min(W,H)*.49);g.strokeStyle=rgb(c[5],.44*(1-k));g.lineWidth=1.4;ellipse(g,item.x*W,item.y*H,rr,rr*.67);g.stroke();g.strokeStyle=rgb(c[3],.29*(1-k));ellipse(g,item.x*W,item.y*H,rr*.72,rr*.45);g.stroke();orb(g,item.x*W,item.y*H,rr*.58,c[4],.23*(1-k))}
- ripples=ripples.filter(i=>t-i.t<3.5);if(!freeze)riverDraw(t);
+ for(const item of ripples)drawTapBloom(item,t);
+ ripples=ripples.filter(i=>t-i.t<3.15);if(!freeze)riverDraw(t);
  if(xf){
   const ratio=(performance.now()-xf.at)/2600; if(ratio<1){const q=Math.min(1,Math.max(0,ratio));g.globalAlpha=1-(q*q*(3-2*q));g.drawImage(xf.canvas,0,0,W,H);g.globalAlpha=1}else xf=null
  }
@@ -277,7 +277,43 @@ function setUILocked(next){
 }
 $('uiToggle').addEventListener('click',()=>setUILocked(!uiLocked));
 touchControls.addEventListener('change',wake);
-function ripple(x,y){rippleSound();if(ripples.length>=7)ripples.shift();ripples.push({x,y,t:sim});draw()}
+function tapPetal(ctx,r,a,fill,line){
+ ctx.save();ctx.rotate(a);ctx.beginPath();ctx.moveTo(0,r*.1);
+ ctx.bezierCurveTo(-r*.38,r*.34,-r*.28,r*.92,0,r);
+ ctx.bezierCurveTo(r*.28,r*.92,r*.38,r*.34,0,r*.1);
+ ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=line;ctx.stroke();ctx.restore();
+}
+function drawTapBloom(item,t){
+ const age=t-item.t;if(age<0||age>=3.15)return;
+ const x=item.x*W,y=item.y*H,base=Math.max(26,Math.min(49,Math.min(W,H)*.092));
+ const u=Math.min(1,age/.92),open=u*u*(3-2*u),hold=Math.min(1,(3.15-age)/1.62);
+ const alpha=hold*hold*Math.min(1,age/.25),c=item.colors,r=base*(.08+.92*open);
+ g.save();g.translate(x,y-7*open-4*Math.max(0,age-.9));
+ g.lineWidth=.8;orb(g,0,0,r*1.38,c[1],.29*alpha);g.rotate(item.angle+.15*open);
+ for(let i=0;i<item.petals;i++){
+  const a=i*TAU/item.petals;
+  tapPetal(g,r,a,rgb(c[i%3],.57*alpha),rgb(c[3],.42*alpha));
+  tapPetal(g,r*.63,a+Math.PI/item.petals,rgb(c[(i+1)%3],.50*alpha),rgb(c[3],.25*alpha));
+ }
+ orb(g,0,0,Math.max(1,r*.31),c[3],.76*alpha);
+ for(let i=0;i<7;i++){const a=i*TAU/7;g.fillStyle=rgb(c[3],.81*alpha);ellipse(g,Math.cos(a)*r*.16,Math.sin(a)*r*.16,Math.max(.4,r*.045),Math.max(.4,r*.045));g.fill()}
+ g.restore();
+ for(const f of item.seeds){
+  const time=age-f.delay;if(time<=0)continue;
+  const p=Math.min(1,time/.94),ease=1-(1-p)*(1-p),dist=base*(.34+f.distance*ease);
+  const xx=x+Math.cos(f.angle)*dist+Math.sin(time*.85+f.angle)*6,yy=y+Math.sin(f.angle)*dist-time*7;
+  const o=alpha*Math.sin(p*Math.PI*.56),size=(3.3+f.size*4.8)*ease;if(size<.15)continue;
+  if(f.leaf)leaf(g,xx,yy,size*1.95,f.angle+time*.38,c[f.color],o*.60);
+  else{g.save();g.translate(xx,yy);g.lineWidth=.54;
+   for(let i=0;i<5;i++)tapPetal(g,size,TAU*i/5+f.angle+time*.3,rgb(c[f.color],o*.65),rgb(c[3],o*.40));
+   g.fillStyle=rgb(c[3],o*.85);ellipse(g,0,0,.8,.8);g.fill();g.restore()}
+ }
+}
+function ripple(x,y){
+ if(freeze||document.hidden)return;rippleSound();if(ripples.length>=5)ripples.shift();
+ const c=palettes[pal],angle=Math.random()*TAU,random=Math.random;
+ ripples.push({x,y,t:sim,angle,petals:[8,7,5][world],colors:[c[3],c[4],c[5],c[6]],seeds:Array.from({length:10},(_,i)=>({angle:angle+i*TAU/10+(random()-.5)*.22,delay:.18+random()*.25,distance:.57+random()*.69,size:random(),color:i%3,leaf:i%3===0}))});draw();
+}
 setInterval(()=>{if(!uiLocked&&!touchControls.matches&&!riverHold&&!idled&&$('queue').hidden&&performance.now()-hot>5500&&!document.querySelector('.dock :focus-visible')){idled=true;document.body.classList.add('idle');if(document.activeElement?.matches('.dock button,.dock select,.dock input'))document.activeElement.blur()}},600);
 const scores=[
  {root:130.813,interval:4.7,chords:[[0,7,14,16],[5,12,16,19],[9,16,19,24],[7,14,17,21]],notes:[19,24,26,28,31,28,26,24]},
@@ -398,32 +434,42 @@ function guideState(on){guideOn=on;riverSyncGain();$('guide').setAttribute('aria
 if(guideOnFile){
  $('guide').hidden=false;guideMedia=new Audio(document.querySelector('meta[name="guide-file"]').content);guideMedia.preload='none';guideMedia.addEventListener('ended',()=>guideState(false));guideMedia.addEventListener('error',()=>{guideState(false);status('Welcome audio unavailable.');});$('guide').onclick=async()=>{if(guideOn){guideMedia.pause();guideState(false);return}try{const epoch=quietEpoch;guideMedia.volume=.48;guideMedia.currentTime=0;await guideMedia.play();if(epoch!==quietEpoch||document.hidden){guideMedia.pause();return}guideState(true)}catch{guideState(false);status('Welcome audio unavailable.')}};
 }
-let rippleEnabled=false,rippleCtx,rippleBuffer,rippleOutput,rippleSource,ripplePending,lastRippleAt=-1e9;
-const rippleBytes='UklGRoQtAABXQVZFZm10IBAAAAABAAEAwF0AAIC7AAACABAAZGF0YWAtAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////////AAAAAAAAAAAAAAAAAQABAAEAAQABAAEAAAAAAAAAAAAAAP////8AAAAAAAAAAAEAAQACAAIAAgABAAEAAQABAAAAAAAAAAAAAAD//////v/+//7//v8AAAEAAgACAAIAAgADAAMAAwADAAIAAAD///7//f/9//3//f/9//7//v///wAAAAACAAIAAwADAAMAAgABAAAAAAD//wAAAAD////////+//7//v/+//7//v/+////AQACAAIAAwACAAIAAgACAAEAAAAAAAAA/v/8//v/+//8//3//v///wAAAgADAAUABgAIAAoACwALAAkABwAGAAQAAQD///3/+//7//n/9//2//L/8v/x//L/9f/5//3/AgAGAAsADwATABYAGQAYABgAFgARAAwABgABAPv/8//v/+n/5f/j/+D/3v/g/+T/6f/y//3/CAASABsAJQAtADEAMQAvACgAHQAUAAkA/f/w/+T/2//V/87/yv/J/87/1v/i/+///P8JABQAHwAnADAANwA9ADwAOAA2AC8AJQAbAA4AAADv/93/yf+7/7H/rf+s/67/tP/B/9P/5v/8/xUALQBEAFYAYQBmAGQAXwBaAEwAPAAsABcA///m/87/tv+i/5L/iP+B/37/fv+K/5v/sf/M//D/GAA+AGIAgwCgALAAtwCxAJ8AhABjADwAFADq/8P/oP+B/2z/Yf9h/2f/dP+I/6L/wv/l/wkANQBbAHsAlQCmAK0ApQCRAHQAUgAvAAcA2f+p/3//XP9B/zL/Mf8+/1P/dP+e/8//CABFAHsApwDIAOAA6ADkANEAtQCQAF4AJwDt/7X/gf9R/y3/GP8M/wj/EP8c/zL/Uf94/6n/4f8jAGgArQDpACABTwFyAYMBfAFdASYB3wCFAB0AsP9G/+f+kP5K/hr+Bf4R/jv+f/7W/kL/vv88ALUAJgGKAdwBEwIrAikCAgK5AU8BzwA8AJ3/Af9s/u79if1N/T/9W/2o/SP+v/5z/zMA9ACrAUsCwQIMAyADAgOxAjECigHGAPX/Hf9W/qn9Iv3R/LL8zfwe/Zz9Pv7x/q3/ZgAPAZ8BFgJtAp4CpwKPAlMC9wGHAQsBhQD//33/Cv+n/lL+HP7+/fv9EP47/n3+0f4v/5H/9/9bALgABwFEAWwBfgF6AWMBOQH/ALwAdQAqAOT/o/9t/0L/J/8b/x7/Kv9A/1z/fv+k/8v/8f8YADkAVABsAH0AigCQAJEAjwCCAG4AVQA4ABgA8f/I/5//ev9a/0f/Qf9I/2D/hf+1/+X/GgBOAHoAngC1AMMAwgCzAJcAcQBAAA4A3P+w/4z/cv9l/2L/Z/91/4z/qf/J/+f/AgAbAC4APABFAEwAUgBUAFcAWgBbAFcATQBGADoAKQASAPv/5P/M/7X/ov+V/47/jP+T/6D/sv/N/+j/BQAgADcARwBRAFIATABBAC4AHAAHAPH/3//V/8//zv/U/9//7////w4AHAAnAC8AMQAtACQAFAAEAPP/4//X/87/yf/I/8X/yf/T/93/6//2/wUAFgAoADoARgBQAFQAVQBSAEkAPgAqABUA/v/l/9D/v/+v/6X/n/+e/6j/tv/L/+b/AgAeADcATABaAGMAZQBfAFEAOQAeAAMA7P/U/8L/tf+x/7T/uP/C/9H/4f/1/wYAFAAdACMAJwAnACUAIQAbABUADQAGAAEA///+/wAAAwAGAAkACAAEAAAA+f/x/+r/4//b/9T/zv/N/9L/2v/o//v/CwAbACcAMQA4ADUAMQAoABsADQD9/+7/3//R/8r/yv/Q/9v/5//2/wcAFwAlAC8ANAA0AC4AIgAWAAgA+v/q/9n/yv/C/73/vv/H/9P/5P/6/w8AJAAzAD0ARABFAEAANwAqABkABgD2/+b/3P/X/9b/1//a/97/5P/u//X//f8DAAcACgAMAAsACgAGAAAA+//7//v//P8AAAYACgANAA8ADgAPABAAEwASAA8ADAAHAAAA+v/3//T/8P/t/+3/7f/t/+z/6v/r/+7/8f/4/wMADAASABgAHQAkACUAIwAdABMACgAAAPr/9f/x//D/8P/0//b/9v/3//n//P8AAP//+f/z/+r/3v/X/9H/0v/V/+P/9v8GABsALgA+AE8AVQBUAE8AQgAxABYA+f/d/8T/sf+l/6X/rv+//8v/2//z/w4AKAA7AEUASABCADYAKgAYAAYA9f/l/9r/0v/S/9f/3v/r//n/AgALAA0AEgAVABIADwAHAP7/9//u/+P/3v/f/+X/7f/2/wYAEQAfAC4AMQA0AC8AHAAFAOz/3f/P/8b/u/+3/73/w//T/+P/9v8HABoAKgA0ADYAMAAoAB8AFgARAAsAAAD7//b/9v/3//X/8f/w//L/8v/x//X/9//5//7/AwALABMAFwAWABYAEwAPAAkABgADAP7/+//0/+7/7v/w//P/+f/9/wQACAAHAAkACwALAAsACAACAPz/9f/x/+//8v/2//r/AgAIAA4AEQATABYAFwAYABYAEgAMAAMA+f/y/+3/6f/m/+f/6//y//n/AAAJAA8AFAAVABYAEwAOAAoAAwD7//T/8P/w/+7/7//w//X/+v/+/wEAAwAHAAoADQAPAA4ADQANAAsACQAFAAIA///7//T/8v/y//H/8f/z//X/+f/7//3/AgAIAA0ADwAOAA8ACgADAPv/9P/w/+z/7//z//X//f8EAAsAEQAWABsAHgAeABoAEgAJAAAA9//x/+r/3//b/9v/2f/f/+b/7//5/wEACgAQABIAFAAVABMAFQASAA0ACgAHAAQAAQD+//v/+//7//3/AgAHAAsADQAOAA4ACgAIAAcABAD///z/+v/3//X/9P/4//7/BQAKAA0ADwAOAA8ADwALAAcABAACAAIA///8//j/+f/4//n//f8AAAMABwAJAAYABgAEAAMA///9//z//P/8//r/+f/3//n/+f/2//b/9P/0//j/+v/+/wAAAAACAAIAAAD+//r/+f/2//T/7//q/+n/6P/s//L/+f8AAAcADAASABYAFgAVABEACwAGAAIA/v/6//L/8P/z//T/9//7/wMACQAOABAADQAOAAsACQAGAAAA/f/5//n/+P/3//n//f8EAAcABgAGAAUABQADAAQABAADAAIA/P/6//f/9P/2//X/9//6//v//v8AAP///////wAAAAABAP///v8AAAIAAwABAAMAAAD9//7/AAAFAAkADAAOAA8ADwANAA8ADgAMAAoABQAAAP7/+//4//f/9v/7//z///8CAAIAAgADAAYABQAIAAwADAAMAAsACQAJAAQA//8AAP3/+//5//b/9f/2//r//P///wIAAwADAAMABAADAAEA/v/5//n/9P/x//H/8P/1//f/+/8BAAYACgAMABAAEwARABAADwAMAAgABQAFAAQAAgAAAAAAAQAFAAcACQAJAAoABwAFAAIA/f/7//n/9P/2//X/9f/0//X/+v/9//z//f/+//z//P/+//z/+v/6//v//P/7//n/+P/2//b/+v/9/wAAAgAHAAgACAAJAAkABwACAP///P/5//f/9//5//7/AAABAAMABQAHAAoACwAKAAkACAAFAAAA+//5//n/9//3//j/+v/9////AAABAAQAAwADAAUAAwACAAEA/v/8//v/+//8//7//v/+/////P/6//r/+f/6//r/+//9////AQAAAAIABAAHAAcABQAGAAQAAwAFAAQAAwD///3/+//6//j/9f/0//T/+v/7//v//v8CAAUABgAHAAsACgAJAAkABQACAAAA/f/8//j/9f/1//j/+//9/wIABAAFAAYABgAJAAgACQAJAAQAAwD///3//v/9//r///8BAAEABAAGAAgACwAJAAsACwAIAAQAAAD+/wAAAQADAAIAAQAEAAMAAgACAAIAAwADAAQABwAHAAQAAgACAAYABwAHAAYABAAEAAIAAAD7//j/+//9//v/+v/7//v//f///wIABwAFAAMAAwADAAAA///9//z///////7//v///wAAAgADAAAAAAAAAAEABgAIAAYABwAGAAUABAACAAMAAAABAAAAAAACAAIABgADAAEABAAGAAgACAAFAAMAAAD+//7/+//7//r/+v/9//7//P/7//r/+v/9//v/+f/4//j/+P/5//r/+f/2//X/+P/4//r/+v/8////AQAEAAYACAAEAAQAAQD+//3//P/8//v/+//8//3/////////AAADAAUABwAIAAcABwADAAEAAAD/////+v/3//X/9v/7//v//P8AAAIAAwABAAMABAADAAQABAAAAPz//P/8//r/+v/7//3/AAADAAUACAAIAAQABAAFAAcABwAFAAYABQADAAEA/v/8//3//P/8//n/9//4//z//v8AAAUACAALAAwADQAOAAoABwADAP///P/7//n/9f/z//f/+P/3//j/+//+/wUACgAMAA4ADAANAA0ACgAGAAMAAQACAP7//v/7//n/+v/7//3//v/8//r/+//6//v/+//8/////P/7//r/+v/6//v//f/8////AAD///3/+//6//z//P/8//3//v/+//3/AAACAAMABQAHAAkADAAPAA4ADQALAAYAAgAAAP7//P/9//3//P/7//r//f/8//z/+v/6//v/9//2//b/9f/3//r/+v/8////AQAFAAcACQAKAAwADQAOAAwACAAEAAAA/f/7//r//f/9//z//v///wAAAgAGAAYABAAEAAUABQAFAAQAAgABAP///P/+//7///8DAAUABgAGAAYABAADAAIAAAACAAIA/////////P/9//7///8AAAAAAQADAAUABQAHAAgACgALAAsADAAOAAoABwAFAAIAAAABAAIAAgACAAIABwAIAAcACAAJAAwACgAJAAcABwAHAAkACgAIAAoACQAFAAIAAAD/////+v/4//n/+f/5//v/+v/6//r/+P/4//r/+P/4//f/+//7//f/9//6//z///8BAAIABQAEAP7//f/7//j/+P/6//7////9//3///8FAAkACwARABEAEgATABIAEQARAA8ABwABAPv/+f/4//X/9f/4//j/+P/+/wIABgAIAAgACQAIAAgACgAHAAMA/f/3//T/8f/u/+3/7f/r/+3/8P/0//j/+//8//7/AAAAAP3/+f/4//f/9v/0//X/9//2//f/+P/6////AAD+////AQAEAAYABQACAAAA/f/9//z/+//9//7//v/+//7/AAABAP7//f/+/wAAAAD+//r/+P/3//b/9//5//3/AAABAAMABAAGAAYACAAMAA4ADgAOAA4ADwAQABEAEgARAA4ADgANAA0AEQASABEADwAOAAoACQAEAPz/+v/5//X/8f/w//D/7f/r/+z/7P/s/+z/7//1//n//P///wIAAgAAAAQABwAIAAoACQAMAA8ADQAKAAoACgALAA0ACwAHAAQABgAHAAYABAAEAAMAAAD//////v/6//T/8P/t/+7/7v/y//T/9v/4//z//v8BAAUACQAHAAcABwAGAAYABQAGAAIAAQABAAUACwANAA4ADQAIAAcABgADAAEAAAD9//z//f/5//b/9//9////AAD//wEAAwACAAUABwAFAAYABgAGAAIA/P/7//z/+v/7//z//P8CAAYABwALAA0ADAANAA0ADQAOAA0ADAAFAAIABAACAP///P/8//z//P/8//z//P/6//z//v8CAAQABAAFAAcABgAFAAUABAAEAAMAAgAAAP///P/8//3/+//9/////////wAABAAHAAcACQAJAAgACAAIAAYAAwABAP///v/9/wAAAgADAAAAAQAEAAQABQAFAAIA//////3/+v/6//v//f/8//z//f///wAAAgAFAAQABgAHAAUAAgAAAP7//v/9//n/+v/5//v//v///wIAAQD///z//v/+//7////8//r/+f/4//f/9v/5//X/9f/6////AAD9////AQD///7////7//f/9v/1//X/9P/0//b/+P/7//z///8BAAEAAAD//wEAAgACAAMAAAD9//3///8BAAEA//8EAAgACQABAAMACQAKAA4ADwAQAAoAAgAEAPn/4v/4//z/AQD+//r//P8DAAcADwAZAA8ACAADAAkADwANAAgABAAEAAUABAAEAPf/8v/5/wAABAABAPz//P8AAAIAAAD6//z//f/9/wEAAQD7//b/9f/z//T/+//+/wIABQADAAQACAAPABIAEAAOAA0ACQAEAAIA///9//v/9//3//z/AAD//wEAAgADAAUABwAJAAUAAgAFAAcABQABAP7//P/3//T/8v/x/+7/8v/2//j//P/9////AAACAAIAAwADAP////8AAP///f/5//X/9P/2//f/+/8AAAEAAgAFAAcACgALAAoADQANAAkACgAJAAcACAAHAAYABwAHAAYAAgD+//r/9//3//n/9//1//T/9P/3//r//f/+//7/AAADAAUABgAIAAkACwALAAkACAAHAAUABAAEAAQAAwACAAMAAgACAAIAAwAFAAYABQAEAAQAAwACAAEA///+//3//P/7//v//P/8//v/+v/6//r/+f/5//r/+v/8//7//v////7/////////AAAAAP///v/+//////8AAAEAAwAEAAUABQAFAAYABgAGAAUABAAFAAQAAwABAP///v/+////AAABAAIABAAFAAQAAwACAAEAAAD+//z/+v/3//T/9P/0//X/9v/4//r//f8AAAEAAQADAAQAAgACAAEA///+//v/+//8//3/AAACAAIAAAACAAQABAAEAAQABAACAP///P/3//H/7v/u/+//8P/z//j/+//8////BAAHAAkACwAKAAoACAAEAAEA/P/2//H/8f/x//T/9//6//z//v8DAAoACwAOAAwACQAIAAoABQD///z/+f/w/+z/AQDu//P/8v/z////BwAIAA8ADQAWAB0ADQACAAwA+//z/+3/3f/h/+7//v8DAAkACgALAAsACAAJAA4AEgD2//n/8v/Q/8v/yv/b/9//5v/2/wIAEwAiACYAKgAjACQAIQAjABsAAgAAAPX/5v/h/+f/7f/2//v/AgAKAAYAAwAIAAIA/P/7//7/+P/z//b/+f8KAAwADAD+/wkAEgAPABQAFAALAP3/CQD3/9L/w/+z/7b/5P/d//b/BgD//wgAFwAfABoAGAAYABwADwAMAA4ABQADAPz/9//3//H/7v/0//z////4//r/AwABAAUAAAD8//n/9f8BAA0ACAACAPv/8f/y//f/9P/1//n/8P/9/wkACgARABEACQACAP//AAAPAA4ACAATABMACgAQAAgA/P/8//v/+v/9//v/9v/5//X/9f///wwAEAANAB4AIgAVABgAFAAPAAYA+//t//P/8P/t/+z/6//u//v//f8EAAwACAADAAQA///z/+7/7P/w/+3/7P/i/+X/8P/t//H/AQADAAQABwAEAAgADwAKAAkACgAMABUAFwAWAA4AAQD7//P/5//f/+D/4f/h/+f/5P/o/+7/8f/y//X///8CAAkACwANAAkA//8GAA0AEAAUABIAEwAPAA0AEQAHAAIAAwAFAAIA///7////AQAAAAEABQAHAAsAGAAaABcAFAAQAA4ADgAKAAkAAgAGAAMA/v8DAAQABwAKAAUABAD9//j/+f/6//z/+//8//r///8AAPn/8f/v/+7/5v/s//T/8f/1//n//P8BAAIACAAKAAsACAALAAwABgALABAAEQANAAYA//8AAPv/+f/3//b/8f/w//D/6P/m/+f/6P/u//b/9v/3//7/AQAEAAEABAAEAAAAAgD//wEACQALAAoACwARAA8ADgAMAAkACwALAAgACQACAP7///8BAAEAAgACAP7//v/7//n//P/7//z//v/+//n/+f/5//n/+v/7//f/+v8AAAMAAgADAPr/+v/4//f/+f/7/wAAAgABAAIA/v/7//7/AAD9//z//P/2//L/+P/9/wEAAwAEAAkADwASABMAEQARABQADQAPABEADwANAAMABQABAAAABAAGAAQA/f8KAA0AEQASABEAFwAWAA8ACwAHAPv/+v/6//X/8//v/+//6P/i/+P/5v/m/+f/6//s//T/9//4/wkAAwAAAAUABgAFAAwAEAAJAAgAAwD+////9v/0//T/8f/5/wUAAAAAAP///P/+//z/BAABAPr/9v/y/wAA/v8JABIAFgAcAB4AFAAWABQABgD4//r//P/1/////v/5//j/9f/5////9/8HABUAJAArACIAGwAdABgAEwAgABEA/v8NAAQA3v/v/+r/8v/9//L/+P8PAA0ABwAKAPj/9P/3/wAA+//3/+//6P/m/9f/5f/1/+j/4v/X/+j/4//r//H/4v/f/+j/8f/w//j//P8KAA8ACgD+//v/9//n/+n/7v/a/+X/+//x/+3/6//f/+T/6//w/wAACAALABUAGwAfAB8AIgAaAA8AEAANAAYAAQD+/////P/w//L/+P/0//b/BAASABsAHwAhACIAIwARABsADQD7/wAA+f/4//X/8f/l/+b/6P/n/+7/+//6//z/+//y//r/8P/m/+z/7//r/+T/5P/k/9//6//z//H/8//z/+z/8//0//H/9v/8//n/+/8DAAYABAD+//3/AQABAAYACQATACQAIwAjACwAIgAdABsAIQAgABMAEAAQABMAEwAVABwAHgAYABYAIgAbAA4ABwABAAQA9//0//H/8f/v/+7/7//m/+X/6v/o/+j/6P/g/+j/+P/w/wAAEAALAA4ACgALAAoA/f/3//v/9v/u//H/6P/c/9j/3v/h/9//9P/8//r////5/wMABAD9//v/+f/8//H/8//9/wAACQASABUAGwAtAC4AMQAxACYAIgAfACMAIQAgACQAJgAlACgAHQAZACEAJwAdABsAHwASAA0AEAASAAcA/P/5//3/AAD3//j/9f/o/+z/8f/n/+z/8f/w/+r/5f/g/9n/2f/T/8v/v//F/8P/wP/F/8//1//e/93/2//e/9v/2//o/+n/5P/l/+z/5//h/+j/6//5/wgADgAYACQAIQAmACsAIQAhABgAFgAaACAAIQAZABwADAASABkACAAQABIACgAPABUADwAFAAQA/P/+/wkAAwD9//v/7v/w//n/+/8AAAQADAAdAB8AFAAVABEACgAGAAwAEgANAAUACAAPAP//9f8AAP//+f8EAAYABgAAAPv/7v/a/9j/1f/S/9H/x//K/9P/zv/k/+n/6v/w//D/8v/o/+v/8f/6/wcAHQAsADUAIgALAPr/9v8HAAwAKgB6AD4AAQAhAB8ALgAyACkAFQACACkAMQDe/8D/tv+0/9X/+v8jAC4AMgAyACAAHgARAAgAGQAXABkAJwAiABAABADv/+r/+f8GAA0ADwAWABYAEAASAAEA6P/c/9b/2f/l//X/AgAJAAoA+v/a/8f/xP+0/8b/0v/a/+f/5P/u////AwALABoAEgAEAPf/6P/n/93/2//d/9z/3f/j/+f/4P/j/+//8v/y//z/AgAHABMACAD+//P/4P/e/9v/3f/v//j/DQAcAB8ALAAuADMAOgAyACMADQAFAAIA4P/e/+n/8v8EAP//8v/y/wMA+//2//H/3f/j/+v/6P/5/xcAEgAFAAYA+f/5/wkAGwAgABoAHwAdACEAKwAwACQAFgAWABgAJQAdACIALQAEAPr/BwDz/wEADAAFAA4AAwAFABcALQA+ADoAOAAsAAwA8v/0//v/2//A/9T/3//u/wAABQAVABEACgAHAAUA+f/2//H/6//u/+P/5//v/+v/0f/O/+H/7/8TAB8AGQAIAPT//f8PABIA9f/9//v/5f/b/9L/wv+t/7X/t//B/9n/7/8BAP3//v8JAA0A8//u/wYACwARACgALgAhAAoAAAD2//v//////wsA+/8CABQACAAEAAEA6P/l/+j/5v/f/9P/2P/l//f//P/1/+7/7v/v/93/8f8BAPv/BQALABUAIgAhAAQA/f/q/9L/0//Z/9L/4f/+/xgAJAAWAA8AAwD6//j/+/8SABkAFwAWACEAIgAQAAoA8//V/8v/zv/e/+3/AgADABgALgAsACcAAgDX/8//0//i//3/GAAlAEwAdABrAHMAbgA+ADcAPwAtACEADwD5/+v/1f/G/7j/v//k//T/6v8DACQARQBhAHkAgABYADMAIQAWAAEA+/8EAPz/BgAPABEAAADg/9z/3//c/97//v8DAAIA/v/t//n/+P/1//j/7P/g/9b/5/8OACUANQA7AEMARgBJAGUAdgB2AHkAWQAvAAEAzf+9/6L/f/90/4z/i/+c/5//mf+Y/6D/w/+9/7P/uP/A/93/+/8TABsACwAOABIAEwAcABsAJwA+AE4ARQBSAEwAPwAuACAAEgD1/9T/xv+p/5T/oP+4/+D/8f/6/xoAMQAsADMANQApAA8ACAAFAPv/8//P/7//uv+s/7r/2P/7/x8ASABjAHEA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0v/X/9//6v/1//7/CAAQABMAEwARAA0ABgD9//X/7P/k/9z/1f/R/83/zP/N/9D/1f/a/+D/6v/2/wAACwAVAB4AJwAuADAAMAAvACoAIwAfABkAFAARAA0ACgAHAAIA/v/7//r/+v/7//v/+f/2//X/8//x//H/8//z//X/+f///wQACQAQABYAGgAdAB0AGwAXABAACQAAAPn/8//u/+z/6v/s/+7/8P/z//f/+v/9/wIABAADAP//+f/y/+r/4//f/9n/1v/V/9j/3P/g/+b/7P/0//3/BQANABIAEwAVABUAEwARAA4ACQAFAAAA/f/6//j/+P/5//r//P/9//3//P/9////AQACAAMABQAFAAQAAQD///3/+//6//r/+v/4//n/+v/5//r/+v/4//f/9f/y//D/7//v/+//7//w//L/8//1//b/+P/6//v//P/8//v/+//7//3//v///wEAAwAFAAgACQAKAAkABgAFAAIA//////7//v/+////AAABAAQABwALAA4AEQATABUAFgAVABQAEQANAAkABgAFAAMAAQACAAMABAAFAAYABgAFAAUAAwACAAIAAgADAAIAAwAFAAcACQAKAAsADAANAAwACwAJAAcABgAFAAQABgAGAAcACAAJAAkACAAHAAUAAgD///r/9f/w/+r/5P/g/93/3P/c/97/4f/m/+z/8v/4//7/BAAKAA8AEgAVABUAFAATABEADwANAAsACQAHAAUABAACAAEAAAD///3//P/8//v/+v/5//n/+P/3//b/9f/2//f/+P/6//z//v8AAAIAAwAEAAQAAwADAAIAAQAAAAAAAAAAAAAAAAABAAEAAgADAAUABgAHAAcABgAFAAQAAgD///3/+//5//j/9//3//f/+P/5//v//P/+/wAAAgADAAQABQAFAAUABAAEAAQABAAEAAQABAAEAAUABQAEAAQABAADAAIAAQAAAP///v/9//z//P/8//3//f/+//7///8AAAEAAQACAAMAAwAEAAQABAAEAAQABAAEAAMAAwADAAIAAgACAAEAAQABAAEAAQABAAEAAAAAAAAAAAD///////////7//v/+//7//v/+//7/////////AAAAAAAAAAAAAAAAAAA=';
+let rippleEnabled=false,rippleCtx,rippleBuffer,rippleOutput,rippleSource,lastRippleAt=-1e9;
+function makeTapWind(ctx){
+ const sr=ctx.sampleRate,b=ctx.createBuffer(1,Math.round(sr*1.28),sr),data=b.getChannelData(0);
+ const randSample=rand(42712),a=1-Math.exp(-TAU*330/sr),k=1-Math.exp(-TAU*1580/sr);
+ let low=0,high=0,soft=0,peak=0;
+ for(let i=0;i<data.length;i++){
+  const t=i/sr,n=randSample()*2-1;low+=(n-low)*a;high+=(n-high)*k;soft+=((high-low)-soft)*k;
+  const fade=Math.min(1,t/.14,Math.max(0,(1.28-t)/.31));
+  const puff=Math.exp(-Math.pow((t-.35)/.20,2))*.77+Math.exp(-Math.pow((t-.70)/.22,2))*.32;
+  const x=soft*fade*puff;data[i]=x;peak=Math.max(peak,Math.abs(x));
+ }
+ const scale=.19/Math.max(peak,.001);for(let i=0;i<data.length;i++)data[i]*=scale;return b;
+}
 function stopRippleAudio(){
  if(rippleSource){try{rippleSource.stop()}catch{}rippleSource=null}
 }
 function ensureRippleAudio(){
  if(!rippleCtx){
   rippleCtx=new (window.AudioContext||window.webkitAudioContext)();
-  rippleOutput=rippleCtx.createGain();rippleOutput.gain.value=.28;rippleOutput.connect(rippleCtx.destination);
+  rippleOutput=rippleCtx.createGain();rippleOutput.gain.value=.40;rippleOutput.connect(rippleCtx.destination);
  }
  const resume=rippleCtx.resume();
- ripplePending??=rippleCtx.decodeAudioData(Uint8Array.from(atob(rippleBytes),c=>c.charCodeAt(0)).buffer)
-   .then(b=>{rippleBuffer=b}).catch(()=>{ripplePending=null;throw Error('Ripple file could not decode')});
- return Promise.all([resume,ripplePending]);
+ if(!rippleBuffer)rippleBuffer=makeTapWind(rippleCtx);
+ return resume;
 }
 async function rippleToggle(){
  rippleEnabled=!rippleEnabled;
  $('ripplesfx').setAttribute('aria-pressed',String(rippleEnabled));
- $('ripplesfx').textContent=rippleEnabled?'Ripple sound: on':'Ripple sound: off';
+ $('ripplesfx').textContent=rippleEnabled?'Tap sound: on':'Tap sound: off';
  if(!rippleEnabled){stopRippleAudio();return}
- try{await ensureRippleAudio()}catch{if(rippleEnabled){rippleEnabled=false;$('ripplesfx').setAttribute('aria-pressed','false');$('ripplesfx').textContent='Ripple sound: off';status('Ripple sound is unavailable.')}}
+ try{await ensureRippleAudio()}catch{if(rippleEnabled){rippleEnabled=false;$('ripplesfx').setAttribute('aria-pressed','false');$('ripplesfx').textContent='Tap sound: off';status('Tap sound is unavailable.')}}
 }
 function rippleSound(){
  if(!rippleEnabled||!rippleBuffer||rippleCtx.state!=='running'||document.hidden)return;
  const now=performance.now();if(now-lastRippleAt<320)return;lastRippleAt=now;
- stopRippleAudio();const src=rippleCtx.createBufferSource();src.buffer=rippleBuffer;src.connect(rippleOutput);
+ stopRippleAudio();rippleOutput.gain.setValueAtTime(guideOn?.16:.40,rippleCtx.currentTime);const src=rippleCtx.createBufferSource();src.buffer=rippleBuffer;src.connect(rippleOutput);
  src.onended=()=>{src.disconnect();if(rippleSource===src)rippleSource=null;};
  rippleSource=src;src.start();
 }
@@ -432,7 +478,7 @@ function quietAll(){
  quietEpoch++;sounding=false;clearInterval(timer);syncFern(0);
  if(ac&&master){master.gain.cancelScheduledValues(ac.currentTime);master.gain.setValueAtTime(0,ac.currentTime);const previous=bus;bus=null;previous?.disconnect();}
  if(guideMedia) try{guideMedia.pause()}catch{}; if(guideOn)guideState(false);
- rippleEnabled=false;stopRippleAudio();$('ripplesfx').setAttribute('aria-pressed','false');$('ripplesfx').textContent='Ripple sound: off';
+ rippleEnabled=false;stopRippleAudio();$('ripplesfx').setAttribute('aria-pressed','false');$('ripplesfx').textContent='Tap sound: off';
  riverEnabled=false;riverStopAudio(true);$('riversfx').setAttribute('aria-pressed','false');$('riversfx').textContent='Trail sound: off';
  $('audio').setAttribute('aria-pressed','false');$('audio').textContent='Enable sound';status('Sound is off.');
 }
@@ -463,7 +509,7 @@ function riverWakeAudio(){
  return Promise.all([ready,riverDecoded]).then(()=>riverCtx.state==='running').catch(()=>false);
  }catch{return Promise.resolve(false)}
 }
-function riverLoudness(){return Math.min(.20,Math.pow(Number($('vol').value)/100,.66)*.23)*(guideOn?.22:1)}
+function riverLoudness(){return Math.min(.20,Math.pow(Number($('trailvol').value)/100,.72)*.20)*(guideOn?.22:1)}
 function riverSyncGain(){if(riverVoice)riverVoice.gain.gain.setTargetAtTime(riverLoudness(),riverCtx.currentTime,.08)}
 function riverStartAudio(h){
  if(!riverEnabled||riverHold!==h||!h.active||!riverBuffer||document.hidden||freeze||riverVoice)return;
@@ -578,9 +624,8 @@ function riverDraw(t){
 }
 function riverBegin(e){
  wake();if(freeze||document.hidden||e.button!==0||e.isPrimary===false||riverHold)return;
- const point=riverPosition(e),h={id:e.pointerId,token:++riverSerial,point,start:point,last:null,angle:0,eddy:-1,active:false,timer:0,plantDistance:0,plants:0};
+ const point=riverPosition(e),h={id:e.pointerId,token:++riverSerial,point,start:point,last:null,angle:0,eddy:-1,active:false,moved:false,timer:0,plantDistance:0,plants:0};
  riverHold=h;try{cvs.setPointerCapture(e.pointerId)}catch{}
- ripple(point.x/W,point.y/H);
  h.audio=riverWakeAudio();
  h.timer=setTimeout(()=>{
   if(riverHold!==h||document.hidden||freeze)return;
@@ -592,9 +637,14 @@ function riverMove(e){
  const h=riverHold;if(!h||e.pointerId!==h.id)return;
  if(e.pointerType==='mouse'&&(e.buttons&1)===0){riverEnd();return}
  const events=e.getCoalescedEvents?.()??[];
- for(const ev of events.length?events:[e]){h.point=riverPosition(ev);if(h.active)riverSample(h,h.point)}
+ for(const ev of events.length?events:[e]){h.point=riverPosition(ev);h.moved||=Math.hypot(h.point.x-h.start.x,h.point.y-h.start.y)>12;if(h.active)riverSample(h,h.point)}
 }
-function riverRelease(e){if(riverHold?.id===e.pointerId)riverEnd()}
+function riverRelease(e){
+ const h=riverHold;if(!h||h.id!==e.pointerId)return;
+ const point=e.type==='pointerup'?riverPosition(e):null;
+ const tapped=point&&!h.active&&!h.moved&&Math.hypot(point.x-h.start.x,point.y-h.start.y)<=12;
+ riverEnd();if(tapped)ripple(h.start.x/W,h.start.y/H);
+}
 cvs.addEventListener('pointerdown',riverBegin);cvs.addEventListener('pointermove',riverMove);
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])cvs.addEventListener(ev,riverRelease);
 addEventListener('pointerup',riverRelease);
@@ -602,7 +652,10 @@ for(const ev of ['blur','pagehide'])addEventListener(ev,()=>riverEnd(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)riverEnd(true)});
 document.addEventListener('fullscreenchange',()=>riverEnd(true));
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{if(e.matches){if(!freeze){still();document.body.classList.add('motion-paused')}else{riverEnd(true);draw()}}});
-$('vol').addEventListener('input',riverSyncGain);
+const trailVolumeKey='mi-midnight-mycelium-trail-volume-v1';
+try{const value=localStorage.getItem(trailVolumeKey);if(value!==null&&/^\d{1,3}$/.test(value)&&Number(value)<=100)$('trailvol').value=value}catch{}
+$('trailvol').addEventListener('input',()=>{riverSyncGain();try{localStorage.setItem(trailVolumeKey,$('trailvol').value)}catch{}});
+$('trailvolWrap').hidden=!riverHasAudio;
 $('riversfx').hidden=!riverHasAudio;
 $('riversfx').onclick=()=>{
  riverEnabled=!riverEnabled;
