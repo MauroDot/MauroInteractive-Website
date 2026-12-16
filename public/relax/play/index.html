@@ -579,7 +579,7 @@ function riverDrawBlooms(t,size){
 }
 
 function riverSample(h,point){
- if(h.highway!==null){h.last=starlitHighway.addTrail(h.token,h.highway,point,h.last,sim,pal);return}
+ if(h.highway){h.last=starlitHighway.addTrail(h.token,h.variant,point,h.last,sim,pal);return}
  const t=sim,old=h.last,dx=old?point.x-old.x:0,dy=old?point.y-old.y:0,dist=Math.hypot(dx,dy);
  if(old&&dist<5)return;
  const steps=old?Math.max(1,Math.min(44,Math.ceil(dist/8))):1, angle=dist>.1?Math.atan2(dy,dx):h.angle, colors=riverColors();
@@ -631,21 +631,21 @@ function riverDraw(t){
 }
 function riverBegin(e){
  wake();if(freeze||document.hidden||e.button!==0||e.isPrimary===false||riverHold)return;
- const point=riverPosition(e),h={id:e.pointerId,token:++riverSerial,point,start:point,last:null,angle:0,eddy:-1,active:false,moved:false,timer:0,plantDistance:0,plants:0,highway:world===3?starlitHighway.beginTrail():null};
+ const point=riverPosition(e),h={id:e.pointerId,token:++riverSerial,point,start:point,last:null,angle:0,eddy:-1,active:false,moved:false,timer:0,plantDistance:0,plants:0,highway:world===3,variant:null};
  riverHold=h;try{cvs.setPointerCapture(e.pointerId)}catch{}
  h.audio=riverWakeAudio();
  h.timer=setTimeout(()=>activateTrail(h),220);
 }
 function activateTrail(h){
  if(riverHold!==h||document.hidden||freeze||h.active)return;
- clearTimeout(h.timer);h.active=true;riverSample(h,h.start);riverSample(h,h.point);
+ clearTimeout(h.timer);h.active=true;if(h.highway)h.variant=starlitHighway.beginTrail();riverSample(h,h.start);riverSample(h,h.point);
  h.audio.then(ok=>{if(ok)riverStartAudio(h)});
 }
 function riverMove(e){
  const h=riverHold;if(!h||e.pointerId!==h.id)return;
  if(e.pointerType==='mouse'&&(e.buttons&1)===0){riverEnd();return}
  const events=e.getCoalescedEvents?.()??[];
- for(const ev of events.length?events:[e]){h.point=riverPosition(ev);h.moved||=Math.hypot(h.point.x-h.start.x,h.point.y-h.start.y)>12;if(h.highway!==null&&h.moved&&!h.active)activateTrail(h);else if(h.active)riverSample(h,h.point)}
+ for(const ev of events.length?events:[e]){h.point=riverPosition(ev);h.moved||=Math.hypot(h.point.x-h.start.x,h.point.y-h.start.y)>12;if(h.highway&&h.moved&&!h.active)activateTrail(h);else if(h.active)riverSample(h,h.point)}
 }
 function riverRelease(e){
  const h=riverHold;if(!h||h.id!==e.pointerId)return;

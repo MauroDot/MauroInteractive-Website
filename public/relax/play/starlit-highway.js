@@ -11,7 +11,8 @@ const starlitHighway=(()=>{
  const starRnd=seeded(373711),stars=Array.from({length:210},()=>[starRnd(),starRnd(),starRnd(),starRnd()]);
  const mist=Array.from({length:510},()=>{const x=starRnd(),u=starRnd()+starRnd()+starRnd()-1.5;return [x,u,starRnd(),starRnd()]});
  let taps=[],paths=[],motes=[],tapBag=[],trailBag=[];
- function choice(bag,n){if(!bag.length){for(let i=0;i<n;i++)bag.push(i);for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()}
+ const lastChoice=new WeakMap();
+ function choice(bag,n){if(!bag.length){for(let i=0;i<n;i++)bag.push(i);for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}if(bag[n-1]===lastChoice.get(bag))[bag[n-1],bag[0]]=[bag[0],bag[n-1]]}const v=bag.pop();lastChoice.set(bag,v);return v}
  function dot(g,x,y,r,col,a){g.fillStyle=rgba(col,a);g.beginPath();g.arc(x,y,Math.max(.1,r),0,TAU);g.fill()}
  function glow(g,x,y,r,col,a){if(r<.1)return;const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,rgba(col,a));q.addColorStop(.32,rgba(col,a*.38));q.addColorStop(1,rgba(col,0));g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}
  function line(g,x,y,X,Y,col,a,w=1){g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.strokeStyle=rgba(col,a);g.lineWidth=w;g.stroke()}
