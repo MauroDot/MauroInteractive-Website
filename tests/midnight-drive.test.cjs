@@ -51,6 +51,21 @@ for(const layer of ['water','skyMotion']){
  }
  assert.equal(new Set(signatures).size,3);
 }
+run('mix(4,1,10);cosmicWeb.clear()');
+const cosmicFrames=[];
+for(const t of [5,12,28]){
+ ops.length=0;run('cosmicWeb.draw(g,'+t+')');cosmicFrames.push(JSON.stringify(ops));
+}
+assert.equal(new Set(cosmicFrames).size,3);
+ops.length=0;run('cosmicWeb.draw(g,29.45)');
+const calm=ops.length;
+ops.length=0;run('cosmicWeb.tap(W*.49,H*.57,29);cosmicWeb.draw(g,29.45)');
+assert.ok(ops.length>=calm+22,'Tap should preserve its distinct burst and traveling wave');
+ops.length=0;run('cosmicWeb.draw(g,35)');
+const expired=ops.length;
+ops.length=0;run('cosmicWeb.clear();cosmicWeb.draw(g,35)');
+assert.equal(ops.length,expired,'Tap particles and waves should expire');
+run('mix(3,0,9)');
 const measures=[];
 for(const t of [5,26,49,79,119,155]){
  ops.length=0;run('highwayAge='+t+';draw()');measures.push(ops.length);
