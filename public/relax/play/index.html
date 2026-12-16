@@ -44,7 +44,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <button id="guide" aria-pressed="false" hidden>Play welcome</button>
 </div><div class="controls">
 <button id="audio" aria-pressed="false">Enable sound</button>
-<select id="track" aria-label="Soundscape"><option value="0">Velvet Canopy</option><option value="1">Spore Drift</option><option value="2">Afterglow Pool</option><option value="3">Soft tone · 174 Hz</option><option value="4">Soft tone · 220 Hz</option><option value="5">Soft tone · 432 Hz</option><option value="6">Soft tone · 528 Hz</option><option value="7">Silence</option><option value="8">Under the Velvet Ferns</option><option value="9">Starlit Highway</option><option value="10">Cosmic Web</option></select>
+<select id="track" aria-label="Soundscape"><option value="0">Velvet Canopy</option><option value="1">Spore Drift</option><option value="2">Afterglow Pool</option><option value="3">Soft tone · 174 Hz</option><option value="4">Soft tone · 220 Hz</option><option value="5">Soft tone · 432 Hz</option><option value="6">Soft tone · 528 Hz</option><option value="7">Silence</option><option value="8">Under the Velvet Ferns</option><option value="9">Starlit Highway</option><option value="10">Cosmic Web</option><option value="11">Lone Star Night · Take 1</option><option value="12">Lone Star Night · Take 2</option></select>
 <label>Music volume <input id="vol" type="range" min="0" max="100" value="23"></label>
 <button id="ripplesfx" type="button" aria-pressed="false">Tap sound: off</button><button id="riversfx" type="button" aria-pressed="false" hidden>Trail sound: off</button><label id="trailvolWrap" hidden>Trail volume <input id="trailvol" type="range" min="0" max="100" value="14"></label><button id="palette">Palette</button><button id="still" aria-pressed="false">Pause motion</button><button id="full">Full screen</button><button id="silenceAll" type="button">Silence all</button>
 </div><div class="queue" id="queue" hidden tabindex="-1">
@@ -341,7 +341,7 @@ function speak(f,type,t,d,v,bend=0){
 function loop(){if(!sounding||!ac||document.hidden)return;const idx=+$('track').value;if(idx>2)return;const a=scores[idx],now=ac.currentTime;if(nextBeat<now-.5)nextBeat=now+.09;
  while(nextBeat<now+1.2){const chord=a.chords[bar%a.chords.length],at=nextBeat;chord.forEach((n,i)=>{const f=a.root*2**(n/12);speak(f,'sine',at+i*.19,a.interval+2.1,.11);if(i%2===0)speak(f*2,'sine',at+i*.27,a.interval+1,.035,-3)});for(let i=0;i<3;i++){const n=a.notes[(bar*2+i*3)%a.notes.length];speak(a.root*2**(n/12),'sine',at+1.1+i*1.02,2.4,.058)}nextBeat+=a.interval;bar++}
 }
-const fileTracks=new Map([[8,{name:'Velvet Ferns',src:'Velvet-Ferns-Take-2.mp3'}],[9,{name:'Starlit Highway',src:'starlit-highway.mp3'}],[10,{name:'Cosmic Web',src:'cosmic-web.mp3'}]]);
+const fileTracks=new Map([[8,{name:'Velvet Ferns',src:'Velvet-Ferns-Take-2.mp3'}],[9,{name:'Starlit Highway',src:'starlit-highway.mp3'}],[10,{name:'Cosmic Web',src:'cosmic-web.mp3'}],[11,{name:'Lone Star Night · Take 1',src:'lone-star-night-1.mp3'}],[12,{name:'Lone Star Night · Take 2',src:'lone-star-night-2.mp3'}]]);
 for(const v of fileTracks.values()){v.player=new Audio(v.src);v.player.preload='none';v.player.loop=true;v.player.volume=0;v.frame=0;v.request=0}
 const fernPlayer=fileTracks.get(8).player;
 const wantsFile=n=>sounding&&!document.hidden&&+$('track').value===n;
