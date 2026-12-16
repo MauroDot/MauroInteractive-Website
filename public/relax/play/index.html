@@ -59,6 +59,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <script src="lone-star-night.js"></script>
 <script src="halloween-night.js"></script>
 <script src="christmas-night.js"></script>
+<script src="video-postcard.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), cvs=$('sky'),g=cvs.getContext('2d',{alpha:false});
@@ -384,7 +385,7 @@ let quietEpoch=0;
 async function toggleSound(){const epoch=quietEpoch;
  if(toggling)return;toggling=true;
  try{
-  if(!sounding){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0;const comp=ac.createDynamicsCompressor();motionMeter=ac.createAnalyser();motionMeter.fftSize=1024;motionBuffer=new Float32Array(motionMeter.fftSize);master.connect(comp).connect(motionMeter).connect(ac.destination)}await ac.resume();if(epoch!==quietEpoch||document.hidden)return;if(ac.state!=='running')throw Error('Audio blocked');sounding=true;master.gain.setTargetAtTime(guideOn?volume()*.20:volume(),ac.currentTime,.18);renew()}
+  if(!sounding){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0;const comp=ac.createDynamicsCompressor();motionMeter=ac.createAnalyser();motionMeter.fftSize=1024;motionBuffer=new Float32Array(motionMeter.fftSize);master.connect(comp).connect(motionMeter).connect(ac.destination);window.myceliumRecorder?.trackAudio(ac,comp)}await ac.resume();if(epoch!==quietEpoch||document.hidden)return;if(ac.state!=='running')throw Error('Audio blocked');sounding=true;master.gain.setTargetAtTime(guideOn?volume()*.20:volume(),ac.currentTime,.18);renew()}
   else{sounding=false;syncFiles(0);clearInterval(timer);master.gain.setTargetAtTime(0,ac.currentTime,.12);const prev=bus;bus=null;setTimeout(()=>prev?.disconnect(),850)}
   $('audio').textContent=sounding?'Mute sound':'Enable sound';$('audio').setAttribute('aria-pressed',String(sounding));status(sounding?'Playing '+$('track').selectedOptions[0].textContent+'.':'Sound is off.');
  }catch{status('Audio is unavailable in this browser. The visuals still work.')}finally{toggling=false}
@@ -473,7 +474,7 @@ function stopRippleAudio(){
 function ensureRippleAudio(){
  if(!rippleCtx){
   rippleCtx=new (window.AudioContext||window.webkitAudioContext)();
-  rippleOutput=rippleCtx.createGain();rippleOutput.gain.value=.40;rippleOutput.connect(rippleCtx.destination);
+  rippleOutput=rippleCtx.createGain();rippleOutput.gain.value=.40;rippleOutput.connect(rippleCtx.destination);window.myceliumRecorder?.trackAudio(rippleCtx,rippleOutput);
  }
  const resume=rippleCtx.resume();
  if(!rippleBuffer)rippleBuffer=makeTapWind(rippleCtx);
@@ -515,13 +516,13 @@ window.addEventListener('blur',clearPress);
 
 
 const riverHasAudio=true;let riverFetch;
-let riverHold=null,riverDots=[],riverMarks=[],riverBlooms=[],riverCtx,riverBuffer,riverDecoded,riverVoice,riverEnabled=false,riverSerial=0;const riverTails=new Set();
+let riverHold=null,riverDots=[],riverMarks=[],riverBlooms=[],riverCtx,riverOutput,riverBuffer,riverDecoded,riverVoice,riverEnabled=false,riverSerial=0;const riverTails=new Set();
 const riverColors=()=>palettes[pal].slice(3);
 const riverClamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 function riverPosition(e){const r=cvs.getBoundingClientRect();return {x:riverClamp((e.clientX-r.left)*W/r.width,0,W),y:riverClamp((e.clientY-r.top)*H/r.height,0,H)}}
 function riverWakeAudio(){
  if(!riverHasAudio||!riverEnabled)return Promise.resolve(false);
- try{riverCtx??=new (window.AudioContext||window.webkitAudioContext)();
+ try{riverCtx??=new (window.AudioContext||window.webkitAudioContext)();if(!riverOutput){riverOutput=riverCtx.createGain();riverOutput.connect(riverCtx.destination);window.myceliumRecorder?.trackAudio(riverCtx,riverOutput)}
  const ready=riverCtx.resume();
  riverFetch??=fetch('glassbrook.wav').then(r=>{if(!r.ok)throw Error('Stream file unavailable');return r.arrayBuffer()}).catch(e=>{riverFetch=null;throw e});
  riverDecoded??=riverFetch.then(data=>riverCtx.decodeAudioData(data.slice(0)))
@@ -537,7 +538,7 @@ function riverStartAudio(h){
  filter.type='lowpass';filter.frequency.value=5100;filter.Q.value=.25;
  const now=riverCtx.currentTime;
  gain.gain.setValueAtTime(0,now);gain.gain.setTargetAtTime(riverLoudness(),now,.16);
- src.buffer=riverBuffer;src.loop=true;src.connect(filter).connect(gain).connect(riverCtx.destination);
+ src.buffer=riverBuffer;src.loop=true;src.connect(filter).connect(gain).connect(riverOutput);
  const voice={src,gain,filter};riverVoice=voice;
  src.onended=()=>{src.disconnect();filter.disconnect();gain.disconnect();riverTails.delete(voice);if(riverVoice===voice)riverVoice=null};
  src.start();
@@ -689,5 +690,5 @@ $('riversfx').onclick=()=>{
  riverWakeAudio().then(ok=>{if(!ok&&riverEnabled){riverEnabled=false;el.setAttribute('aria-pressed','false');el.textContent='Trail sound: off';status('Trail sound is unavailable.')}});
 };
 
-renderQueue();updateLabel();resize();frameId=requestAnimationFrame(animate);
+renderQueue();updateLabel();resize();frameId=requestAnimationFrame(animate);window.myceliumRecorder?.mount();
 </script></html>
