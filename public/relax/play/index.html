@@ -38,13 +38,13 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <canvas id="sky" aria-label="Animated blacklight mushroom grove. Tap for a blossom. Hold and drag to draw a blooming river. Press R for a blossom."></canvas>
 <div class="ui" id="sceneUI"><header class="intro mm-brand"><img class="mm-mark" src="/relax/midnight-mycelium.svg" alt="" width="62" height="62"><div><div class="k">Blacklight Sessions / 002</div><h1>Midnight Mycelium</h1><p id="now">Velvet Grove · Orchid Night</p></div></header>
 <section class="dock" aria-label="Screensaver controls"><div class="controls scenes">
-<select id="scene" aria-label="World"><option>Velvet Grove</option><option>Lantern Marsh</option><option>Starbloom Basin</option></select>
+<select id="scene" aria-label="World"><option>Velvet Grove</option><option>Lantern Marsh</option><option>Starbloom Basin</option><option>Starlit Highway</option></select>
 <button id="auto" aria-pressed="false" title="Cycle every scene, palette and sound choice. Sound starts only if you enable it.">Auto Drift</button>
 <button id="queuebtn" aria-expanded="false" aria-controls="queue">My Playlist</button>
 <button id="guide" aria-pressed="false" hidden>Play welcome</button>
 </div><div class="controls">
 <button id="audio" aria-pressed="false">Enable sound</button>
-<select id="track" aria-label="Soundscape"><option value="0">Velvet Canopy</option><option value="1">Spore Drift</option><option value="2">Afterglow Pool</option><option value="3">Soft tone · 174 Hz</option><option value="4">Soft tone · 220 Hz</option><option value="5">Soft tone · 432 Hz</option><option value="6">Soft tone · 528 Hz</option><option value="7">Silence</option><option value="8">Under the Velvet Ferns</option></select>
+<select id="track" aria-label="Soundscape"><option value="0">Velvet Canopy</option><option value="1">Spore Drift</option><option value="2">Afterglow Pool</option><option value="3">Soft tone · 174 Hz</option><option value="4">Soft tone · 220 Hz</option><option value="5">Soft tone · 432 Hz</option><option value="6">Soft tone · 528 Hz</option><option value="7">Silence</option><option value="8">Under the Velvet Ferns</option><option value="9">Starlit Highway</option></select>
 <label>Music volume <input id="vol" type="range" min="0" max="100" value="23"></label>
 <button id="ripplesfx" type="button" aria-pressed="false">Tap sound: off</button><button id="riversfx" type="button" aria-pressed="false" hidden>Trail sound: off</button><label id="trailvolWrap" hidden>Trail volume <input id="trailvol" type="range" min="0" max="100" value="14"></label><button id="palette">Palette</button><button id="still" aria-pressed="false">Pause motion</button><button id="full">Full screen</button><button id="silenceAll" type="button">Silence all</button>
 </div><div class="queue" id="queue" hidden tabindex="-1">
@@ -53,7 +53,8 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <button id="add" type="button">Add current mix</button><button id="playlist" type="button" aria-pressed="false">Play playlist</button><button id="next" type="button">Next step</button></div>
 <p class="help">Each step saves the current world, palette, and sound. Saved on this device.</p>
 <ol id="entries"></ol><p class="help queue-status" id="qstatus" role="status"></p>
-</div><p class="help">Tap for a blossom. Hold and drag to draw a blooming river. <span class="keyboard-help">· H hide/show UI · F full screen · M sound · P palette · R blossom · Esc exits full screen</span></p><p class="help"><span class="status" id="state" role="status">Sound is off.</span> Tones are sound choices, not a treatment.</p></section></div>
+</div><p class="help"><span id="gestureHelp">Tap for a blossom. Hold and drag to draw a blooming river. </span><span class="keyboard-help">· H hide/show UI · F full screen · M sound · P palette · R blossom · Esc exits full screen</span></p><p class="help"><span class="status" id="state" role="status">Sound is off.</span> Tones are sound choices, not a treatment.</p></section></div>
+<script src="starlit-highway.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), cvs=$('sky'),g=cvs.getContext('2d',{alpha:false});
@@ -63,7 +64,7 @@ const palettes=[
  ['#050b1b','#101c43','#192e68','#45e1ff','#7d7cff','#65ffc2','#ffe4a3'],
  ['#100417','#2c103a','#631f5b','#ff9169','#dc73ee','#fbc75b','#ffcce5']
 ];
-let world=0,xf=null; const worlds=['Velvet Grove','Lantern Marsh','Starbloom Basin'], names=['Orchid Night','Deep Water','Peach Dusk']; let pal=0,W=1,H=1,scale=1,last=performance.now(),sim=0,ripples=[],pointer={x:.5,y:.5},stardots=[],idled=false,hot=performance.now(),frameId=0;
+let world=0,xf=null; const worlds=['Velvet Grove','Lantern Marsh','Starbloom Basin','Starlit Highway'], names=['Orchid Night','Deep Water','Peach Dusk']; let pal=0,W=1,H=1,scale=1,last=performance.now(),sim=0,ripples=[],pointer={x:.5,y:.5},stardots=[],idled=false,hot=performance.now(),frameId=0;
 let freeze=matchMedia('(prefers-reduced-motion: reduce)').matches, fullscreenBusy=false;
 const TAU=Math.PI*2;
 const shapes=[
@@ -117,6 +118,7 @@ function terrain(ctx,c,r){
 }
 function paintPoster(){
  const c=palettes[pal],r=rand(2041+world*123);p.setTransform(scale,0,0,scale,0,0);
+ if(world===3){starlitHighway.base(p,W,H,pal);return}
  const q=p.createLinearGradient(0,0,0,H);q.addColorStop(0,c[0]);q.addColorStop(.62,c[1]);q.addColorStop(1,c[0]);p.fillStyle=q;p.fillRect(0,0,W,H);
  orb(p,W*.52,H*.43,Math.max(H*.68,W*.34),c[4],.33);orb(p,W*.16,H*.65,H*.38,c[3],.22);orb(p,W*.87,H*.64,H*.33,c[5],.15);
  for(let j=0;j<1900;j++){const x=r()*W,y=r()*H;p.fillStyle=rgb(c[4],r()*.115);p.fillRect(x,y,1,1)}
@@ -244,6 +246,8 @@ function flowingFloor(ctx,t,c){
 function draw(){
  const c=palettes[pal],t=sim;
  g.setTransform(scale,0,0,scale,0,0);g.drawImage(poster,0,0,W,H);
+ if(world===3){starlitHighway.bandGlow(g,W,H,t,pal);starlitHighway.road(g,W,H,t,pal);starlitHighway.hood(g,W,H,t,pal);if(!freeze)starlitHighway.trace(g,t);}
+ else{
  const cx=W*.51+Math.sin(t*.16)*W*.025+(pointer.x-.5)*W*.023,cy=H*.44+Math.cos(t*.19)*H*.028;
  orb(g,cx,cy,Math.min(W,H)*.33,c[3],.33+.08*Math.sin(t*.44));orb(g,cx-W*.05,cy+H*.08,Math.min(W,H)*.22,c[5],.14+.055*Math.cos(t*.47));
  livingEye(g,t,c);
@@ -257,6 +261,7 @@ function draw(){
  g.drawImage(bloom,0,0,W,H);
  for(const item of ripples)drawTapBloom(item,t);
  ripples=ripples.filter(i=>t-i.t<3.15);if(!freeze)riverDraw(t);
+ }
  if(xf){
   const ratio=(performance.now()-xf.at)/2600; if(ratio<1){const q=Math.min(1,Math.max(0,ratio));g.globalAlpha=1-(q*q*(3-2*q));g.drawImage(xf.canvas,0,0,W,H);g.globalAlpha=1}else xf=null
  }
@@ -310,7 +315,7 @@ function drawTapBloom(item,t){
  }
 }
 function ripple(x,y){
- if(freeze||document.hidden)return;rippleSound();if(ripples.length>=5)ripples.shift();
+ if(freeze||document.hidden)return;rippleSound();if(world===3){starlitHighway.tap(x*W,y*H,sim,pal);draw();return}if(ripples.length>=5)ripples.shift();
  const c=palettes[pal],angle=Math.random()*TAU,random=Math.random;
  ripples.push({x,y,t:sim,angle,petals:[8,7,5][world],colors:[c[3],c[4],c[5],c[6]],seeds:Array.from({length:10},(_,i)=>({angle:angle+i*TAU/10+(random()-.5)*.22,delay:.18+random()*.25,distance:.57+random()*.69,size:random(),color:i%3,leaf:i%3===0}))});draw();
 }
@@ -330,34 +335,34 @@ function speak(f,type,t,d,v,bend=0){
 function loop(){if(!sounding||!ac||document.hidden)return;const idx=+$('track').value;if(idx>2)return;const a=scores[idx],now=ac.currentTime;if(nextBeat<now-.5)nextBeat=now+.09;
  while(nextBeat<now+1.2){const chord=a.chords[bar%a.chords.length],at=nextBeat;chord.forEach((n,i)=>{const f=a.root*2**(n/12);speak(f,'sine',at+i*.19,a.interval+2.1,.11);if(i%2===0)speak(f*2,'sine',at+i*.27,a.interval+1,.035,-3)});for(let i=0;i<3;i++){const n=a.notes[(bar*2+i*3)%a.notes.length];speak(a.root*2**(n/12),'sine',at+1.1+i*1.02,2.4,.058)}nextBeat+=a.interval;bar++}
 }
-const fernPlayer=new Audio('Velvet-Ferns-Take-2.mp3');
-fernPlayer.preload='none';fernPlayer.loop=true;fernPlayer.volume=0;
-let fernFrame=0,fernRequest=0;
-const wantsFern=()=>sounding&&!document.hidden&&+$('track').value===8;
-const fernLevel=()=>Math.min(.60,volume()*1.85)*(guideOn ? .2 : 1);
-function fadeFern(target,duration,request){
- clearTimeout(fernFrame);
- const from=fernPlayer.volume,at=performance.now();
- function tick(now){if(request!==fernRequest)return;const x=duration?Math.max(0,Math.min(1,(now-at)/duration)):1;fernPlayer.volume=from+(target-from)*x;if(x<1)fernFrame=setTimeout(()=>tick(performance.now()),24);else if(!wantsFern()){fernPlayer.pause();}}
+const fileTracks=new Map([[8,{name:'Velvet Ferns',src:'Velvet-Ferns-Take-2.mp3'}],[9,{name:'Starlit Highway',src:'starlit-highway.mp3'}]]);
+for(const v of fileTracks.values()){v.player=new Audio(v.src);v.player.preload='none';v.player.loop=true;v.player.volume=0;v.frame=0;v.request=0}
+const fernPlayer=fileTracks.get(8).player;
+const wantsFile=n=>sounding&&!document.hidden&&+$('track').value===n;
+const fileLevel=()=>Math.min(.60,volume()*1.85)*(guideOn?.20:1);
+function fadeFile(id,v,target,duration,request){
+ clearTimeout(v.frame);const from=v.player.volume,at=performance.now();
+ function tick(now){if(request!==v.request)return;const x=duration?Math.min(1,Math.max(0,(now-at)/duration)):1;v.player.volume=from+(target-from)*x;if(x<1)v.frame=setTimeout(()=>tick(performance.now()),24);else if(!wantsFile(id))v.player.pause()}
  tick(at);
 }
-function syncFern(fadeOut=750){
- const request=++fernRequest;
- if(!wantsFern()){
-  if(fernPlayer.paused||fadeOut===0){clearTimeout(fernFrame);fernPlayer.volume=0;fernPlayer.pause();}
-  else fadeFern(0,fadeOut,request);
-  return;
+function syncFiles(fadeOut=750){
+ for(const [id,v] of fileTracks){const player=v.player,request=++v.request;
+  if(!wantsFile(id)){
+   if(player.paused||fadeOut===0){clearTimeout(v.frame);player.volume=0;player.pause()}
+   else fadeFile(id,v,0,fadeOut,request);
+   continue;
+  }
+  if(!player.paused){fadeFile(id,v,fileLevel(),480,request);continue}
+  player.volume=0;
+  player.play().then(()=>{if(request===v.request&&wantsFile(id))fadeFile(id,v,fileLevel(),1150,request);else if(!wantsFile(id)){player.volume=0;player.pause()}}).catch(()=>{if(request===v.request&&wantsFile(id))status(v.name+' could not play. Switch tracks to keep listening.')});
  }
- if(!fernPlayer.paused){fadeFern(fernLevel(),480,request);return;}
- fernPlayer.volume=0;
- fernPlayer.play().then(()=>{if(request===fernRequest&&wantsFern())fadeFern(fernLevel(),1150,request);else if(!wantsFern()){fernPlayer.volume=0;fernPlayer.pause();}}).catch(()=>{if(request===fernRequest&&wantsFern())status('Velvet Ferns could not play. Switch tracks to keep listening.')});
 }
 function renew(){
  clearInterval(timer);
  const now=ac.currentTime;
  if(bus){const prev=bus;prev.gain.cancelScheduledValues(now);prev.gain.setTargetAtTime(.0001,now,.45);setTimeout(()=>prev.disconnect(),2600)}
  bus=ac.createGain();bus.gain.setValueAtTime(.0001,now);bus.gain.setTargetAtTime(1,now,.47);bus.connect(master);bar=0;nextBeat=now+.08;
- syncFern();const n=+$('track').value;if(n===7||n===8){return} if(n>2){const o=ac.createOscillator();o.type='sine';o.frequency.value=tones[n-3];o.connect(bus);o.start();bus.tone=o;const prior=bus;const cleanup=prior.disconnect.bind(prior);prior.disconnect=()=>{try{o.stop()}catch{}cleanup()}}
+ syncFiles();const n=+$('track').value;if(n>=7){return} if(n>2){const o=ac.createOscillator();o.type='sine';o.frequency.value=tones[n-3];o.connect(bus);o.start();bus.tone=o;const prior=bus;const cleanup=prior.disconnect.bind(prior);prior.disconnect=()=>{try{o.stop()}catch{}cleanup()}}
  else{loop();timer=setInterval(loop,340)}
 }
 function status(msg){$('state').textContent=msg}
@@ -366,7 +371,7 @@ async function toggleSound(){const epoch=quietEpoch;
  if(toggling)return;toggling=true;
  try{
   if(!sounding){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0;const comp=ac.createDynamicsCompressor();motionMeter=ac.createAnalyser();motionMeter.fftSize=1024;motionBuffer=new Float32Array(motionMeter.fftSize);master.connect(comp).connect(motionMeter).connect(ac.destination)}await ac.resume();if(epoch!==quietEpoch||document.hidden)return;if(ac.state!=='running')throw Error('Audio blocked');sounding=true;master.gain.setTargetAtTime(guideOn?volume()*.20:volume(),ac.currentTime,.18);renew()}
-  else{sounding=false;syncFern(0);clearInterval(timer);master.gain.setTargetAtTime(0,ac.currentTime,.12);const prev=bus;bus=null;setTimeout(()=>prev?.disconnect(),850)}
+  else{sounding=false;syncFiles(0);clearInterval(timer);master.gain.setTargetAtTime(0,ac.currentTime,.12);const prev=bus;bus=null;setTimeout(()=>prev?.disconnect(),850)}
   $('audio').textContent=sounding?'Mute sound':'Enable sound';$('audio').setAttribute('aria-pressed',String(sounding));status(sounding?'Playing '+$('track').selectedOptions[0].textContent+'.':'Sound is off.');
  }catch{status('Audio is unavailable in this browser. The visuals still work.')}finally{toggling=false}
 }
@@ -376,7 +381,7 @@ async function full(){if(fullscreenBusy)return;fullscreenBusy=true;try{if(docume
 document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'Exit full screen':'Full screen';wake()});
 $('audio').onclick=toggleSound;$('palette').onclick=palette;$('still').onclick=still;$('full').onclick=full;
 $('track').onchange=()=>{stopCycle();if(sounding){renew();status('Playing '+$('track').selectedOptions[0].textContent+'.')}else status('Selected '+$('track').selectedOptions[0].textContent+'. Sound is off.')};
-$('vol').oninput=()=>{if(ac&&sounding)master.gain.setTargetAtTime(guideOn?volume()*.20:volume(),ac.currentTime,.11);if(wantsFern())syncFern()};
+$('vol').oninput=()=>{if(ac&&sounding)master.gain.setTargetAtTime(guideOn?volume()*.20:volume(),ac.currentTime,.11);if(fileTracks.has(+$('track').value))syncFiles()};
 // Tap managed by the river gesture.
 addEventListener('pointermove',e=>{pointer={x:e.clientX/W,y:e.clientY/H};wake()});
 addEventListener('keydown',e=>{wake();if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)||e.target.isContentEditable)return;if(e.key.toLowerCase()==='h'){e.preventDefault();const inside=$('sceneUI').contains(document.activeElement)||document.activeElement===$('back');setUILocked(!uiLocked);if(inside)$('uiToggle').focus();return}if(e.target.tagName==='BUTTON')return;const a={f:full,m:toggleSound,p:palette,r:()=>{if(!freeze)ripple(.51,.47)}}[e.key.toLowerCase()];if(a){e.preventDefault();a()}});
@@ -386,15 +391,16 @@ $('still').textContent=freeze?'Resume motion':'Pause motion';$('still').setAttri
 const guideOnFile=!!document.querySelector('meta[name="guide-file"]');
 let guideOn=false,guideMedia,cycleMode='',cycleIndex=-1,cycleAt=0;
 const storageKey='midnight-mycelium-sets-v1';
-const soundCount=9, stepLengths=[10,60,180,300,600];
+const soundCount=10, stepLengths=[10,60,180,300,600];
 const examples=[{world:0,pal:0,sound:0,hold:180},{world:1,pal:1,sound:1,hold:180},{world:2,pal:2,sound:2,hold:180}];
-const valid=q=>q&&Number.isInteger(q.world)&&q.world>=0&&q.world<3&&Number.isInteger(q.pal)&&q.pal>=0&&q.pal<3&&Number.isInteger(q.sound)&&q.sound>=0&&q.sound<soundCount&&stepLengths.includes(q.hold);
+const valid=q=>q&&Number.isInteger(q.world)&&q.world>=0&&q.world<worlds.length&&Number.isInteger(q.pal)&&q.pal>=0&&q.pal<3&&Number.isInteger(q.sound)&&q.sound>=0&&q.sound<soundCount&&stepLengths.includes(q.hold);
 let queue=examples.map(v=>({...v}));try{const saved=JSON.parse(localStorage.getItem(storageKey));if(Array.isArray(saved)&&saved.length<=18&&saved.every(valid))queue=saved}catch{}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(queue));return true}catch{return false}}
-function updateLabel(){$('now').textContent=worlds[world]+' · '+names[pal]}
+function updateLabel(){$('now').textContent=worlds[world]+' · '+names[pal];cvs.setAttribute('aria-label',world===3?'Starlit Highway driver’s-eye view. Tap for starlight or swipe for a neon trail.':'Animated blacklight world. Tap for a blossom. Hold and drag to draw a blooming river. Press R for a blossom.');$('gestureHelp').textContent=world===3?'Tap or swipe for a different starlight effect each time. ':'Tap for a blossom. Hold and drag to draw a blooming river. '}
 function mix(w,p,s){
  const changed=world!==w||pal!==p;
  if(changed&&!freeze){const a=document.createElement('canvas');a.width=cvs.width;a.height=cvs.height;a.getContext('2d').drawImage(cvs,0,0);xf={canvas:a,at:performance.now()}}
+ if(world!==w){riverEnd(true);ripples=[]}
  world=w;pal=p;$('scene').selectedIndex=w;
  if(changed){paintPoster();paintSprites();if(freeze)xf=null;draw()}
  const soundChanged=+$('track').value!==s;$('track').value=String(s);if(sounding&&soundChanged)renew();updateLabel();
@@ -407,7 +413,7 @@ function drive(step=1){
  if(!cycleMode)return;
  cycleIndex+=step;
  if(cycleMode==='playlist'&&!queue.length){stopCycle();return}
- const row=cycleMode==='auto'?{world:cycleIndex%3,pal:(cycleIndex+Math.floor(cycleIndex/3))%3,sound:[0,1,2,3,4,5,6,7,8][cycleIndex%9],hold:180}:queue[cycleIndex%queue.length];
+ const row=cycleMode==='auto'?{world:cycleIndex%worlds.length,pal:(cycleIndex+Math.floor(cycleIndex/worlds.length))%3,sound:[0,1,2,3,4,5,6,7,8][cycleIndex%9],hold:180}:queue[cycleIndex%queue.length];
  cycleAt=performance.now()+row.hold*1000;mix(row.world,row.pal,row.sound);
 }
 function toggleCycle(mode){
@@ -417,7 +423,7 @@ function toggleCycle(mode){
  const el=mode==='auto'?$('auto'):$('playlist');el.setAttribute('aria-pressed','true');el.textContent=mode==='auto'?'Stop Auto Drift':'Stop playlist';drive()
 }
 setInterval(()=>{if(!document.hidden&&cycleAt&&performance.now()>=cycleAt)drive()},500);
-$('scene').onchange=()=>{stopCycle();const w=$('scene').selectedIndex;mix(w,w,+$('track').value)};
+$('scene').onchange=()=>{stopCycle();const w=$('scene').selectedIndex;mix(w,w%3,+$('track').value)};
 $('auto').onclick=()=>toggleCycle('auto');$('playlist').onclick=()=>toggleCycle('playlist');
 $('next').onclick=()=>{if(cycleMode)drive();else if(queue.length)toggleCycle('playlist')};
 $('queuebtn').onclick=()=>{
@@ -430,7 +436,7 @@ function renderQueue(){
  list.append(li)});
 }
 $('add').onclick=()=>{if(queue.length>=18){$('qstatus').textContent='This playlist can hold up to 18 steps.';return}queue.push({world,pal,sound:+$('track').value,hold:+$('hold').value});$('qstatus').textContent=save()?'Mix added and saved.':'Mix added for this visit.';renderQueue()};
-function guideState(on){guideOn=on;riverSyncGain();$('guide').setAttribute('aria-pressed',String(on));$('guide').textContent=on?'Stop welcome':'Play welcome';if(ac&&sounding)master.gain.setTargetAtTime(on?volume()*.2:volume(),ac.currentTime,.28);if(wantsFern())syncFern()}
+function guideState(on){guideOn=on;riverSyncGain();$('guide').setAttribute('aria-pressed',String(on));$('guide').textContent=on?'Stop welcome':'Play welcome';if(ac&&sounding)master.gain.setTargetAtTime(on?volume()*.2:volume(),ac.currentTime,.28);if(fileTracks.has(+$('track').value))syncFiles()}
 if(guideOnFile){
  $('guide').hidden=false;guideMedia=new Audio(document.querySelector('meta[name="guide-file"]').content);guideMedia.preload='none';guideMedia.addEventListener('ended',()=>guideState(false));guideMedia.addEventListener('error',()=>{guideState(false);status('Welcome audio unavailable.');});$('guide').onclick=async()=>{if(guideOn){guideMedia.pause();guideState(false);return}try{const epoch=quietEpoch;guideMedia.volume=.48;guideMedia.currentTime=0;await guideMedia.play();if(epoch!==quietEpoch||document.hidden){guideMedia.pause();return}guideState(true)}catch{guideState(false);status('Welcome audio unavailable.')}};
 }
@@ -475,7 +481,7 @@ function rippleSound(){
 }
 $('ripplesfx').onclick=rippleToggle;
 function quietAll(){
- quietEpoch++;sounding=false;clearInterval(timer);syncFern(0);
+ quietEpoch++;sounding=false;clearInterval(timer);syncFiles(0);
  if(ac&&master){master.gain.cancelScheduledValues(ac.currentTime);master.gain.setValueAtTime(0,ac.currentTime);const previous=bus;bus=null;previous?.disconnect();}
  if(guideMedia) try{guideMedia.pause()}catch{}; if(guideOn)guideState(false);
  rippleEnabled=false;stopRippleAudio();$('ripplesfx').setAttribute('aria-pressed','false');$('ripplesfx').textContent='Tap sound: off';
@@ -536,7 +542,7 @@ function riverEnd(clear=false){
  const h=riverHold;riverHold=null;
  if(h){clearTimeout(h.timer);try{if(cvs.hasPointerCapture(h.id))cvs.releasePointerCapture(h.id)}catch{}}
  riverStopAudio(clear);
- if(clear){riverMarks=[];riverDots=[];riverBlooms=[]}
+ if(clear){riverMarks=[];riverDots=[];riverBlooms=[];starlitHighway.clear()}
 }
 
 function riverPlant(h,x,y,angle,t){
@@ -573,6 +579,7 @@ function riverDrawBlooms(t,size){
 }
 
 function riverSample(h,point){
+ if(h.highway!==null){h.last=starlitHighway.addTrail(h.token,h.highway,point,h.last,sim,pal);return}
  const t=sim,old=h.last,dx=old?point.x-old.x:0,dy=old?point.y-old.y:0,dist=Math.hypot(dx,dy);
  if(old&&dist<5)return;
  const steps=old?Math.max(1,Math.min(44,Math.ceil(dist/8))):1, angle=dist>.1?Math.atan2(dy,dx):h.angle, colors=riverColors();
@@ -624,20 +631,21 @@ function riverDraw(t){
 }
 function riverBegin(e){
  wake();if(freeze||document.hidden||e.button!==0||e.isPrimary===false||riverHold)return;
- const point=riverPosition(e),h={id:e.pointerId,token:++riverSerial,point,start:point,last:null,angle:0,eddy:-1,active:false,moved:false,timer:0,plantDistance:0,plants:0};
+ const point=riverPosition(e),h={id:e.pointerId,token:++riverSerial,point,start:point,last:null,angle:0,eddy:-1,active:false,moved:false,timer:0,plantDistance:0,plants:0,highway:world===3?starlitHighway.beginTrail():null};
  riverHold=h;try{cvs.setPointerCapture(e.pointerId)}catch{}
  h.audio=riverWakeAudio();
- h.timer=setTimeout(()=>{
-  if(riverHold!==h||document.hidden||freeze)return;
-  h.active=true;riverSample(h,h.start);riverSample(h,h.point);
-  h.audio.then(ok=>{if(ok)riverStartAudio(h)});
- },220);
+ h.timer=setTimeout(()=>activateTrail(h),220);
+}
+function activateTrail(h){
+ if(riverHold!==h||document.hidden||freeze||h.active)return;
+ clearTimeout(h.timer);h.active=true;riverSample(h,h.start);riverSample(h,h.point);
+ h.audio.then(ok=>{if(ok)riverStartAudio(h)});
 }
 function riverMove(e){
  const h=riverHold;if(!h||e.pointerId!==h.id)return;
  if(e.pointerType==='mouse'&&(e.buttons&1)===0){riverEnd();return}
  const events=e.getCoalescedEvents?.()??[];
- for(const ev of events.length?events:[e]){h.point=riverPosition(ev);h.moved||=Math.hypot(h.point.x-h.start.x,h.point.y-h.start.y)>12;if(h.active)riverSample(h,h.point)}
+ for(const ev of events.length?events:[e]){h.point=riverPosition(ev);h.moved||=Math.hypot(h.point.x-h.start.x,h.point.y-h.start.y)>12;if(h.highway!==null&&h.moved&&!h.active)activateTrail(h);else if(h.active)riverSample(h,h.point)}
 }
 function riverRelease(e){
  const h=riverHold;if(!h||h.id!==e.pointerId)return;
