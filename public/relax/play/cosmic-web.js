@@ -8,7 +8,9 @@ const cosmicWeb = (() => {
  ];
  const hubs=[[-.11,.62],[.12,.66],[.32,.34],[.49,.57],[.69,.29],[.89,.43],[1.10,.22],[.77,.76],[.99,.91],[.32,1.02],[.07,.07],[.58,-.10],[.54,.94],[.94,.02]];
  const pairs=[[0,1],[1,2],[1,3],[1,9],[2,3],[2,10],[2,11],[2,4],[3,4],[3,7],[3,9],[3,12],[4,5],[4,11],[4,13],[4,7],[5,6],[5,7],[5,8],[5,13],[7,8],[7,12],[9,12]];
- let width=1,height=1,unit=1,colors=palettes[0],nodes=[],threads=[],stars=[],waves=[],marks=[],seeds=[];
+ // Tenuous side connections emerge and dissolve between the familiar bright hubs.
+ const crossingPairs=[[0,2],[1,10],[1,12],[2,12],[3,10],[3,13],[4,10],[4,12],[5,12],[6,7],[8,12],[11,13]];
+ let width=1,height=1,unit=1,colors=palettes[0],nodes=[],threads=[],bridges=[],stars=[],waves=[],marks=[],seeds=[];
  const random=(seed)=>()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
  const alpha=(hex,a)=>hex+Math.round(255*clamp(a)).toString(16).padStart(2,'0');
  function dot(g,x,y,size,c,a){
@@ -19,35 +21,38 @@ const cosmicWeb = (() => {
   d.addColorStop(0,alpha(c,a));d.addColorStop(.32,alpha(c,a*.28));d.addColorStop(1,alpha(c,0));
   g.fillStyle=d;g.fillRect(x-r,y-r,r*2,r*2);
  }
- function point(e,s,n=0){
+ function point(e,s,n=0,t=null){
   const b=Math.sin(Math.PI*s);
-  const off=b*(e.bend+Math.sin(s*6+e.phase)*e.bend*.48+n);
+  const drift=t===null?0:unit*(.025*Math.sin(t*.19+e.phase)+.019*Math.sin(t*.31+s*TAU+e.phase));
+  const off=b*(e.bend+Math.sin(s*6+e.phase)*e.bend*.48+n+drift);
   return [mix(e.a.x,e.b.x,s)+e.nx*off,mix(e.a.y,e.b.y,s)+e.ny*off];
  }
- function filament(g,e,offset,c,a,lineWidth){
+ function filament(g,e,offset,c,a,lineWidth,t=null,segments=18){
   g.beginPath();
-  for(let i=0;i<=28;i++){const [x,y]=point(e,i/28,offset);i?g.lineTo(x,y):g.moveTo(x,y);}
+  for(let i=0;i<=segments;i++){const [x,y]=point(e,i/segments,offset,t);i?g.lineTo(x,y):g.moveTo(x,y);}
   g.strokeStyle=alpha(c,a);g.lineWidth=lineWidth;g.stroke();
  }
  function base(g,w,h,pal) {
   width=w;height=h;unit=Math.min(w,h);colors=palettes[pal%3];const c=colors,r=random(82017);
   const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,c[0]);bg.addColorStop(.5,c[1]);bg.addColorStop(1,c[0]);g.fillStyle=bg;g.fillRect(0,0,w,h);
   nodes=hubs.map(([x,y],i)=>({x:x*w,y:y*h,rot:(r()-.5)*Math.PI,glow:[1,2,3,4,5,7,12].includes(i)}));
-  threads=pairs.map(([a,b],i)=>{
+  const edge=([a,b],i)=>{
    const p=nodes[a],q=nodes[b],len=Math.hypot(q.x-p.x,q.y-p.y);
    return {a:p,b:q,ai:a,bi:b,nx:-(q.y-p.y)/len,ny:(q.x-p.x)/len,bend:unit*(r()-.5)*.16,phase:r()*TAU,color:c[2+i%3]};
-  });
+  };
+  threads=pairs.map(edge);
+  bridges=crossingPairs.map((pair,i)=>edge(pair,23+i));
   g.save();g.globalCompositeOperation='screen';
   for(const [x,y,z,k] of [[.31,.36,.29,2],[.61,.25,.36,3],[.67,.73,.38,2],[.16,.69,.33,4],[.87,.47,.31,3]])glow(g,x*w,y*h,Math.max(w*.19,unit*z),c[k],.16);
   for(let i=0;i<900;i++){const x=r()*w,y=r()*h,z=r();dot(g,x,y,.27+z*z*.92,c[2+Math.floor(r()*4)],.10+z*.29);}
   for(const e of threads){
-   filament(g,e,0,e.color,.045,unit*.044);
-   filament(g,e,0,e.color,.095,unit*.016);
-   for(let k=0;k<13;k++)filament(g,e,(r()-.5)*unit*.10,k%3===0?c[5]:e.color,.03+r()*.15,.52+r()*.83);
-   for(let k=0;k<165;k++){
+   // Leave a dim dust bed behind the living, moving mesh.
+   filament(g,e,0,e.color,.031,unit*.079);
+   filament(g,e,0,e.color,.043,unit*.029);
+   for(let k=0;k<112;k++){
     const s=r(),offset=(r()+r()+r()-1.5)*unit*.06;
     const [x,y]=point(e,s,offset),z=r();
-    dot(g,x+(r()-.5)*3,y+(r()-.5)*3,.25+z*z*1.05,e.color,.09+z*.33);
+    dot(g,x+(r()-.5)*3,y+(r()-.5)*3,.25+z*z*1.05,e.color,.07+z*.28);
    }
   }
   nodes.forEach((n,i)=>{
@@ -69,14 +74,37 @@ const cosmicWeb = (() => {
    const a=.25+.22*Math.sin(t*.55+z*18);
    dot(g,xx,yy,.32+z*1.17,c[2+Math.floor(k*4)],a);
   }
+  // Keep the bright hubs fixed so users can still aim their taps.
+  for(const e of bridges){
+   const p=clamp((Math.sin(t*.135+e.phase)-.04)/.96);
+   if(p<.025)continue;
+   const f=p*p*(3-2*p);
+   filament(g,e,0,e.color,.19*f,Math.max(.72,unit*.00175),t,14);
+   filament(g,e,unit*.010,c[5],.073*f,.65,t,13);
+  }
   for(let i=0;i<threads.length;i++){
-   const e=threads[i];
-   for(let j=0;j<3;j++){
-    const s=(t*(.021+j*.005)+i*.213+j*.36)%1;
-    const [x,y]=point(e,s,Math.sin(t*.35+i+j)*unit*.011);
-    const a=Math.sin(Math.PI*s)*(.48+j*.08);
-    if(j===0)glow(g,x,y,12,e.color,a*.66);
-    dot(g,x,y,.72+j*.34,j===0?c[5]:e.color,a);
+   const e=threads[i],breath=.5+.5*Math.sin(t*.23+e.phase);
+   filament(g,e,0,e.color,.045+breath*.028,Math.max(3,unit*.0075),t);
+   filament(g,e,0,e.color,.32+breath*.12,Math.max(.85,unit*.00167),t);
+   for(const j of [-2,-1,1,2]){
+    const n=unit*j*(.013+.004*Math.sin(t*.24+e.phase+j));
+    filament(g,e,n,Math.abs(j)===1?c[5]:e.color,(.16-.035*Math.abs(j))*(.71+breath*.29),.69,t,14);
+   }
+   for(let k=0;k<2;k++){
+    const phase=(t*(.039+k*.010)+i*.213+k*.51)%1,dir=(i+k)%3===0?-1:1;
+    const at=dir>0?phase:1-phase,fade=Math.sin(Math.PI*phase)**.75;
+    const n=k===0?0:unit*.016;
+    // Layer a soft tail on the curve; no blinking or jumps at the hubs.
+    for(let j=7;j>0;j--){
+     const x0=clamp(at-dir*j*.015),x1=clamp(at-dir*(j-1)*.015);
+     if(x0===x1)continue;
+     const [x,y]=point(e,x0,n,t),[xx,yy]=point(e,x1,n,t),f=(1-(j-1)/8)*fade;
+     g.beginPath();g.moveTo(x,y);g.lineTo(xx,yy);
+     g.lineWidth=k===0?2.1:1.1;g.strokeStyle=alpha(k===0?c[5]:e.color,f*(k===0?.35:.26));g.stroke();
+    }
+    const [x,y]=point(e,at,n,t);
+    if(k===0)glow(g,x,y,Math.max(7,unit*.022),e.color,fade*.26);
+    dot(g,x,y,k===0?1.55:1.03,k===0?c[5]:e.color,fade*(k===0?.73:.51));
    }
   }
   waves=waves.filter(w=>t-w.t<3.4);
@@ -87,7 +115,7 @@ const cosmicWeb = (() => {
    for(const e of threads){
     if(e.ai!==w.node&&e.bi!==w.node)continue;
     const progress=clamp((age-.13)/2.6),s=e.ai===w.node?progress:1-progress;
-    const [x,y]=point(e,s);
+    const [x,y]=point(e,s,0,t);
     glow(g,x,y,15,e.color,a*.75);dot(g,x,y,1.45,c[5],a*.84);
    }
   }
