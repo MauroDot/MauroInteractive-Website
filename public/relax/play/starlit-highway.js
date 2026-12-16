@@ -22,7 +22,10 @@ const starlitHighway=(()=>{
   const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,c[0]);sky.addColorStop(.38,c[1]);sky.addColorStop(.54,'#40204c');sky.addColorStop(.69,'#1a102d');sky.addColorStop(1,'#080617');g.fillStyle=sky;g.fillRect(0,0,W,H);
   glow(g,W*.49,h,L*.68,c[2],.36);glow(g,W*.17,H*.29,L*.72,c[3],.14);glow(g,W*.42,H*.18,L*.50,c[4],.20);
   for(const [x,u,a,b] of mist){const y=H*(.39-.38*x+u*.18);if(y<0||y>h)continue;dot(g,x*W,y,.35+b*1.2,a>.75?c[3]:c[4],.07+a*.20)}
-  for(const [x,y,b,m] of stars){dot(g,x*W,y*h,.22+b*1.35,m>.83?c[3]:c[5],.26+b*.51);if(b>.986){line(g,x*W-3,y*h,x*W+3,y*h,c[5],.33);line(g,x*W,y*h-3,x*W,y*h+3,c[5],.33)}}
+  for(const [x,y,b,m] of stars){
+   if(b>.79)continue;
+   dot(g,x*W,y*h,.24+b*1.18,m>.83?c[3]:c[5],.24+b*.43);
+  }
   glow(g,sunx,suny,sun*2.2,c[2],.46);g.save();g.beginPath();g.arc(sunx,suny,sun,0,TAU);g.clip();
   const moon=g.createLinearGradient(0,suny-sun,0,suny+sun);moon.addColorStop(0,c[5]);moon.addColorStop(.46,c[4]);moon.addColorStop(1,c[2]);g.fillStyle=moon;g.fillRect(sunx-sun,suny-sun,sun*2,sun*2);
   g.fillStyle=c[1];for(let j=0;j<6;j++){const y=suny+sun*(.02+j*.158);g.fillRect(sunx-sun,y,sun*2,sun*(.032+.014*j))}
@@ -70,6 +73,60 @@ const starlitHighway=(()=>{
   return Array.from({length:38},(_,i)=>[i/37,r(),r(),r()]);
  }));
  const cloudSeed=seeded(86462),clouds=Array.from({length:8},()=>[cloudSeed(),cloudSeed(),cloudSeed(),cloudSeed()]);
+ // Distant surface waves stay almost still; their reflections widen toward the car.
+ const waterNoise=seeded(152931),wavelets=Array.from({length:82},()=>[waterNoise(),waterNoise(),waterNoise(),waterNoise()]);
+ function water(g,W,H,t,pal){
+  const c=C[pal%3],h=H*.54,depth=H-h,xy=geometry(W,H,t);
+  const lake=g.createLinearGradient(0,h,0,H);
+  lake.addColorStop(0,'#1b142e');lake.addColorStop(.30,'#15142a');lake.addColorStop(1,'#090e23');
+  g.fillStyle=lake;g.fillRect(0,h,W,depth);
+  for(const side of [-1,1]){
+   g.save();g.beginPath();
+   const outside=side<0?0:W;
+   g.moveTo(outside,h);
+   for(let k=0;k<=24;k++)g.lineTo(...xy(side*1.04,k/24));
+   g.lineTo(outside,H);g.closePath();g.clip();
+   const wash=g.createRadialGradient(W*(side<0?.14:.88),h+depth*.34,0,
+      W*(side<0?.14:.88),h+depth*.34,Math.max(W*.29,depth*.62));
+   wash.addColorStop(0,rgba(side<0?c[4]:c[3],.18));wash.addColorStop(1,rgba(c[2],0));
+   g.fillStyle=wash;g.fillRect(0,h,W,depth);
+   for(let i=0;i<wavelets.length;i++){
+    const [u,v,n,b]=wavelets[i],z=.025+.96*v*v;
+    const x=outside+(xy(side*1.04,z)[0]-outside)*u+W*.014*Math.sin(t*(.31+n*.17)+i*1.7);
+    const y=h+depth*z+Math.sin(t*.55+i)*depth*.006,w=W*(.005+b*.047)*(.22+z*.88);
+    const moon=side>0&&i%3!==0,col=moon?c[i%4?4:5]:c[i%3?3:4];
+    const slow=.46+.40*Math.sin(t*(.66+n*.28)+i*2.5);
+    const a=(.14+z*.21)*slow*(.64+b*.36)*(1-z*.45);
+    g.beginPath();g.moveTo(x-w,y);g.quadraticCurveTo(x,y+H*(.002+.007*z),x+w,y);
+    g.strokeStyle=rgba(col,a);g.lineWidth=.55+1.65*z;g.stroke();
+   }
+   g.restore();
+  }
+ }
+ function skyMotion(g,W,H,t,pal){
+  const c=C[pal%3],L=Math.min(W,H),h=H*.54,mx=W*.70,my=H*.35,mr=L*.137;
+  g.save();g.beginPath();g.rect(0,0,W,h);g.clip();
+  // A dim, slow-moving veil behind the animated stars, never a flash.
+  for(let i=0;i<4;i++){
+   const drift=Math.sin(t*.19+i*.22),y=H*(.12+i*.018+drift*.022);
+   g.beginPath();g.moveTo(-5,y+H*.083);
+   g.bezierCurveTo(W*.25,y-H*.12,W*.56,y+H*.12*drift,W+5,y-H*.075);
+   g.strokeStyle=rgba(c[i%2?3:4],.044+i*.007);g.lineWidth=Math.max(3,L*(.012+i*.008));g.stroke();
+  }
+  for(const [x,y,b,m] of stars){
+   if(b<=.79)continue;
+   const xx=x*W,yy=y*H*.53;
+   if((xx-mx)**2+(yy-my)**2<mr*mr)continue;
+   const p=.5+.5*Math.sin(t*(.57+m*1.12)+x*71+y*41);
+   const color=m>.75?c[3]:c[5],bright=.24+.62*p*p,r=.60+b*(.48+.64*p);
+   dot(g,xx,yy,r,color,bright);
+   if(b>.94){
+    const s=(2.0+3.2*p)*Math.max(.68,Math.min(1.25,L/620));
+    line(g,xx-s,yy,xx+s,yy,color,.13+p*p*.38,.7);line(g,xx,yy-s,xx,yy+s,color,.13+p*p*.38,.7);
+   }
+  }
+  g.restore();
+ }
  function backdrop(g,W,H,t,pal){
   const c=C[pal%3],d=Math.min(W,H),h=H*.54;
   g.save();
@@ -127,7 +184,9 @@ const starlitHighway=(()=>{
       const peaks=kind===2?(.048+a*.165)*(1-layer*.18):.010+(Math.sin(x*22+layer)*.5+.5)*.016+a*.009;
       g.lineTo((x*1.14-.07+offset)*W,base-peaks*H*open);
      }
-     g.lineTo(W*1.15,base+H*.09);g.closePath();g.fillStyle=col;g.fill();
+     g.lineTo(W*1.15,base+H*.09);g.closePath();
+     const banks=g.createLinearGradient(0,base,0,base+H*.09);
+     banks.addColorStop(0,col);banks.addColorStop(1,rgba(col,0));g.fillStyle=banks;g.fill();
      if(layer===0){g.strokeStyle=rgba(c[4],kind===2?.26:.15);g.stroke()}
     }
    }
@@ -241,5 +300,5 @@ const starlitHighway=(()=>{
   }
   g.restore();
  }
- return {base,road,hood,bandGlow,backdrop,traffic,startDrive,tap,beginTrail,addTrail,trace,clear(){taps=[];paths=[];motes=[]}};
+ return {base,road,hood,bandGlow,water,skyMotion,backdrop,traffic,startDrive,tap,beginTrail,addTrail,trace,clear(){taps=[];paths=[];motes=[]}};
 })();

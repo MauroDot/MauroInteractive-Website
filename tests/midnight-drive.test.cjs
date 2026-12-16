@@ -3,7 +3,7 @@ const dir=require('node:path').join(__dirname,'..','public','relax','play');
 const read=f=>fs.readFileSync(require('node:path').join(dir,f),'utf8');
 const frame=[],ops=[],listeners={};
 const gradient={addColorStop(){}};
-const ctx=new Proxy({createRadialGradient:()=>gradient,createLinearGradient:()=>gradient,measureText:()=>({width:60})},{get(o,k){if(k in o)return o[k];return (...a)=>{if(!a.some(n=>typeof n==='number'&&!Number.isFinite(n))){if(['lineTo','fillText','quadraticCurveTo','fillRect'].includes(k))ops.push([k,...a]);return}throw Error('nonfinite '+k+' '+a)}}});
+const ctx=new Proxy({createRadialGradient:()=>gradient,createLinearGradient:()=>gradient,measureText:()=>({width:60})},{get(o,k){if(k in o)return o[k];return (...a)=>{if(!a.some(n=>typeof n==='number'&&!Number.isFinite(n))){if(['lineTo','fillText','quadraticCurveTo','bezierCurveTo','arc','fillRect'].includes(k))ops.push([k,...a]);return}throw Error('nonfinite '+k+' '+a)}}});
 const element=(id='')=>{
  const e={id,tagName:'BUTTON',attributes:{},style:{},classList:{add(){},remove(){},toggle(){}},children:[],hidden:true,value:id==='track'?'0':'23',paused:true,
  setAttribute(k,v){this.attributes[k]=v},removeAttribute(k){delete this.attributes[k]},getAttribute(k){return this.attributes[k]},
@@ -42,6 +42,15 @@ for(let w=0;w<9;w++){
  assert.equal(run('world'),w);assert.equal(run("+$('track').value"),9);assert.notEqual(run('pal'),0);
 }
 run('mix(3,0,9);innerWidth=390;innerHeight=844;resize();');
+for(const layer of ['water','skyMotion']){
+ const signatures=[];
+ for(const frame of [5,8,12]){
+  ops.length=0;run('starlitHighway.'+layer+'(g,W,H,'+frame+',1)');
+  assert.ok(ops.length>20);
+  signatures.push(JSON.stringify(ops));
+ }
+ assert.equal(new Set(signatures).size,3);
+}
 const measures=[];
 for(const t of [5,26,49,79,119,155]){
  ops.length=0;run('highwayAge='+t+';draw()');measures.push(ops.length);

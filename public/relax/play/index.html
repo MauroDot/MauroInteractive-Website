@@ -55,7 +55,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <p class="help">Each step saves the current world, palette, and sound. Saved on this device.</p>
 <ol id="entries"></ol><p class="help queue-status" id="qstatus" role="status"></p>
 </div><p class="help"><span id="gestureHelp">Tap for a blossom. Hold and drag to draw a blooming river. </span><span class="keyboard-help">· H hide/show UI · F full screen · M sound · P palette · R blossom · Esc exits full screen</span></p><p class="help"><span class="status" id="state" role="status">Sound is off.</span> Tones are sound choices, not a treatment.</p></section></div>
-<script src="starlit-highway.js?v=2"></script>
+<script src="starlit-highway.js?v=3"></script>
 <script src="cosmic-web.js"></script>
 <script src="lone-star-night.js"></script>
 <script src="halloween-night.js"></script>
@@ -264,7 +264,7 @@ function flowingFloor(ctx,t,c){
 function draw(){
  const c=palettes[pal],t=sim;
  g.setTransform(scale,0,0,scale,0,0);g.drawImage(poster,0,0,W,H);
- if(world===3){const drive=highwayAge;starlitHighway.bandGlow(g,W,H,drive,pal);starlitHighway.backdrop(g,W,H,drive,pal);starlitHighway.road(g,W,H,drive,pal);starlitHighway.traffic(g,W,H,drive,pal);starlitHighway.hood(g,W,H,drive,pal);if(!freeze)starlitHighway.trace(g,t);}
+ if(world===3){const drive=highwayAge;starlitHighway.bandGlow(g,W,H,drive,pal);starlitHighway.skyMotion(g,W,H,drive,pal);starlitHighway.water(g,W,H,drive,pal);starlitHighway.backdrop(g,W,H,drive,pal);starlitHighway.road(g,W,H,drive,pal);starlitHighway.traffic(g,W,H,drive,pal);starlitHighway.hood(g,W,H,drive,pal);if(!freeze)starlitHighway.trace(g,t);}
  else if(world===4){cosmicWeb.draw(g,t);}
  else if(world===5){loneStarNight.draw(g,t);}
  else if(holidayWorlds[world]){holidayWorlds[world].scene.draw(g,t);}
