@@ -59,7 +59,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <script src="lone-star-night.js"></script>
 <script src="halloween-night.js"></script>
 <script src="christmas-night.js"></script>
-<script src="living-valley.js"></script>
+<script src="living-valley.js?v=2"></script>
 <script src="video-postcard.js"></script>
 <script>
 'use strict';
@@ -599,8 +599,8 @@ function riverDrawBlooms(t,size){
  }
 }
 
-function riverSample(h,point){
- if(h.holiday){h.last=h.holiday.addTrail(h.token,h.variant,point,h.last,sim);return}
+function riverSample(h,point,final=false){
+ if(h.holiday){h.last=h.holiday.addTrail(h.token,h.variant,point,h.last,sim,final);return}
  if(h.lone){h.last=loneStarNight.addTrail(h.token,h.variant,point,h.last,sim);return}
  if(h.cosmic){h.last=cosmicWeb.addTrail(h.token,h.variant,point,h.last,sim);return}
  if(h.highway){h.last=starlitHighway.addTrail(h.token,h.variant,point,h.last,sim,pal);return}
@@ -675,6 +675,9 @@ function riverRelease(e){
  const h=riverHold;if(!h||h.id!==e.pointerId)return;
  const point=e.type==='pointerup'?riverPosition(e):null;
  const tapped=point&&!h.active&&!h.moved&&Math.hypot(point.x-h.start.x,point.y-h.start.y)<=12;
+ if(point&&!tapped&&h.holiday===livingValley){
+  h.point=point;if(!h.active)activateTrail(h);if(h.active)riverSample(h,point,true);
+ }
  riverEnd();if(tapped)ripple(h.start.x/W,h.start.y/H);
 }
 cvs.addEventListener('pointerdown',riverBegin);cvs.addEventListener('pointermove',riverMove);

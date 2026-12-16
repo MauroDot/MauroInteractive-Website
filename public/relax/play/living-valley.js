@@ -24,19 +24,33 @@ const livingValley=(()=>{
   }
   const floor=grad(g,0,H*.82,0,H,[[0,C[3]+'00'],[1,C[0]]]);g.fillStyle=floor;g.fillRect(0,H*.82,W,H*.18);
  }
- function start(id,t){const s={id,t,last:t,pts:[],dist:0,flora:0,hasBirds:false};if(strokes.length>=12)strokes.shift();strokes.push(s);return s;}
- function addTrail(id,variant,point,previous,t){
+ const maxStrokePoints=176;
+ // Keep both ends and preferentially retain bends, not just the latest samples.
+ function reservePoint(a){
+  if(a.length<maxStrokePoints)return;
+  let best=1,score=Infinity;
+  for(let i=1;i<a.length-1;i++){
+   const l=a[i-1],m=a[i],r=a[i+1];
+   const ax=(m.x-l.x)*W,ay=(m.y-l.y)*H,bx=(r.x-m.x)*W,by=(r.y-m.y)*H;
+   const span=Math.hypot(ax,ay)+Math.hypot(bx,by),chord=Math.hypot(ax+bx,ay+by);
+   const cost=span+9*(span-chord)+6*Math.abs(ax*by-ay*bx)/Math.max(1,chord);
+   if(cost<score){best=i;score=cost;}
+  }
+  a.splice(best,1);
+ }
+ function start(id,t){const s={id,t,last:t,pts:[],seq:0,dist:0,flora:0,hasBirds:false};if(strokes.length>=12)strokes.shift();strokes.push(s);return s;}
+ function addTrail(id,variant,point,previous,t,final=false){
   let s=strokes[strokes.length-1];if(!s||s.id!==id)s=start(id,t);
   const x=point.x/W,y=point.y/H,old=previous||{x,y},len=previous?Math.hypot((x-old.x)*W,(y-old.y)*H):0;
   const unit=Math.max(8,Math.min(23,Math.min(W,H)*.021));
-  if(previous&&len<unit*.77)return previous;
-  const n=previous?lim(Math.ceil(len/unit),1,34):1, d=len/Math.max(n,1),lag=previous?Math.max(.01,t-old.t):.09;
+  if(previous&&len<(final?.05:unit*.77))return previous;
+  const n=previous?lim(Math.ceil(len/unit),1,72):1, d=len/Math.max(n,1),lag=previous?Math.max(.01,t-old.t):.09;
   for(let j=1;j<=n;j++){
-   const k=j/n,xx=old.x+(x-old.x)*k,yy=old.y+(y-old.y)*k,seed=id*73+s.pts.length*13+s.dist*3.4+j;
+   const k=j/n,xx=old.x+(x-old.x)*k,yy=old.y+(y-old.y)*k,seed=id*73+s.seq++*13+s.dist*3.4+j;
    s.dist+=d;s.last=t;
-   const terrain={x:xx,y:yy,t:t+.022*j,seed,dense:lim(1-len/lag/850,.1,1),weave};
-   if(s.pts.length>=105)s.pts.shift();s.pts.push(terrain);
-   if(weave&&rnd(seed+90)<(.36+terrain.dense*.54)&&particles.length<190){const tokens=terrain.dense>.68?3:1;s.flora++;for(let q=0;q<tokens;q++)particles.push({x:xx+(rnd(seed+q+8)-.5)*.085,y:lim(yy+.11+rnd(seed+q+47)*.12,.42,.95),seed:seed+q*.31,t:t+1+rnd(seed+q)*2});}
+   const terrain={x:xx,y:yy,ink:t,t:t+Math.min(.26,.012*j),seed,dense:lim(1-len/lag/850,.1,1),weave};
+   reservePoint(s.pts);s.pts.push(terrain);
+   if(weave&&rnd(seed+90)<(.36+terrain.dense*.54)&&particles.length<190){const tokens=terrain.dense>.68?3:1;s.flora++;for(let q=0;q<tokens&&particles.length<190;q++)particles.push({x:xx+(rnd(seed+q+8)-.5)*.085,y:lim(yy+.11+rnd(seed+q+47)*.12,.42,.95),seed:seed+q*.31,t:t+1+rnd(seed+q)*2});}
    if(weave&&!s.hasBirds&&s.flora>=10&&s.dist>Math.min(W,H)*.24){s.hasBirds=true;for(let b=0;b<3&&birds.length<21;b++)birds.push({x:xx,y:lim(yy+.07,.32,.73),t:t+2.1+b*.34,dir:rnd(id)>.5?1:-1,n:b});}
   }return {x,y,t};
  }
@@ -46,7 +60,7 @@ const livingValley=(()=>{
   for(let z=2;z>=0;z--){const oy=-h*(.22+z*.248),b=h*(.29-z*.06);g.fillStyle=z===2?C[6]:C[8];g.beginPath();g.moveTo(0,oy-h*.34);g.quadraticCurveTo(-b*.36,oy-h*.09,-b,oy+h*.12);g.quadraticCurveTo(0,oy+h*.24,b,oy+h*.12);g.quadraticCurveTo(b*.39,oy-h*.10,0,oy-h*.34);g.fill();}
   g.globalAlpha*=.52; g.strokeStyle=C[6];g.lineWidth=Math.max(.4,v*.7);g.beginPath();g.moveTo(0,-h*.95);g.lineTo(-h*.12,-h*.63);g.lineTo(0,-h*.64);g.stroke();g.restore();
  }
- function crest(v,grow,row){const ground=.73+row*.105,peak=lim(v.y+.05+row*.08,.17+row*.09,ground-.07);return ground+(peak-ground)*grow;}
+ function crest(v,grow,row){const ground=.73+row*.105,top=.16+row*.105,peak=top+(ground-.065-top)*lim(v.y,0,1);return ground+(peak-ground)*grow;}
  function ridges(g,s,t,decay){
   const a=s.pts.filter(v=>v.weave&&t>=v.t);
   if(!a.length)return;const m=Math.min(W,H);g.save();g.globalAlpha=decay;
@@ -67,10 +81,10 @@ const livingValley=(()=>{
   }g.restore();
  }
  function trace(g,s,t,decay){
-  const pts=s.pts.filter(p=>t>=p.t&&t-p.t<(p.weave?5:12));if(!pts.length)return;
+  const pts=s.pts.filter(p=>t-p.ink<(p.weave?5:12));if(!pts.length)return;
   g.save();g.lineCap='round';g.lineJoin='round';
-  for(let k=0;k<2;k++){g.lineWidth=k?1.65:6;g.strokeStyle=k?C[9]:C[5];for(let i=1;i<pts.length;i++){const p=pts[i],q=pts[i-1],life=p.weave?5:12;g.globalAlpha=decay*(k?.66:.16)*(1-smooth((t-p.t)/life));g.beginPath();g.moveTo(q.x*W,q.y*H);g.lineTo(p.x*W,p.y*H);g.stroke();}}
-  const p=pts[pts.length-1];g.globalAlpha=.85*decay*(1-smooth((t-p.t)/2));g.fillStyle=C[7];g.beginPath();g.arc(p.x*W,p.y*H,2.7,0,Math.PI*2);g.fill();g.restore();
+  for(let k=0;k<2;k++){g.lineWidth=k?1.65:6;g.strokeStyle=k?C[9]:C[5];for(let i=1;i<pts.length;i++){const p=pts[i],q=pts[i-1],life=p.weave?5:12;g.globalAlpha=decay*(k?.66:.16)*(1-smooth((t-p.ink)/life));g.beginPath();g.moveTo(q.x*W,q.y*H);g.lineTo(p.x*W,p.y*H);g.stroke();}}
+  const p=pts[pts.length-1];g.globalAlpha=.85*decay*(1-smooth((t-p.ink)/2));g.fillStyle=C[7];g.beginPath();g.arc(p.x*W,p.y*H,2.7,0,Math.PI*2);g.fill();g.restore();
  }
  function draw(g,t){
   g.save();const m=Math.min(W,H);
