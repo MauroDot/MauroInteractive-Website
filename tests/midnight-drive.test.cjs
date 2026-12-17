@@ -3,7 +3,7 @@ const dir=require('node:path').join(__dirname,'..','public','relax','play');
 const read=f=>fs.readFileSync(require('node:path').join(dir,f),'utf8');
 const frame=[],ops=[],listeners={};
 const gradient={addColorStop(){}};
-const ctx=new Proxy({createRadialGradient:()=>gradient,createLinearGradient:()=>gradient,measureText:()=>({width:60})},{get(o,k){if(k in o)return o[k];return (...a)=>{if(!a.some(n=>typeof n==='number'&&!Number.isFinite(n))){if(['lineTo','fillText','quadraticCurveTo','bezierCurveTo','arc','fillRect'].includes(k))ops.push([k,...a]);return}throw Error('nonfinite '+k+' '+a)}}});
+const ctx=new Proxy({createRadialGradient:()=>gradient,createLinearGradient:()=>gradient,measureText:()=>({width:60})},{get(o,k){if(k in o)return o[k];return (...a)=>{if(!a.some(n=>typeof n==='number'&&!Number.isFinite(n))){if(['lineTo','fillText','quadraticCurveTo','bezierCurveTo','arc','fillRect','drawImage'].includes(k))ops.push([k,...a]);return}throw Error('nonfinite '+k+' '+a)}}});
 const element=(id='')=>{
  const e={id,tagName:'BUTTON',attributes:{},style:{},classList:{add(){},remove(){},toggle(){}},children:[],hidden:true,value:id==='track'?'0':'23',paused:true,
  setAttribute(k,v){this.attributes[k]=v},removeAttribute(k){delete this.attributes[k]},getAttribute(k){return this.attributes[k]},
@@ -200,6 +200,14 @@ run("for(let i=0;i<250;i++)animate(last+50)");
 assert.equal(run("cosmicWeb.riverProgress()!==null && !$('darkRiver').hidden && +$('track').value===10"),true,'Auto Shift eventually sends a river');
 run("mix(3,0,9);");
 assert.equal(run("$('darkRiver').hidden && !skyOnly.startRiver() && skyOnly.riverProgress()===null"),true);
+run("mix(4,1,10);");
+const nebulaPositions=()=>{ops.length=0;run("cosmicWeb.draw(g,sim)");return JSON.stringify(ops.filter(o=>o[0]==='drawImage').map(o=>o.slice(2)));};
+const mistBefore=nebulaPositions();assert.equal(JSON.parse(mistBefore).length,3);
+run("for(let i=0;i<150;i++)animate(last+50)");
+const mistMoved=nebulaPositions();assert.notEqual(mistBefore,mistMoved,'The three mist layers really change position');
+run("still(); for(let i=0;i<200;i++)animate(last+50)");assert.equal(nebulaPositions(),mistMoved,'Reduced and paused motion freeze background drift');
+run("still()");ops.length=0;run("skyOnly.draw(g,sim)");assert.equal(ops.some(o=>o[0]==='drawImage'),false,'Standalone background does not bleed into the Highway sky');
+console.log('PASS: Cached nebula layers drift, pause, and remain standalone.');
 console.log('PASS: Dark River manual and rare automatic wave, pause, and standalone scope.');
 console.log('PASS: Afterglow hub-only relay, destination bloom, bounded lifetime and clean scene handoff.');
 console.log('PASS: Deep Field opt-out, automatic glide, pause/resume, audio selection and separate Highway sky.');

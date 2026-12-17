@@ -23,7 +23,19 @@ function createCosmicWeb({transparentBackdrop=false}={}){
  // Keep the hubs behind the parallax layers so tap targets never wander.
  let depthTarget=transparentBackdrop?0:1,depthBlend=depthTarget,glide=null,autoWaves=0;
  const driftSeconds=18;
- let camera={x:0,y:0,push:0},nearDust=[];
+ let camera={x:0,y:0,push:0},nearDust=[],farDust=[],nebula=[],nebulaPalette=null;
+ function buildNebula(c){
+  if(transparentBackdrop||nebulaPalette===c)return;
+  nebulaPalette=c;
+  nebula=[c[2],c[3],c[4]].map(tint=>{
+   const texture=document.createElement('canvas');texture.width=220;texture.height=220;
+   const g=texture.getContext('2d'),mist=g.createRadialGradient(110,110,0,110,110,109);
+   mist.addColorStop(0,alpha(tint,.67));mist.addColorStop(.36,alpha(tint,.36));mist.addColorStop(.72,alpha(tint,.11));mist.addColorStop(1,alpha(tint,0));
+   g.fillStyle=mist;g.fillRect(0,0,220,220);return texture;
+  });
+  const r=random(30211);
+  farDust=Array.from({length:90},()=>[r(),r(),r(),r()]);
+ }
  function setDepth(on){if(!transparentBackdrop)depthTarget=on?1:0;}
  function depthView(){return {...camera,strength:depthBlend,gliding:!!glide && depthBlend>0};}
  function updateCamera(d){
@@ -126,6 +138,7 @@ function createCosmicWeb({transparentBackdrop=false}={}){
  }
  function base(g,w,h,pal) {
   width=w;height=h;unit=Math.min(w,h);colors=palettes[pal%3];const c=colors,r=random(82017);
+  buildNebula(c);
   if(!transparentBackdrop){const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,c[0]);bg.addColorStop(.5,c[1]);bg.addColorStop(1,c[0]);g.fillStyle=bg;g.fillRect(0,0,w,h);}
   nodes=hubs.map(([x,y],i)=>({x:x*w,y:y*h,rot:(r()-.5)*Math.PI,glow:[1,2,3,4,5,7,12].includes(i)}));
   const edge=([a,b],i)=>{
@@ -254,8 +267,30 @@ function createCosmicWeb({transparentBackdrop=false}={}){
   }
   g.restore();
  }
+ function drawBackgroundDrift(g,c){
+  if(transparentBackdrop||!nebula.length)return;
+  g.save();g.globalCompositeOperation='screen';
+  const layers=[[.32,.38,.017,.019,.90,.79],[.70,.53,.021,.014,.83,.90],[.55,.77,.012,.025,.76,1.02]];
+  for(let i=0;i<layers.length;i++){
+   const [x,y,fx,fy,wide,high]=layers[i],p=i*2.07;
+   const cx=width*(x+.21*Math.sin(clock*fx+p)),cy=height*(y+.16*Math.cos(clock*fy+p));
+   const w=width*wide,h=height*high;
+   g.globalAlpha=.12+.26*(.5+.5*Math.sin(clock*(.026+i*.002)+p))**1.5;
+   g.drawImage(nebula[i],cx-w/2,cy-h/2,w,h);
+  }
+  g.globalAlpha=1;
+  function wrap(v){return ((v%1)+1)%1;}
+  for(const [x,y,z,k] of farDust){
+   const xx=wrap(x+clock*(.00016+z*.00025)+.031*Math.sin(clock*.023+k*TAU));
+   const yy=wrap(y-clock*(.00009+z*.00014)+.024*Math.sin(clock*.021+x*TAU));
+   const edge=smooth(Math.min(xx,1-xx,yy,1-yy)*12),pulse=.56+.44*Math.sin(clock*(.18+z*.22)+k*TAU);
+   dot(g,xx*width,yy*height,.42+z*.90,c[k<.7?5:3],edge*(.10+.24*pulse));
+  }
+  g.restore();
+ }
  function draw(g,t){
   const c=colors;
+  drawBackgroundDrift(g,c);
   if(river)drawRiver(g,riverProgress());
   g.save();g.globalCompositeOperation='screen';
   for(const [x,y,z,k] of stars){
