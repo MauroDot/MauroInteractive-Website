@@ -6,6 +6,7 @@ const livingValley=(()=>{
  ['#180e26','#633551','#c08070','#221426','#905669','#ffc28b','#c6ecad','#ffd5a9','#6c9277','#ffddbd']
  ];
  let W=1,H=1,C=themes[0],strokes=[],blooms=[],weave=true,particles=[],birds=[];
+ let panoramaPhase=0;
  const lim=(v,a,b)=>Math.max(a,Math.min(b,v)), smooth=v=>{v=lim(v,0,1);return v*v*(3-2*v)};
  function rnd(s){return ((Math.sin(s*127.1+73.7)*43758.5453)%1+1)%1}
  function grad(g,x0,y0,x1,y1,stops){const a=g.createLinearGradient(x0,y0,x1,y1);for(const [p,c] of stops)a.addColorStop(p,c);return a;}
@@ -38,9 +39,32 @@ const livingValley=(()=>{
   }
   a.splice(best,1);
  }
- function start(id,t){const s={id,t,last:t,pts:[],seq:0,dist:0,flora:0,hasBirds:false};if(strokes.length>=12)strokes.shift();strokes.push(s);return s;}
- function addTrail(id,variant,point,previous,t,final=false){
-  let s=strokes[strokes.length-1];if(!s||s.id!==id)s=start(id,t);
+ function start(id,t,layer=null){
+  const s={id,t,last:t,pts:[],seq:0,dist:0,flora:0,hasBirds:false,layer};
+  if(strokes.length>=12){const i=strokes.findIndex(s=>s.layer!==null);strokes.splice(i<0?0:i,1);}
+  strokes.push(s);return s;
+ }
+ function planPanorama(){
+  const phase=panoramaPhase++,layer=phase%2,cycle=Math.floor(phase/2);
+  const templates=[
+   [.48,.31,.14,.34,.19,.38,.27,.46,.52],
+   [.64,.51,.32,.56,.45,.31,.48,.61,.63],
+   [.49,.37,.24,.40,.16,.29,.19,.35,.51],
+   [.65,.48,.54,.33,.53,.40,.32,.50,.66],
+   [.53,.27,.18,.38,.33,.16,.32,.23,.46],
+   [.60,.47,.34,.46,.58,.45,.34,.51,.67]
+  ];
+  const profile=templates[(cycle%3)*2+layer].map((y,i)=>lim(y+(rnd(phase*39+i)-.5)*.091,.12,.69));
+  return {layer,profile,dir:cycle%2===0?1:-1,duration:layer?8.7:7.8,rest:layer?15.0:2.2};
+ }
+ function panoramaPoint(plan,q){
+  const u=plan.dir>0?q:1-q,p=u*(plan.profile.length-1),i=Math.min(plan.profile.length-2,Math.floor(p)),v=p-i;
+  const a=plan.profile[i],b=plan.profile[i+1];
+  const y=a+(b-a)*(.81*v+.19*smooth(v))+.009*Math.sin(p*5.5);
+  return {x:W*(.045+.91*u),y:H*y};
+ }
+ function addTrail(id,variant,point,previous,t,final=false,layer=null){
+  let s=strokes[strokes.length-1];if(!s||s.id!==id)s=start(id,t,layer);
   const x=point.x/W,y=point.y/H,old=previous||{x,y},len=previous?Math.hypot((x-old.x)*W,(y-old.y)*H):0;
   const unit=Math.max(8,Math.min(23,Math.min(W,H)*.021));
   if(previous&&len<(final?.05:unit*.77))return previous;
@@ -48,10 +72,10 @@ const livingValley=(()=>{
   for(let j=1;j<=n;j++){
    const k=j/n,xx=old.x+(x-old.x)*k,yy=old.y+(y-old.y)*k,seed=id*73+s.seq++*13+s.dist*3.4+j;
    s.dist+=d;s.last=t;
-   const terrain={x:xx,y:yy,ink:t,t:t+Math.min(.26,.012*j),seed,dense:lim(1-len/lag/850,.1,1),weave};
+   const terrain={x:xx,y:yy,ink:t,t:t+Math.min(.26,.012*j),seed,dense:layer===0?.44:layer===1?.86:lim(1-len/lag/850,.1,1),weave};
    reservePoint(s.pts);s.pts.push(terrain);
    if(weave&&rnd(seed+90)<(.36+terrain.dense*.54)&&particles.length<190){const tokens=terrain.dense>.68?3:1;s.flora++;for(let q=0;q<tokens&&particles.length<190;q++)particles.push({x:xx+(rnd(seed+q+8)-.5)*.085,y:lim(yy+.11+rnd(seed+q+47)*.12,.42,.95),seed:seed+q*.31,t:t+1+rnd(seed+q)*2});}
-   if(weave&&!s.hasBirds&&s.flora>=10&&s.dist>Math.min(W,H)*.24){s.hasBirds=true;for(let b=0;b<3&&birds.length<21;b++)birds.push({x:xx,y:lim(yy+.07,.32,.73),t:t+2.1+b*.34,dir:rnd(id)>.5?1:-1,n:b});}
+   if(weave&&layer!==0&&!s.hasBirds&&s.flora>=10&&s.dist>Math.min(W,H)*.24){s.hasBirds=true;for(let b=0;b<3&&birds.length<21;b++)birds.push({x:xx,y:lim(yy+.07,.32,.73),t:t+2.1+b*.34,dir:rnd(id)>.5?1:-1,n:b});}
   }return {x,y,t};
  }
  function tap(x,y,t){if(blooms.length>=10)blooms.shift();blooms.push({x:x/W,y:y/H,t});}
@@ -63,21 +87,32 @@ const livingValley=(()=>{
  function crest(v,grow,row){const ground=.73+row*.105,top=.16+row*.105,peak=top+(ground-.065-top)*lim(v.y,0,1);return ground+(peak-ground)*grow;}
  function ridges(g,s,t,decay){
   const a=s.pts.filter(v=>v.weave&&t>=v.t);
-  if(!a.length)return;const m=Math.min(W,H);g.save();g.globalAlpha=decay;
-  for(let row=0;row<2;row++){
+  if(!a.length)return;const m=Math.min(W,H),far=s.layer===0,auto=s.layer!==null;g.save();g.globalAlpha=decay*(far?.63:1);
+  for(let row=far?0:auto?1:0;row<(far?1:2);row++){
    const offset=row*.013,ground=(.73+row*.105)*H;
-   g.fillStyle=grad(g,0,H*.18,0,ground,[[0,C[5]],[.55,row?C[4]:C[4]+'d9'],[1,C[3]+'7a']]);
+   g.fillStyle=grad(g,0,H*.18,0,ground,auto?[[0,C[5]],[.52,C[4]+'e7'],[.82,C[4]+'78'],[1,C[3]+'00']]:[[0,C[5]],[.55,row?C[4]:C[4]+'d9'],[1,C[3]+'7a']]);
    g.strokeStyle=C[5]+(row?'4c':'91');g.lineWidth=Math.max(.7,m*.0013);g.beginPath();
    for(let i=0;i<a.length;i++){const v=a[i],x=(v.x+offset)*W,p=smooth((t-v.t-row*.24)/(2+row*.4)),y=crest(v,p,row)*H,prev=a[i-1];if(i===0){g.moveTo(x-m*.06,ground);g.lineTo(x,y);}else{const oldX=(prev.x+offset)*W,oldY=crest(prev,smooth((t-prev.t-row*.24)/(2+row*.4)),row)*H;g.lineTo((oldX+x)/2,(oldY+y)/2+Math.min(14,Math.abs(x-oldX)*.46)*(rnd(v.seed)-.37));g.lineTo(x,y);}}
-   const end=a[a.length-1];g.lineTo((end.x+offset)*W+m*.07,ground);g.lineTo((a[0].x+offset)*W-m*.06,ground);g.closePath();g.fill();g.stroke();
+   const end=a[a.length-1];g.lineTo((end.x+offset)*W+m*.07,ground);g.lineTo((a[0].x+offset)*W-m*.06,ground);g.closePath();g.fill();if(!auto)g.stroke();
   }
-  const treeUnit=m*.072;
+  if(auto){
+   // A faint broken highlight gives the high crests some moonlit relief.
+   g.globalAlpha=decay*(far?.33:.49);g.lineWidth=Math.max(.62,m*.0014);g.strokeStyle=C[7];
+   for(let i=1;i<a.length;i++){
+    const v=a[i],p=a[i-1],row=far?0:1,grow=smooth((t-v.t-.35)/(2+row*.4));
+    if(v.y>.36||grow<.12||rnd(v.seed+2)<.23)continue;
+    const offset=row*.013,gp=smooth((t-p.t-.35)/(2+row*.4));
+    g.beginPath();g.moveTo((p.x+offset)*W,crest(p,gp,row)*H);
+    g.lineTo((v.x+offset)*W,crest(v,grow,row)*H);g.stroke();
+   }
+  }
+  const treeUnit=m*(far?.034:.072);
   for(let i=0;i<a.length;i++){
-   const v=a[i];if(i%2&&v.dense<.7)continue;
+   const v=a[i];if((far&&i%5)||(i%2&&v.dense<.7))continue;
    const age=t-v.t-.73-rnd(v.seed+4)*.65;if(age<0)continue;
    const x=(v.x+(rnd(v.seed+7)-.5)*.034)*W;
-   const y=lim(v.y+.15+rnd(v.seed+11)*.13,.47,.95)*H;
-   const scale=(.55+rnd(v.seed+6)*1.08)*smooth(age/2.4);g.globalAlpha=decay*(.68+rnd(v.seed+32)*.32);pine(g,x,y,treeUnit*scale,1,v.seed,t);
+   const y=(auto?(far?.63:.745)+(rnd(v.seed+11)-.5)*.16:lim(v.y+.15+rnd(v.seed+11)*.13,.47,.95))*H;
+   const scale=(.55+rnd(v.seed+6)*1.08)*smooth(age/2.4);g.globalAlpha=decay*(far?.52:1)*(.68+rnd(v.seed+32)*.32);pine(g,x,y,treeUnit*scale,1,v.seed,t);
   }g.restore();
  }
  function trace(g,s,t,decay){
@@ -89,8 +124,18 @@ const livingValley=(()=>{
  function draw(g,t){
   g.save();const m=Math.min(W,H);
   g.fillStyle=grad(g,0,H*.55,0,H*.89,[[0,C[5]+'00'],[.46,C[5]+'23'],[1,C[5]+'00']]);g.globalAlpha=.54+.16*Math.sin(t*.36);g.fillRect(0,H*.55,W,H*.34);g.globalAlpha=1;
-  strokes=strokes.filter(s=>t-s.last<32);for(const s of strokes){const decay=1-smooth((t-s.last-16)/16);ridges(g,s,t,decay);}
-  for(const s of strokes)trace(g,s,t,1-smooth((t-s.last-16)/16));
+  const decay=s=>1-smooth((t-s.last-(s.layer===null?16:23))/(s.layer===null?16:15));
+  strokes=strokes.filter(s=>decay(s)>.001);
+  for(const layer of [0,1,null])for(const s of strokes){if(s.layer===layer)ridges(g,s,t,decay(s));}
+  // Three soft, drifting fog banks separate the ridges from the foreground.
+  for(let row=0;row<3;row++){
+   const x=W*(.5+.43*Math.sin(t*(.047+row*.016)+row*2.13)),y=H*(.49+row*.115+.033*Math.cos(t*.075+row*2.1));
+   g.save();g.translate(x,y);g.scale(1,.082+row*.013);
+   const r=Math.max(W*.49,m*.57),mist=g.createRadialGradient(0,0,0,0,0,r);
+   mist.addColorStop(0,C[5]+(row===1?'30':'22'));mist.addColorStop(.48,C[5]+'13');mist.addColorStop(1,C[5]+'00');
+   g.globalAlpha=.73+Math.sin(t*.11+row)*.21;g.fillStyle=mist;g.fillRect(-r,-r,r*2,r*2);g.restore();
+  }
+  for(const s of strokes)trace(g,s,t,decay(s));
   particles=particles.filter(f=>t-f.t<12);for(const f of particles){
    const age=t-f.t;if(age<0)continue;const seed=f.seed,x=(f.x+Math.sin(age*.69+seed)*.026+age*.003)*W,y=(f.y-age*.007+Math.sin(age*.5+seed)*.012)*H;
    g.save();g.globalAlpha=.75*smooth(age/.7)*(1-smooth((age-7)/5));g.translate(x,y);g.rotate(age*.56+seed);g.fillStyle=rnd(seed+18)>.6?C[7]:C[6];const l=2+rnd(seed+3)*m*.007;g.beginPath();g.moveTo(-l,0);g.quadraticCurveTo(0,-l,l*.95,0);g.quadraticCurveTo(0,l*.87,-l,0);g.fill();g.restore();
@@ -107,6 +152,6 @@ const livingValley=(()=>{
    g.beginPath();g.arc(0,0,Math.max(1,3*grow),0,Math.PI*2);g.fill();g.restore();
   }g.restore();
  }
- function clear(){strokes=[];blooms=[];particles=[];birds=[];}
- return {base,draw,tap,addTrail,clear,setWeave(v){weave=!!v;},inspect(){return {strokes:strokes.length,points:strokes.reduce((n,s)=>n+s.pts.length,0),landscapePoints:strokes.reduce((n,s)=>n+s.pts.filter(v=>v.weave).length,0),birds:birds.length,particles:particles.length,blooms:blooms.length};}};
+ function clear(){strokes=[];blooms=[];particles=[];birds=[];panoramaPhase=0;}
+ return {base,draw,tap,addTrail,clear,planPanorama,panoramaPoint,setWeave(v){weave=!!v;},inspect(){return {strokes:strokes.length,auto:strokes.filter(s=>s.layer!==null).map(s=>({layer:s.layer,points:s.pts.length,span:s.pts.length?Math.max(...s.pts.map(p=>p.x))-Math.min(...s.pts.map(p=>p.x)):0})),points:strokes.reduce((n,s)=>n+s.pts.length,0),landscapePoints:strokes.reduce((n,s)=>n+s.pts.filter(v=>v.weave).length,0),birds:birds.length,particles:particles.length,blooms:blooms.length};}};
 })();

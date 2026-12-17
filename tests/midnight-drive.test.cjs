@@ -239,3 +239,14 @@ assert.equal(run("starlitHighway.flightView().age"),null,'Trails fully dissipate
 run("still();const heldFlight=starlitHighway.flightView().time;for(let i=0;i<20;i++)animate(last+50)");
 assert.equal(run("starlitHighway.flightView().time===heldFlight && !sounding"),true);
 console.log('PASS: Night Flight crosses with two lights, reflects below the horizon, trails linger and clear, and motion pauses without audio.');
+
+run("if(freeze)still(); if(sketchOn)$('autoSketch').onclick(); mix(8,0,0); if(!worldweaverEnabled)$('worldweaver').onclick(); $('autoSketch').onclick();");
+run("for(let i=0;i<236;i++){sim+=.1;tickSketch()}");
+assert.equal(run("livingValley.inspect().auto.filter(s=>s.span>.90&&s.points>20).length"),2,'Auto Sketch fills both portrait and landscape-width ridgeline layers');
+assert.ok(run("livingValley.inspect().birds>0 && !sounding"));
+run("still();const valleyPaused=livingValley.inspect().points;for(let i=0;i<20;i++)animate(last+50)");
+assert.equal(run("livingValley.inspect().points===valleyPaused && freeze"),true);
+run("still();$('worldweaver').onclick(); livingValley.clear();for(let i=0;i<94;i++){sim+=.1;tickSketch()}");
+assert.equal(run("livingValley.inspect().landscapePoints"),0,'Worldweaver off keeps the quiet light trace and plants no terrain');
+assert.ok(run("livingValley.inspect().points>0 && !sounding"));
+console.log('PASS: Living Valley draws two full-width layers, grows groves and birds, holds the paused landscape, and honors Worldweaver off.');
