@@ -219,3 +219,23 @@ console.log('PASS: all nine worlds render and rotate palette; Auto Sketch paints
 
 run("mix(4,1,15)");
 assert.equal(run("fileTracks.get(15).src==='where-starlight-returns.mp3' && fileTracks.get(10).src==='cosmic-web.mp3' && +$('track').value===15 && !sounding"),true,'The new Soundscape is separate and never autoplays');
+
+run("mix(3,0,9); starlitHighway.startDrive();");
+assert.equal(run("starlitHighway.flightView().age"),null,'A flyby does not start as soon as the scene opens');
+run("for(let i=0;i<160;i++)starlitHighway.roll(.1,15)");
+assert.equal(run("starlitHighway.flightView().age"),null,"A flight waits for the shower to lighten");
+run("starlitHighway.startDrive();for(let i=0;i<165;i++)starlitHighway.roll(.1,0)");
+assert.ok(run("starlitHighway.flightView().age>4 && starlitHighway.flightView().age<5.1"));
+ops.length=0;run("starlitHighway.nightFlight(g,W,H)");
+assert.ok(ops.some(o=>o[0]==='arc'&&o[3]>=.72),'Aircraft lights are rendered');
+ops.length=0;run("starlitHighway.nightFlight(g,W,H,1,true)");
+assert.ok(ops.some(o=>o[0]==='lineTo')&&ops.every(o=>o[2]>H_LOOKUP()),'Reflections draw underneath the horizon');
+function H_LOOKUP(){return run('H*.55');}
+run("for(let i=0;i<70;i++)starlitHighway.roll(.1,18)");
+ops.length=0;run("starlitHighway.nightFlight(g,W,H)");
+assert.ok(ops.some(o=>o[0]==='lineTo'),'Trails remain after both aircraft exit');
+run("for(let i=0;i<200;i++)starlitHighway.roll(.1,18)");
+assert.equal(run("starlitHighway.flightView().age"),null,'Trails fully dissipate before the next rare flight');
+run("still();const heldFlight=starlitHighway.flightView().time;for(let i=0;i<20;i++)animate(last+50)");
+assert.equal(run("starlitHighway.flightView().time===heldFlight && !sounding"),true);
+console.log('PASS: Night Flight crosses with two lights, reflects below the horizon, trails linger and clear, and motion pauses without audio.');
