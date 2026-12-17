@@ -217,20 +217,21 @@ const starlitHighway=(()=>{
   g.fillStyle=bg;g.fill();g.strokeStyle=rgba(cols[1],.51);g.lineWidth=1.2;g.stroke();
   g.textAlign='center';g.textBaseline='middle';
   const readout=(txt,x,yy,size,col,a)=>{g.font=size+'px monospace';g.fillStyle=rgba(col,a);g.fillText(txt,x,yy)};
-  const pulse=.5+.28*Math.sin(t*.48)+.14*Math.sin(t*.85),speed=String(Math.round(47+pulse*12)).padStart(2,'0');
+  const pulse=.5+.28*Math.sin(t*.48)+.14*Math.sin(t*.85),park=parkAmount(),moving=1-park;
+  const speed=String(Math.round((47+pulse*12)*moving)).padStart(2,'0');
   if(kind===2){
    g.fillStyle='#091a21';g.fillRect(cx-u*1.97,y-u*.37,u*3.94,u*.76);
-   for(let i=0;i<12;i++){const x=cx-u*1.80+i*u*.14;line(g,x,y+u*.17,x,y-u*(.03+.17*i/12),cols[0],i/12<pulse?.83:.18,u*.075);line(g,2*cx-x,y+u*.17,2*cx-x,y-u*(.03+.17*i/12),cols[1],i/12<1-pulse?.82:.18,u*.075)}
-   readout(speed,cx,y-u*.06,u*.43,cols[0],.95);readout('CRUISE',cx,y+u*.25,u*.14,cols[1],.69);
+   for(let i=0;i<12;i++){const x=cx-u*1.80+i*u*.14;line(g,x,y+u*.17,x,y-u*(.03+.17*i/12),cols[0],i/12<pulse*moving?.83:.18,u*.075);line(g,2*cx-x,y+u*.17,2*cx-x,y-u*(.03+.17*i/12),cols[1],i/12<(1-pulse)*moving?.82:.18,u*.075)}
+   readout(speed,cx,y-u*.06,u*.43,cols[0],.95);readout(park>.97?'PARK':'CRUISE',cx,y+u*.25,u*.14,cols[1],.69);
   }else{
    for(const sign of [-1,1]){
     const x=cx+sign*u*1.30,r=u*.47,col=cols[sign<0?0:1];dot(g,x,y,r,'#0a0b15',1);ellipse(g,x,y,r,r,col,.55,1.2);
     for(let k=0;k<12;k++){const a=(.78+k*.13)*Math.PI;line(g,x+Math.cos(a)*r*.71,y+Math.sin(a)*r*.71,x+Math.cos(a)*r*.9,y+Math.sin(a)*r*.9,col,k%3?.48:.80,1)}
-    const n=(1.05+pulse*.58+sign*.14)*Math.PI;
+    const n=(.82+moving*(.23+pulse*.58+sign*.14))*Math.PI;
     line(g,x,y,x+r*.68*Math.cos(n),y+r*.68*Math.sin(n),col,.92,1.2);dot(g,x,y,1.5,col,.9);
    }
    readout(kind===1?'FM  88.3':'NIGHT',cx,y-u*.12,u*.21,cols[0],.85);
-   readout(kind===1?'STEREO':'D R I V E',cx,y+u*.16,u*.16,cols[1],.70);
+   readout(park>.97?'PARK':kind===1?'STEREO':'D R I V E',cx,y+u*.16,u*.16,cols[1],.70);
   }
  }
  function hood(g,W,H,t,pal){

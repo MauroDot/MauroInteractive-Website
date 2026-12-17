@@ -119,6 +119,7 @@ assert.equal(run("starlitHighway.parkAmount()===1 && $('turnout').textContent===
 run('const stoppedAt=highwayAge,skyOld=highwaySkyAge;animate(last+50)');
 assert.equal(run('stoppedAt===highwayAge && highwaySkyAge>skyOld && !sounding'),true,'Only travel stops at the overlook');
 assert.ok(ops.some(x=>x[0]==='fillText'&&x[1].includes('O V E R L O O K')));
+ops.length=0;run('draw()');assert.ok(ops.some(x=>x[0]==='fillText'&&x[1]==='PARK'));
 run("still();animate(last+50)");assert.equal(run("$('turnout').disabled&&starlitHighway.parkAmount()===1"),true);
 run("still();$('turnout').onclick();for(let j=0;j<69;j++)animate(last+50)");
 assert.equal(run('starlitHighway.parkAmount()===0 && highwayAge>stoppedAt'),true);
