@@ -38,6 +38,8 @@ function createCosmicWeb({transparentBackdrop=false}={}){
   camera.x=x*gain;camera.y=y*gain;camera.push=push*gain;
  }
  let width=1,height=1,unit=1,colors=palettes[0],nodes=[],threads=[],bridges=[],stars=[],waves=[],marks=[],seeds=[];
+ let echoes=[],edgesByKey=new Map();
+ const echoDelay=1.55,echoHop=1.4,echoBloom=2.65;
  const random=(seed)=>()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
  const alpha=(hex,a)=>hex+Math.round(255*clamp(a)).toString(16).padStart(2,'0');
  function dot(g,x,y,size,c,a){
@@ -74,6 +76,7 @@ function createCosmicWeb({transparentBackdrop=false}={}){
     bend:e.bend*unit,phase:e.phase,color:colors[2+e.lane],depth:[.17,.48,.90][e.lane],
     position:shift?clamp(.5+(x*shift.dx+y*shift.dy)*.79):.5};
   });
+  edgesByKey=new Map(threads.map(e=>[key([e.ai,e.bi]),e]));
  }
  function schedule(){due=auto?clock+12+Math.random()*11:Infinity;}
  function setAuto(on){if(auto!==on){auto=on;if(on)autoWaves=0;schedule();}}
@@ -142,6 +145,61 @@ function createCosmicWeb({transparentBackdrop=false}={}){
   stars=Array.from({length:61},()=>[r(),r(),r(),r()]);
   if(!transparentBackdrop){const rNear=random(46711);nearDust=Array.from({length:26},()=>[rNear(),rNear(),rNear(),rNear()]);}
   g.restore();
+ }
+ // Pick a bounded relay over the existing Quantum Drift mesh, not an invented line.
+ function addEcho(node,t){
+  if(transparentBackdrop)return;
+  const home=nodes[node];
+  let best=null;
+  const choices=(n)=>threads.filter(e=>e.from&&(!shift||e.to)&&(e.ai===n||e.bi===n));
+  const other=(e,n)=>e.ai===n?e.bi:e.ai;
+  function consider(legs,destination){
+   const far=nodes[destination];
+   if(!far.glow)return;
+   const score=Math.hypot((far.x-home.x)/width,(far.y-home.y)/height)+.11*(legs.length-1);
+   if(!best||score>best.score)best={t,destination,legs,score};
+  }
+  function leg(e,n){return {key:key([e.ai,e.bi]),from:n};}
+  for(const e of choices(node)){
+   const mid=other(e,node);
+   consider([leg(e,node)],mid);
+   for(const f of choices(mid)){
+    const end=other(f,mid);
+    if(end!==node)consider([leg(e,node),leg(f,mid)],end);
+   }
+  }
+  if(best){echoes.push(best);if(echoes.length>3)echoes.shift();}
+ }
+ function drawEchoes(g,t,c){
+  echoes=echoes.filter(e=>t-e.t<echoDelay+echoHop*e.legs.length+echoBloom);
+  for(const e of echoes){
+   const age=t-e.t-echoDelay;
+   if(age<0)continue;
+   const arrival=echoHop*e.legs.length;
+   if(age<arrival){
+    const i=Math.floor(age/echoHop),leg=e.legs[i],line=edgesByKey.get(leg.key);
+    if(!line||line.weight<.12)continue;
+    const phase=smooth((age-i*echoHop)/echoHop),dir=line.ai===leg.from?1:-1;
+    const s=dir>0?phase:1-phase,fade=Math.sin(Math.PI*phase)**.6*line.weight;
+    for(let j=6;j>0;j--){
+     const from=clamp(s-dir*j*.017),to=clamp(s-dir*(j-1)*.017);
+     const [x,y]=point(line,from,0,t),[xx,yy]=point(line,to,0,t);
+     g.beginPath();g.moveTo(x,y);g.lineTo(xx,yy);g.lineWidth=1.1;
+     g.strokeStyle=alpha(c[4],fade*(.09+.32*(1-j/7)));g.stroke();
+    }
+    const [x,y]=point(line,s,0,t);
+    glow(g,x,y,Math.max(9,unit*.022),c[4],fade*.25);
+    dot(g,x,y,1.75,c[5],fade*.73);
+   }else{
+    const q=clamp((age-arrival)/echoBloom),n=nodes[e.destination];
+    const energy=Math.sin(Math.PI*q)**1.3,ring=unit*(.019+.049*smooth(q));
+    glow(g,n.x,n.y,unit*(.055+.038*q),c[4],energy*.37);
+    glow(g,n.x,n.y,unit*.026,c[3],energy*.32);
+    g.beginPath();g.ellipse(n.x,n.y,ring,ring*.47,n.rot,0,TAU);
+    g.lineWidth=Math.max(.8,unit*.00145);g.strokeStyle=alpha(c[4],energy*.43);g.stroke();
+    dot(g,n.x,n.y,2.1,c[5],energy*.57);
+   }
+  }
  }
  function draw(g,t){
   const c=colors;g.save();g.globalCompositeOperation='screen';
@@ -218,6 +276,7 @@ function createCosmicWeb({transparentBackdrop=false}={}){
     glow(g,x,y,15,e.color,a*.75*e.weight);dot(g,x,y,1.45,c[5],a*.84*e.weight);
    }
   }
+  if(echoes.length)drawEchoes(g,t,c);
   marks=marks.filter(m=>t-m.t<2.85);seeds=seeds.filter(m=>t-m.t<3.1);
   g.lineCap='round';
   for(let i=1;i<marks.length;i++){
@@ -234,10 +293,11 @@ function createCosmicWeb({transparentBackdrop=false}={}){
   }
   g.restore();
  }
- function tap(x,y,t){
+ function tap(x,y,t,{echo=true}={}){
   let node=0,val=Infinity;
   nodes.forEach((n,i)=>{const d=Math.hypot(x-n.x,y-n.y);if(d<val){val=d;node=i;}});
   waves.push({x,y,t,node,rot:Math.random()*Math.PI});if(waves.length>6)waves.shift();
+  if(echo&&nodes[node]?.glow&&val<=unit*.115)addEcho(node,t);
   for(let i=0;i<22;i++){const phi=i*TAU/22+Math.random()*.6,v=10+Math.random()*23;seeds.push({x,y,t,vx:Math.cos(phi)*v,vy:Math.sin(phi)*v,r:.45+Math.random()*1.3,color:colors[2+i%4]});}
   if(seeds.length>250)seeds.splice(0,seeds.length-250);
  }
@@ -255,6 +315,6 @@ function createCosmicWeb({transparentBackdrop=false}={}){
   if(seeds.length>250)seeds.splice(0,seeds.length-250);
   return p;
  }
- return {base,draw,tap,addTrail,setAuto,setDepth,depthView,startShift,step,shifting:()=>!!shift,clear(){waves=[];marks=[];seeds=[];}};
+ return {base,draw,tap,addTrail,setAuto,setDepth,depthView,startShift,step,shifting:()=>!!shift,echoCount:()=>echoes.length,clear(){waves=[];marks=[];seeds=[];echoes=[];}};
 }
 const cosmicWeb=createCosmicWeb();
