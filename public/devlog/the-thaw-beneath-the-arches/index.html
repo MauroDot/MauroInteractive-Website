@@ -11,8 +11,8 @@
 <meta property="og:title" content="The Thaw Beneath the Arches">
 <meta property="og:description" content="A first look at an interactive cinematic in Unreal Engine.">
 <meta property="og:url" content="https://maurointeractive.com/devlog/the-thaw-beneath-the-arches/">
-<meta property="og:image" content="https://maurointeractive.com/devlog/the-thaw-beneath-the-arches/media/share.jpg">
-<meta property="og:image:alt" content="Two stone arches stand in a snowy clearing.">
+<meta property="og:image" content="https://maurointeractive.com/devlog/the-thaw-beneath-the-arches/media/fern-gate-poster.webp">
+<meta property="og:image:alt" content="A pale stone arch with carved fern fronds and a round opening above it stands in a green valley.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/assets/css/site.css">
 <link rel="stylesheet" href="/assets/css/devlog.css">
@@ -28,17 +28,30 @@
 <p class="eyebrow">Interactive cinematic &middot; Development journal 01</p>
 <h1>The Thaw Beneath the Arches</h1>
 <p class="lead">One place, one continuous shot. Walk into winter and come out in summer.</p>
-<p><a href="#historian-live">Latest: a live chat with the Historian</a> &middot; <a href="#origins">See the original blockout</a> &middot; <a href="#art-sources">Art sources and credits</a> &middot; <a href="#how-the-thaw-works">How the thaw works</a></p>
+<p><a href="#fern-gate">Latest: The Fern Gate</a> &middot; <a href="#origins">See the original blockout</a> &middot; <a href="#art-sources">Art sources and credits</a> &middot; <a href="#how-the-thaw-works">How the thaw works</a></p>
 <p class="byline">Thomas Mauro &middot; <time datetime="2026-12-11">December 11, 2026</time></p>
+<section id="fern-gate" aria-labelledby="fern-gate-title">
+<p class="eyebrow">Latest update &middot; <time datetime="2026-12-17">December 17, 2026</time></p>
+<h2 id="fern-gate-title">The Fern Gate</h2>
+<p>The valley has a new landmark built for this project: a limestone arch with a round opening above the span and fern reliefs carved into its wings. The new cut opens under winter moonlight, follows the thaw into summer, and circles back for a closer look at the stonework.</p>
+<figure>
+<video controls playsinline preload="none" poster="media/fern-gate-poster.webp" width="1920" height="1080" aria-label="The Fern Gate, a 56-second music-only Unreal Engine demo of the new arch, seasonal valley, traveler, and Historian">
+<source src="media/fern-gate-demo.mp4" type="video/mp4">
+<a href="media/fern-gate-demo.mp4">Open the Fern Gate demo</a>
+</video>
+<figcaption>0:56 &middot; In-engine footage and an in-engine portrait. Music: &ldquo;The First Light Over the Ridge.&rdquo; <a href="media/fern-gate-demo.mp4">Open the video directly</a>.</figcaption>
+</figure>
+<p>At the watchtower, look for the traveler&rsquo;s red scarf and layered pack, and the Historian&rsquo;s cloak clasp, cuffs, and belt. This is an offline footage preview; the playable build remains private.</p>
+</section>
 <section id="awakening-of-seasons" aria-labelledby="awakening-title">
 <h2 id="awakening-title">The Awakening of Seasons</h2>
 <p class="lede">December 14, 2026 · Unreal Engine development update</p>
 <p>Winter now begins by moonlight. Dawn reaches the creek before the banks lose their snow, and spring has time to show up in wet soil, moss and new growth. A low sun casts branch shadows across the trail. At 1:02 the camera clears the ridge, and the valley finally reaches summer.</p>
-<p>The cinematic and making-of videos from this update are temporarily unavailable.</p>
+<p>The videos from this pass were retired. <a href="#fern-gate">Watch the current Fern Gate preview</a>; the original prototype and earlier valley cuts are still below.</p>
 <p><strong>Under the hood:</strong> One director timeline advances the camera, snowmelt, plant growth and daylight together. The snow mask uses terrain exposure and moisture so the path clears before sheltered pockets. In free flight, the season and daylight hold while the water, wind and particles keep moving. Returning puts the camera back on the saved frame.</p>
 </section>
 <section id="historian-live" aria-labelledby="historian-live-title">
-<p class="eyebrow">Latest update &middot; December 15, 2026</p>
+<p class="eyebrow">Development preview &middot; <time datetime="2026-12-15">December 15, 2026</time></p>
 <h2 id="historian-live-title">The Historian, up close</h2>
 <p>Step away from the cinematic, walk to the watchtower, and ask the Historian something in your own words. In this take, he notices it&rsquo;s late spring and mentions new green by the river. The next question picks up on what he just said and asks whether to follow the riverbank or stay on the old road.</p>
 <p>The video from this update is temporarily unavailable. The transcript is below.</p>
@@ -87,7 +100,7 @@
 <li>Compare the same frame before and after the snow transition was refined.</li>
 <li>Leave the director camera, explore the river and watchtower, then resume the shot.</li>
 </ul>
-<p>This earlier cut follows the original two-arch route. <a href="#awakening-of-seasons">The Awakening of Seasons</a> opens at night beneath a single monumental arch. The ruined watchtower remains part of the valley.</p>
+<p>This earlier cut follows the original two-arch route. <a href="#fern-gate">The current cut opens at night beneath the Fern Gate</a>. The ruined watchtower remains part of the valley.</p>
 </section>
 <section id="how-the-thaw-works" aria-labelledby="thaw-programming-title">
 <h2 id="thaw-programming-title">How we program winter to become summer</h2>
