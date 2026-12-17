@@ -9,7 +9,7 @@ const element=(id='')=>{
  setAttribute(k,v){this.attributes[k]=v},removeAttribute(k){delete this.attributes[k]},getAttribute(k){return this.attributes[k]},
  addEventListener(k,v){(listeners[id+':'+k]??=[]).push(v)},getContext:()=>ctx,getBoundingClientRect:()=>({width:land.innerWidth,height:land.innerHeight,left:0,top:0}),
  hasPointerCapture:()=>false,setPointerCapture(){},replaceChildren(){},append(){},appendChild(){},querySelector(){return null},querySelectorAll(){return []},contains(){return false},focus(){},load(){}};
- if(id==='track'){e.options=Array.from({length:15},(_,i)=>({text:'Sound '+i,textContent:'Sound '+i}));Object.defineProperty(e,'selectedOptions',{get(){return [e.options[+e.value]]}})}
+ if(id==='track'){e.options=Array.from({length:16},(_,i)=>({text:'Sound '+i,textContent:'Sound '+i}));Object.defineProperty(e,'selectedOptions',{get(){return [e.options[+e.value]]}})}
  return e;
 };
 const els={};const M=Object.create(Math);M.random=()=>.38;
@@ -212,3 +212,6 @@ console.log('PASS: Dark River manual and rare automatic wave, pause, and standal
 console.log('PASS: Afterglow hub-only relay, destination bloom, bounded lifetime and clean scene handoff.');
 console.log('PASS: Deep Field opt-out, automatic glide, pause/resume, audio selection and separate Highway sky.');
 console.log('PASS: all nine worlds render and rotate palette; Auto Sketch paints silently; playlist guard, pause/resume, phone canvas, the three highway vignettes, and repeatable pause-safe Cosmic Web shifts.');
+
+run("mix(4,1,15)");
+assert.equal(run("fileTracks.get(15).src==='where-starlight-returns.mp3' && fileTracks.get(10).src==='cosmic-web.mp3' && +$('track').value===15 && !sounding"),true,'The new Soundscape is separate and never autoplays');
