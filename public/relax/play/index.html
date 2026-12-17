@@ -42,6 +42,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <button id="auto" aria-pressed="false" title="Cycle every scene, palette and sound choice. Sound starts only if you enable it.">Auto Drift</button>
 <button id="autoSketch" type="button" aria-pressed="false" title="Let this world draw slow, silent trails and occasional blooms. Your touch takes priority.">Auto Sketch: off</button>
 <button id="turnout" type="button" hidden title="Ease to a stop beside the moonlit valley. Your soundscape keeps playing.">Scenic turnout</button>
+<button id="autoTurnout" type="button" hidden aria-pressed="false" title="Cruise for about a minute, then linger at the moonlit overlook before driving again.">Scenic cycle: off</button>
 <button id="shiftNow" type="button" hidden title="Send one slow wave through the web to reshape it.">Shift web</button>
 <button id="autoShift" type="button" hidden aria-pressed="false" title="Periodically reshape Cosmic Web without changing sound or color.">Auto Shift: off</button>
 <button id="queuebtn" aria-expanded="false" aria-controls="queue">My Playlist</button>
@@ -58,8 +59,8 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <p class="help">Each step saves the current world, palette, and sound. Saved on this device.</p>
 <ol id="entries"></ol><p class="help queue-status" id="qstatus" role="status"></p>
 </div><p class="help"><span id="gestureHelp">Tap for a blossom. Hold and drag to draw a blooming river. </span><span class="keyboard-help">· H hide/show UI · F full screen · M sound · P palette · R blossom · Esc exits full screen</span></p><p class="help"><span class="status" id="state" role="status">Sound is off.</span> Tones are sound choices, not a treatment.</p></section></div>
-<script src="starlit-highway.js?v=5"></script>
-<script src="cosmic-web.js?v=3"></script>
+<script src="starlit-highway.js?v=6"></script>
+<script src="cosmic-web.js?v=4"></script>
 <script src="lone-star-night.js"></script>
 <script src="halloween-night.js"></script>
 <script src="christmas-night.js"></script>
@@ -80,7 +81,9 @@ const holidayWorlds={
  8:{scene:livingValley,help:'Tap for a nightflower. Hold and drag to grow mountains and forests. '}
 };
 let world=0,xf=null; const worlds=['Velvet Grove','Lantern Marsh', 'Starbloom Basin','Starlit Highway','Cosmic Web','Lone Star Night','Halloween Hollow','Christmas Eve Village','Living Valley'], names=['Orchid Night','Deep Water','Peach Dusk']; let pal=0,W=1,H=1,scale=1,last=performance.now(),sim=0,ripples=[],pointer={x:.5,y:.5},stardots=[],idled=false,hot=performance.now(),frameId=0;
-let highwayAge=0,highwaySkyAge=0,highwayParked=false,paletteDrift=false,paletteAt=Infinity;
+let highwayAge=0,highwaySkyAge=0,highwayParked=false,highwayAuto=false,paletteDrift=false,paletteAt=Infinity;
+try{highwayAuto=localStorage.getItem('mi-starlit-scenic-cycle-v1')==='on'}catch{}
+starlitHighway.setAutoRide(highwayAuto);
 let sketchOn=false,sketch=null,sketchAt=0,cosmicAuto=false;
 try{cosmicAuto=localStorage.getItem('mi-cosmic-auto-shift-v1')==='on'}catch{}
 cosmicWeb.setAuto(cosmicAuto);
@@ -292,7 +295,7 @@ function draw(){
   const ratio=(performance.now()-xf.at)/2600; if(ratio<1){const q=Math.min(1,Math.max(0,ratio));g.globalAlpha=1-(q*q*(3-2*q));g.drawImage(xf.canvas,0,0,W,H);g.globalAlpha=1}else xf=null
  }
 }
-function animate(now){frameId=0;const d=Math.min(.075,(now-last)/1000);last=now;if(!document.hidden&&(!freeze||ripples.length||xf)){if(!freeze||ripples.length){sim+=d;if(!freeze&&world===3){highwayAge+=d*starlitHighway.roll(d);highwaySkyAge+=d;}if(!freeze&&world===4){const was=cosmicWeb.shifting();cosmicWeb.step(d);if(was!==cosmicWeb.shifting())updateShiftControls()}updateSoundMotion(d);if(!freeze&&sketchOn)tickSketch()}if(paletteDrift&&!freeze&&sim>=paletteAt){schedulePalette();if(!cycleMode)mix(world,(pal+1+Math.floor(Math.random()*(palettes.length-1)))%palettes.length,+$('track').value)}draw()}frameId=requestAnimationFrame(animate)}
+function animate(now){frameId=0;const d=Math.min(.075,(now-last)/1000);last=now;if(!document.hidden&&(!freeze||ripples.length||xf)){if(!freeze||ripples.length){sim+=d;if(!freeze&&world===3){highwayAge+=d*starlitHighway.roll(d,highwayAge);highwaySkyAge+=d;if(highwayParked!==starlitHighway.isPullout()){highwayParked=starlitHighway.isPullout();updateTurnout();}}if(!freeze&&world===4){const was=cosmicWeb.shifting();cosmicWeb.step(d);if(was!==cosmicWeb.shifting())updateShiftControls()}updateSoundMotion(d);if(!freeze&&sketchOn)tickSketch()}if(paletteDrift&&!freeze&&sim>=paletteAt){schedulePalette();if(!cycleMode)mix(world,(pal+1+Math.floor(Math.random()*(palettes.length-1)))%palettes.length,+$('track').value)}draw()}frameId=requestAnimationFrame(animate)}
 let uiLocked=false;
 const touchControls=matchMedia('(pointer: coarse), (hover: none)');
 function wake(){hot=performance.now();if(idled){idled=false;document.body.classList.remove('idle')}}
@@ -405,9 +408,18 @@ function schedulePalette(){paletteAt=paletteDrift?sim+12+Math.random()*7:Infinit
 function palette(){stopCycle();schedulePalette();mix(world,(pal+1)%palettes.length,+$('track').value)}
 $('paletteDrift').onclick=()=>{paletteDrift=!paletteDrift;schedulePalette();const btn=$('paletteDrift');btn.setAttribute('aria-pressed',String(paletteDrift));btn.textContent='Palette drift: '+(paletteDrift?'on':'off')};
 function updateTurnout(){
- const btn=$('turnout');btn.hidden=world!==3;btn.disabled=freeze;
+ const btn=$('turnout'),cycle=$('autoTurnout');
+ btn.hidden=cycle.hidden=world!==3;btn.disabled=freeze;
  btn.textContent=highwayParked?'Resume drive':'Scenic turnout';
+ cycle.textContent='Scenic cycle: '+(highwayAuto?'on':'off');
+ cycle.setAttribute('aria-pressed',String(highwayAuto));
 }
+$('autoTurnout').onclick=()=>{
+ if(world!==3)return;
+ highwayAuto=!highwayAuto;starlitHighway.setAutoRide(highwayAuto);
+ try{localStorage.setItem('mi-starlit-scenic-cycle-v1',highwayAuto?'on':'off')}catch{}
+ updateTurnout();
+};
 $('turnout').onclick=()=>{
  if(world!==3||freeze||document.hidden)return;
  highwayParked=!highwayParked;starlitHighway.setPullout(highwayParked);updateTurnout();
