@@ -98,10 +98,37 @@ assert.equal(run('cosmicWeb.shifting()'),true,'Auto Shift repeats without a seco
 run("$('autoShift').onclick();for(let j=0;j<590;j++)animate(last+50)");
 assert.equal(run("!cosmicWeb.shifting() && !cosmicAuto && !sounding && +$('track').value===10"),true,'Disabling auto leaves the selected sound untouched');
 run('mix(3,0,9)');
+assert.equal(run("$('turnout').hidden"),false);
+assert.ok(run('starlitHighway.sceneBeats(15).rain>.9'));
+assert.equal(run('starlitHighway.sceneBeats(25).rain'),0);
+assert.ok(run('starlitHighway.sceneBeats(39).tunnel>.9'));
+assert.ok(run('starlitHighway.sceneBeats(49).bridge>.9&&starlitHighway.sceneBeats(49).tunnel===0'));
+assert.equal(run('starlitHighway.sceneBeats(70).bridge'),0);
+assert.ok(run('starlitHighway.sceneBeats(183).tunnel>.9'),'Vignettes repeat along the route');
+for(const dims of [[390,844],[844,390]]){
+ run('innerWidth='+dims[0]+';innerHeight='+dims[1]+';resize()');
+ const frames=[];
+ for(const t of [15,39,49,70]){
+  ops.length=0;run('highwayAge='+t+';draw()');frames.push(JSON.stringify(ops));
+ }
+ assert.equal(new Set(frames).size,4);
+}
+run('innerWidth=390;innerHeight=844;resize();highwayAge=49');
+run("$('turnout').onclick();for(let j=0;j<79;j++)animate(last+50)");
+assert.equal(run("starlitHighway.parkAmount()===1 && $('turnout').textContent==='Resume drive'"),true);
+run('const stoppedAt=highwayAge,skyOld=highwaySkyAge;animate(last+50)');
+assert.equal(run('stoppedAt===highwayAge && highwaySkyAge>skyOld && !sounding'),true,'Only travel stops at the overlook');
+assert.ok(ops.some(x=>x[0]==='fillText'&&x[1].includes('O V E R L O O K')));
+run("still();animate(last+50)");assert.equal(run("$('turnout').disabled&&starlitHighway.parkAmount()===1"),true);
+run("still();$('turnout').onclick();for(let j=0;j<69;j++)animate(last+50)");
+assert.equal(run('starlitHighway.parkAmount()===0 && highwayAge>stoppedAt'),true);
+run('mix(4,0,9)');
+assert.equal(run("$('turnout').hidden"),true);
+run('mix(3,0,9)');
 const measures=[];
 for(const t of [5,26,49,79,119,155]){
  ops.length=0;run('highwayAge='+t+';draw()');measures.push(ops.length);
 }
 assert.ok(new Set(measures).size>4);
 assert.equal(run('W===390 && H===844 && !sounding'),true);
-console.log('PASS: all nine worlds render and rotate palette; Auto Sketch paints silently; playlist guard, pause/resume, phone canvas, highway variation, and repeatable pause-safe Cosmic Web shifts.');
+console.log('PASS: all nine worlds render and rotate palette; Auto Sketch paints silently; playlist guard, pause/resume, phone canvas, the three highway vignettes, and repeatable pause-safe Cosmic Web shifts.');
