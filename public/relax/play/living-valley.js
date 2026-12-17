@@ -135,43 +135,44 @@ const livingValley=(()=>{
   creek.last=t;return {x,y};
  }
  function runWater(g,t){
-  const unit=Math.min(W,H);creeks=creeks.filter(s=>t-s.last<34);
+  const m=Math.min(W,H);creeks=creeks.filter(s=>t-s.last<21);
   for(const s of creeks){
-   if(s.pts.length<2||s.distance<Math.max(13,unit*.035))continue;
-   const a=s.pts[0],b=s.pts.at(-1),first=lim((t-a.t)/.70,0,1),opacity=smooth(first)*(1-smooth((t-s.last-17)/17));
-   if(opacity<.003)continue;
+   if(s.pts.length<2||s.distance<Math.max(13,m*.035))continue;
+   const a=s.pts[0],b=s.pts.at(-1),age=t-s.last;
+   const opacity=smooth((t-a.t)/.92)*(1-smooth((age-8)/13));
+   if(opacity<.002)continue;
    const flow=b.y<a.y-.018?-1:1;
-   const depth=lim(((a.y+b.y)*.5-.57)/.39,0,1);
-   const width=Math.max(3.4,unit*(.019+.020*depth)),pts=s.pts;
-   g.save();g.lineCap='round';g.lineJoin='round';
-   function creekPath(){
-    g.beginPath();g.moveTo(a.x*W,a.y*H);
-    for(let j=1;j<pts.length-1;j++){const p=pts[j],q=pts[j+1];g.quadraticCurveTo(p.x*W,p.y*H,(p.x+q.x)*W*.5,(p.y+q.y)*H*.5);}
-    g.lineTo(b.x*W,b.y*H);
+   const pts=s.pts,origin=a.d,length=b.d-origin;
+   if(length<=0)continue;
+   // A tapered ribbon, in the earth tones of the scene, with no outline.
+   const water=pts.map((p,k)=>{
+    const prev=pts[Math.max(0,k-1)],next=pts[Math.min(pts.length-1,k+1)];
+    const dx=(next.x-prev.x)*W,dy=(next.y-prev.y)*H,d=Math.max(.01,Math.hypot(dx,dy));
+    const phase=(p.d-origin)/length,depth=lim((p.y-.60)/.37,0,1);
+    const taper=.04+.96*smooth(Math.min(phase,1-phase)/.17);
+    const drift=.79+.20*Math.sin(p.d/(m*.056)+s.id)+.11*Math.sin(p.d/(m*.027));
+    const half=m*(.0042+.0055*depth)*taper*drift;
+    return {x:p.x*W,y:p.y*H,nx:-dy/d,ny:dx/d,half,depth,phase,d:p.d};
+   });
+   function strip(scale){
+    g.beginPath();
+    water.forEach((p,i)=>{const x=p.x+p.nx*p.half*scale,y=p.y+p.ny*p.half*scale;i?g.lineTo(x,y):g.moveTo(x,y)});
+    for(let i=water.length-1;i>=0;i--){const p=water[i],w=p.half*scale*.72;g.lineTo(p.x-p.nx*w,p.y-p.ny*w)}
+    g.closePath();g.fill();
    }
-   creekPath();g.globalAlpha=opacity*.52;g.strokeStyle=C[3];g.lineWidth=width*1.85;g.stroke();
-   g.globalAlpha=opacity*.18;g.strokeStyle=C[5];g.lineWidth=width*1.25;g.stroke();
-   g.globalAlpha=opacity*.96;g.strokeStyle=C[1];g.lineWidth=width;g.stroke();
-   g.globalAlpha=opacity*.48;g.strokeStyle=C[9];g.lineWidth=width*.58;g.stroke();
-   g.globalAlpha=opacity*.50;g.strokeStyle=C[5];g.lineWidth=width*.31;g.stroke();
-   // A moving set of bright, tapered fragments follows the actual bends.
-   for(let j=1;j<pts.length;j++){
-    const p=pts[j],q=pts[j-1],dx=(p.x-q.x)*W,dy=(p.y-q.y)*H,len=Math.hypot(dx,dy);if(len<.05)continue;
-    const eddy=Math.sin(p.d*.067)+.44*Math.sin(p.d*.141+s.id);
-    const crest=.5+.5*Math.sin(p.d/Math.max(14,unit*.051)-flow*t*2.18);
-    if(crest>.58){
-     const off=Math.sin(p.d*.030-flow*t*.79)*width*.21,nx=-dy/len*off,ny=dx/len*off;
-     g.beginPath();g.moveTo(q.x*W+nx,q.y*H+ny);g.lineTo(p.x*W+nx,p.y*H+ny);
-     g.lineWidth=Math.max(.65,width*(.10+eddy*.045));g.strokeStyle=C[7];g.globalAlpha=opacity*crest**3*.84;g.stroke();
-    }
-    const spacing=Math.max(27,unit*.09);
-    if(Math.floor(p.d/spacing)!==Math.floor(q.d/spacing)){
-     const side=rnd(s.id+j)>.45?1:-1,k=width*(.72+.34*rnd(s.id-j)),rx=p.x*W-side*dy/len*k,ry=p.y*H+side*dx/len*k;
-     const r=Math.max(1.1,width*(.11+.09*rnd(p.d)));
-     if(rnd(s.id+j+8)>.53){g.strokeStyle=C[6];g.globalAlpha=opacity*.41;g.lineWidth=Math.max(.55,width*.045);for(let n=-1;n<=1;n++){g.beginPath();g.moveTo(rx+n*r*.56,ry);g.quadraticCurveTo(rx+n*r,ry-r*2.1,rx+n*r*.67+side*r*.7,ry-r*3.8);g.stroke();}}
-     g.fillStyle=C[4];g.globalAlpha=opacity*.78;g.beginPath();g.ellipse(rx,ry,r*1.45,r*.80,.08,0,Math.PI*2);g.fill();
-     g.fillStyle=C[5];g.globalAlpha=opacity*.48;g.beginPath();g.ellipse(rx-r*.20,ry-r*.24,r*.83,r*.40,.08,0,Math.PI*2);g.fill();
-    }
+   g.save();g.lineCap='round';
+   // Dust-soft margins, then a shaded bed. The only silver is moving light.
+   g.fillStyle=C[5];g.globalAlpha=opacity*.10;strip(1.48);
+   g.fillStyle=C[8];g.globalAlpha=opacity*.32;strip(1.17);
+   g.fillStyle=C[3];g.globalAlpha=opacity*.82;strip(1);
+   g.fillStyle=C[4];g.globalAlpha=opacity*.56;strip(.8);
+   for(let i=1;i<water.length;i++){
+    const p=water[i],q=water[i-1];if(p.half<.28)continue;
+    const crest=.5+.5*Math.sin(p.d/Math.max(8,m*.027)-flow*t*2.06+.35*Math.sin(p.d*.095));
+    if(crest<.74)continue;
+    const w=Math.max(.34,Math.min(p.half*.69,m*.0023)),off=p.half*.42*Math.sin(p.d*.077-flow*t*.59);
+    g.beginPath();g.moveTo(q.x+q.nx*off,q.y+q.ny*off);g.lineTo(p.x+p.nx*off,p.y+p.ny*off);
+    g.strokeStyle=crest>.92?C[7]:C[5];g.lineWidth=w;g.globalAlpha=opacity*crest**3*.78;g.stroke();
    }
    g.restore();
   }
@@ -187,6 +188,7 @@ const livingValley=(()=>{
   g.fillStyle=grad(g,0,H*.55,0,H*.89,[[0,C[5]+'00'],[.46,C[5]+'23'],[1,C[5]+'00']]);g.globalAlpha=.54+.16*Math.sin(t*.36);g.fillRect(0,H*.55,W,H*.34);g.globalAlpha=1;
   const decay=s=>1-smooth((t-s.last-(s.layer===null?16:23))/(s.layer===null?16:15));
   strokes=strokes.filter(s=>decay(s)>.001);
+  runWater(g,t);
   for(const layer of [0,1,null])for(const s of strokes){if(s.layer===layer)ridges(g,s,t,decay(s));}
   // Three soft, drifting fog banks separate the ridges from the foreground.
   for(let row=0;row<3;row++){
@@ -196,7 +198,6 @@ const livingValley=(()=>{
    mist.addColorStop(0,C[5]+(row===1?'30':'22'));mist.addColorStop(.48,C[5]+'13');mist.addColorStop(1,C[5]+'00');
    g.globalAlpha=.73+Math.sin(t*.11+row)*.21;g.fillStyle=mist;g.fillRect(-r,-r,r*2,r*2);g.restore();
   }
-  runWater(g,t);
   for(const s of strokes)trace(g,s,t,decay(s));
   particles=particles.filter(f=>t-f.t<12);for(const f of particles){
    const age=t-f.t;if(age<0)continue;const seed=f.seed,x=(f.x+Math.sin(age*.69+seed)*.026+age*.003)*W,y=(f.y-age*.007+Math.sin(age*.5+seed)*.012)*H;
