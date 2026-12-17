@@ -157,4 +157,19 @@ for(const t of [5,26,49,79,119,155]){
 }
 assert.ok(new Set(measures).size>4);
 assert.equal(run('W===390 && H===844 && !sounding'),true);
+run("mix(4,0,10); $('deepField').onclick(); for(let i=0;i<60;i++) animate(last+50)");
+assert.equal(run("cosmicWeb.depthView().strength===0 && $('deepField').getAttribute('aria-pressed')==='false' && +$('track').value===10 && !sounding"),true);
+run("$('deepField').onclick(); for(let i=0;i<60;i++) animate(last+50); const onView=cosmicWeb.depthView()");
+assert.equal(run("onView.strength===1 && Math.abs(onView.x)<.015 && !onView.gliding"),true);
+run("$('autoShift').onclick(); for(let i=0;i<490;i++) animate(last+50)");
+assert.equal(run("cosmicWeb.depthView().gliding && cosmicWeb.depthView().push>.22 && Math.abs(cosmicWeb.depthView().x)<.12"),true);
+run("still();const pausedDeep=JSON.stringify(cosmicWeb.depthView()); for(let i=0;i<300;i++) animate(last+50)");
+assert.equal(run("JSON.stringify(cosmicWeb.depthView())===pausedDeep && $('shiftNow').disabled"),true);
+run("still();$('autoShift').onclick(); for(let i=0;i<390;i++) animate(last+50)");
+assert.equal(run("!cosmicWeb.depthView().gliding && cosmicWeb.depthView().push===.1 && +$('track').value===10"),true);
+run("const skyOnly=createCosmicWeb({transparentBackdrop:true});skyOnly.setDepth(true);skyOnly.base(g,W,H,1);skyOnly.setAuto(true);for(let i=0;i<500;i++)skyOnly.step(.05)");
+assert.equal(run("skyOnly.depthView().strength===0 && !skyOnly.depthView().gliding"),true);
+run("mix(3,0,9)");
+assert.equal(run("$('deepField').hidden"),true);
+console.log('PASS: Deep Field opt-out, automatic glide, pause/resume, audio selection and separate Highway sky.');
 console.log('PASS: all nine worlds render and rotate palette; Auto Sketch paints silently; playlist guard, pause/resume, phone canvas, the three highway vignettes, and repeatable pause-safe Cosmic Web shifts.');
