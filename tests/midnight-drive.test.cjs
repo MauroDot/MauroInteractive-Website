@@ -222,7 +222,9 @@ assert.equal(run("fileTracks.get(15).src==='where-starlight-returns.mp3' && file
 
 run("mix(3,0,9); starlitHighway.startDrive();");
 assert.equal(run("starlitHighway.flightView().age"),null,'A flyby does not start as soon as the scene opens');
-run("for(let i=0;i<165;i++)starlitHighway.roll(.1,i*.1)");
+run("for(let i=0;i<160;i++)starlitHighway.roll(.1,15)");
+assert.equal(run("starlitHighway.flightView().age"),null,"A flight waits for the shower to lighten");
+run("starlitHighway.startDrive();for(let i=0;i<165;i++)starlitHighway.roll(.1,0)");
 assert.ok(run("starlitHighway.flightView().age>4 && starlitHighway.flightView().age<5.1"));
 ops.length=0;run("starlitHighway.nightFlight(g,W,H)");
 assert.ok(ops.some(o=>o[0]==='arc'&&o[3]>=.72),'Aircraft lights are rendered');
