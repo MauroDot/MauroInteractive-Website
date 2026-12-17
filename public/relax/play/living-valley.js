@@ -6,7 +6,8 @@ const livingValley=(()=>{
  ['#180e26','#633551','#c08070','#221426','#905669','#ffc28b','#c6ecad','#ffd5a9','#6c9277','#ffddbd']
  ];
  let W=1,H=1,C=themes[0],strokes=[],blooms=[],weave=true,particles=[],birds=[];
- let panoramaPhase=0;
+ let panoramaPhase=0,creeks=[];
+ const creekZone=.64;
  const lim=(v,a,b)=>Math.max(a,Math.min(b,v)), smooth=v=>{v=lim(v,0,1);return v*v*(3-2*v)};
  function rnd(s){return ((Math.sin(s*127.1+73.7)*43758.5453)%1+1)%1}
  function grad(g,x0,y0,x1,y1,stops){const a=g.createLinearGradient(x0,y0,x1,y1);for(const [p,c] of stops)a.addColorStop(p,c);return a;}
@@ -115,6 +116,66 @@ const livingValley=(()=>{
    const scale=(.55+rnd(v.seed+6)*1.08)*smooth(age/2.4);g.globalAlpha=decay*(far?.52:1)*(.68+rnd(v.seed+32)*.32);pine(g,x,y,treeUnit*scale,1,v.seed,t);
   }g.restore();
  }
+ function creekAt(point){return weave&&point.y>=H*creekZone;}
+ function addCreek(id,point,previous,t,final=false){
+  let creek=creeks.at(-1);
+  if(!creek||creek.id!==id){
+   creek={id,last:t,distance:0,pts:[]};creeks.push(creek);if(creeks.length>4)creeks.shift();
+  }
+  const x=lim(point.x/W,.006,.994),y=lim(point.y/H,creekZone-.045,.966),old=previous||{x,y};
+  const len=previous?Math.hypot((x-old.x)*W,(y-old.y)*H):0,unit=Math.min(W,H);
+  const gap=lim(unit*.012,4,10);
+  if(previous&&len<(final?.3:gap))return previous;
+  const n=previous?lim(Math.ceil(len/gap),1,120):1;
+  for(let i=1;i<=n;i++){
+   creek.distance+=len/n;const q=i/n;
+   reservePoint(creek.pts);
+   creek.pts.push({x:old.x+(x-old.x)*q,y:old.y+(y-old.y)*q,t,d:creek.distance});
+  }
+  creek.last=t;return {x,y};
+ }
+ function runWater(g,t){
+  const unit=Math.min(W,H);creeks=creeks.filter(s=>t-s.last<34);
+  for(const s of creeks){
+   if(s.pts.length<2||s.distance<Math.max(13,unit*.035))continue;
+   const a=s.pts[0],b=s.pts.at(-1),first=lim((t-a.t)/.70,0,1),opacity=smooth(first)*(1-smooth((t-s.last-17)/17));
+   if(opacity<.003)continue;
+   const flow=b.y<a.y-.018?-1:1;
+   const depth=lim(((a.y+b.y)*.5-.57)/.39,0,1);
+   const width=Math.max(3.4,unit*(.019+.020*depth)),pts=s.pts;
+   g.save();g.lineCap='round';g.lineJoin='round';
+   function creekPath(){
+    g.beginPath();g.moveTo(a.x*W,a.y*H);
+    for(let j=1;j<pts.length-1;j++){const p=pts[j],q=pts[j+1];g.quadraticCurveTo(p.x*W,p.y*H,(p.x+q.x)*W*.5,(p.y+q.y)*H*.5);}
+    g.lineTo(b.x*W,b.y*H);
+   }
+   creekPath();g.globalAlpha=opacity*.52;g.strokeStyle=C[3];g.lineWidth=width*1.85;g.stroke();
+   g.globalAlpha=opacity*.18;g.strokeStyle=C[5];g.lineWidth=width*1.25;g.stroke();
+   g.globalAlpha=opacity*.96;g.strokeStyle=C[1];g.lineWidth=width;g.stroke();
+   g.globalAlpha=opacity*.48;g.strokeStyle=C[9];g.lineWidth=width*.58;g.stroke();
+   g.globalAlpha=opacity*.50;g.strokeStyle=C[5];g.lineWidth=width*.31;g.stroke();
+   // A moving set of bright, tapered fragments follows the actual bends.
+   for(let j=1;j<pts.length;j++){
+    const p=pts[j],q=pts[j-1],dx=(p.x-q.x)*W,dy=(p.y-q.y)*H,len=Math.hypot(dx,dy);if(len<.05)continue;
+    const eddy=Math.sin(p.d*.067)+.44*Math.sin(p.d*.141+s.id);
+    const crest=.5+.5*Math.sin(p.d/Math.max(14,unit*.051)-flow*t*2.18);
+    if(crest>.58){
+     const off=Math.sin(p.d*.030-flow*t*.79)*width*.21,nx=-dy/len*off,ny=dx/len*off;
+     g.beginPath();g.moveTo(q.x*W+nx,q.y*H+ny);g.lineTo(p.x*W+nx,p.y*H+ny);
+     g.lineWidth=Math.max(.65,width*(.10+eddy*.045));g.strokeStyle=C[7];g.globalAlpha=opacity*crest**3*.84;g.stroke();
+    }
+    const spacing=Math.max(27,unit*.09);
+    if(Math.floor(p.d/spacing)!==Math.floor(q.d/spacing)){
+     const side=rnd(s.id+j)>.45?1:-1,k=width*(.72+.34*rnd(s.id-j)),rx=p.x*W-side*dy/len*k,ry=p.y*H+side*dx/len*k;
+     const r=Math.max(1.1,width*(.11+.09*rnd(p.d)));
+     if(rnd(s.id+j+8)>.53){g.strokeStyle=C[6];g.globalAlpha=opacity*.41;g.lineWidth=Math.max(.55,width*.045);for(let n=-1;n<=1;n++){g.beginPath();g.moveTo(rx+n*r*.56,ry);g.quadraticCurveTo(rx+n*r,ry-r*2.1,rx+n*r*.67+side*r*.7,ry-r*3.8);g.stroke();}}
+     g.fillStyle=C[4];g.globalAlpha=opacity*.78;g.beginPath();g.ellipse(rx,ry,r*1.45,r*.80,.08,0,Math.PI*2);g.fill();
+     g.fillStyle=C[5];g.globalAlpha=opacity*.48;g.beginPath();g.ellipse(rx-r*.20,ry-r*.24,r*.83,r*.40,.08,0,Math.PI*2);g.fill();
+    }
+   }
+   g.restore();
+  }
+ }
  function trace(g,s,t,decay){
   const pts=s.pts.filter(p=>t-p.ink<(p.weave?5:12));if(!pts.length)return;
   g.save();g.lineCap='round';g.lineJoin='round';
@@ -135,6 +196,7 @@ const livingValley=(()=>{
    mist.addColorStop(0,C[5]+(row===1?'30':'22'));mist.addColorStop(.48,C[5]+'13');mist.addColorStop(1,C[5]+'00');
    g.globalAlpha=.73+Math.sin(t*.11+row)*.21;g.fillStyle=mist;g.fillRect(-r,-r,r*2,r*2);g.restore();
   }
+  runWater(g,t);
   for(const s of strokes)trace(g,s,t,decay(s));
   particles=particles.filter(f=>t-f.t<12);for(const f of particles){
    const age=t-f.t;if(age<0)continue;const seed=f.seed,x=(f.x+Math.sin(age*.69+seed)*.026+age*.003)*W,y=(f.y-age*.007+Math.sin(age*.5+seed)*.012)*H;
@@ -152,6 +214,6 @@ const livingValley=(()=>{
    g.beginPath();g.arc(0,0,Math.max(1,3*grow),0,Math.PI*2);g.fill();g.restore();
   }g.restore();
  }
- function clear(){strokes=[];blooms=[];particles=[];birds=[];panoramaPhase=0;}
- return {base,draw,tap,addTrail,clear,planPanorama,panoramaPoint,setWeave(v){weave=!!v;},inspect(){return {strokes:strokes.length,auto:strokes.filter(s=>s.layer!==null).map(s=>({layer:s.layer,points:s.pts.length,span:s.pts.length?Math.max(...s.pts.map(p=>p.x))-Math.min(...s.pts.map(p=>p.x)):0})),points:strokes.reduce((n,s)=>n+s.pts.length,0),landscapePoints:strokes.reduce((n,s)=>n+s.pts.filter(v=>v.weave).length,0),birds:birds.length,particles:particles.length,blooms:blooms.length};}};
+ function clear(){strokes=[];blooms=[];particles=[];birds=[];panoramaPhase=0;creeks=[];}
+ return {base,draw,tap,addTrail,clear,planPanorama,panoramaPoint,creekAt,addCreek,setWeave(v){weave=!!v;},inspect(){return {strokes:strokes.length,creeks:creeks.filter(s=>s.pts.length>1&&s.distance>=Math.max(13,Math.min(W,H)*.035)).map(s=>({points:s.pts.length,span:Math.max(...s.pts.map(p=>p.x))-Math.min(...s.pts.map(p=>p.x))})),auto:strokes.filter(s=>s.layer!==null).map(s=>({layer:s.layer,points:s.pts.length,span:s.pts.length?Math.max(...s.pts.map(p=>p.x))-Math.min(...s.pts.map(p=>p.x)):0})),points:strokes.reduce((n,s)=>n+s.pts.length,0),landscapePoints:strokes.reduce((n,s)=>n+s.pts.filter(v=>v.weave).length,0),birds:birds.length,particles:particles.length,blooms:blooms.length};}};
 })();
