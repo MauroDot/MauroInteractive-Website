@@ -23,7 +23,19 @@ function createCosmicWeb({transparentBackdrop=false}={}){
  // Keep the hubs behind the parallax layers so tap targets never wander.
  let depthTarget=transparentBackdrop?0:1,depthBlend=depthTarget,glide=null,autoWaves=0;
  const driftSeconds=18;
- let camera={x:0,y:0,push:0},nearDust=[];
+ let camera={x:0,y:0,push:0},nearDust=[],farDust=[],nebula=[],nebulaPalette=null;
+ function buildNebula(c){
+  if(transparentBackdrop||nebulaPalette===c)return;
+  nebulaPalette=c;
+  nebula=[c[2],c[3],c[4]].map(tint=>{
+   const texture=document.createElement('canvas');texture.width=220;texture.height=220;
+   const g=texture.getContext('2d'),mist=g.createRadialGradient(110,110,0,110,110,109);
+   mist.addColorStop(0,alpha(tint,.67));mist.addColorStop(.36,alpha(tint,.36));mist.addColorStop(.72,alpha(tint,.11));mist.addColorStop(1,alpha(tint,0));
+   g.fillStyle=mist;g.fillRect(0,0,220,220);return texture;
+  });
+  const r=random(30211);
+  farDust=Array.from({length:90},()=>[r(),r(),r(),r()]);
+ }
  function setDepth(on){if(!transparentBackdrop)depthTarget=on?1:0;}
  function depthView(){return {...camera,strength:depthBlend,gliding:!!glide && depthBlend>0};}
  function updateCamera(d){
@@ -40,6 +52,20 @@ function createCosmicWeb({transparentBackdrop=false}={}){
  let width=1,height=1,unit=1,colors=palettes[0],nodes=[],threads=[],bridges=[],stars=[],waves=[],marks=[],seeds=[];
  let echoes=[],edgesByKey=new Map();
  const echoDelay=1.55,echoHop=1.4,echoBloom=2.65;
+ const riverSeconds=17;
+ // Three routes through the negative space, with the glowing hubs kept clear.
+ const currents=[
+  [-.16,.21,.19,-.02,.66,.61,1.15,.57],
+  [1.12,.78,.79,.42,.22,.89,-.14,.57],
+  [.38,-.18,.87,.12,.51,.70,.64,1.18]
+ ];
+ let river=null,riverAt=Infinity,riverTurn=0;
+ function scheduleRiver(){riverAt=auto&&!transparentBackdrop?clock+38+Math.random()*17:Infinity;}
+ function startRiver(){
+  if(transparentBackdrop||river||!layout)return false;
+  river={at:clock,route:currents[riverTurn++%currents.length]};return true;
+ }
+ function riverProgress(){return river?clamp((clock-river.at)/riverSeconds):null;}
  const random=(seed)=>()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
  const alpha=(hex,a)=>hex+Math.round(255*clamp(a)).toString(16).padStart(2,'0');
  function dot(g,x,y,size,c,a){
@@ -79,7 +105,7 @@ function createCosmicWeb({transparentBackdrop=false}={}){
   edgesByKey=new Map(threads.map(e=>[key([e.ai,e.bi]),e]));
  }
  function schedule(){due=auto?clock+12+Math.random()*11:Infinity;}
- function setAuto(on){if(auto!==on){auto=on;if(on)autoWaves=0;schedule();}}
+ function setAuto(on){if(auto!==on){auto=on;if(on)autoWaves=0;schedule();scheduleRiver();}}
  function startShift(){
   if(shift||!layout)return false;
   const r=random(Math.floor(Math.random()*0xffffffff)^((clock*1000)|0)^shiftSeed++);
@@ -93,6 +119,8 @@ function createCosmicWeb({transparentBackdrop=false}={}){
  function step(d){
   clock+=d;
   if(!transparentBackdrop)updateCamera(d);
+  if(river&&clock-river.at>=riverSeconds){river=null;scheduleRiver();}
+  else if(!river&&clock>=riverAt)startRiver();
   if(shift&&clock-shift.started>=waveSeconds){layout=shift.next;shift=null;refreshEdges();schedule();}
   else if(!shift&&auto&&clock>=due&&startShift()){
    if(!transparentBackdrop&&depthTarget&&autoWaves++%2===0&&!glide)glide={at:clock,side:Math.cos(shift.dx*2.2)>0?1:-1};
@@ -110,6 +138,7 @@ function createCosmicWeb({transparentBackdrop=false}={}){
  }
  function base(g,w,h,pal) {
   width=w;height=h;unit=Math.min(w,h);colors=palettes[pal%3];const c=colors,r=random(82017);
+  buildNebula(c);
   if(!transparentBackdrop){const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,c[0]);bg.addColorStop(.5,c[1]);bg.addColorStop(1,c[0]);g.fillStyle=bg;g.fillRect(0,0,w,h);}
   nodes=hubs.map(([x,y],i)=>({x:x*w,y:y*h,rot:(r()-.5)*Math.PI,glow:[1,2,3,4,5,7,12].includes(i)}));
   const edge=([a,b],i)=>{
@@ -201,8 +230,69 @@ function createCosmicWeb({transparentBackdrop=false}={}){
    }
   }
  }
+ function riverPoint(s){
+  const u=1-s, r=river.route;
+  function at(i){return u*u*u*r[i]+3*u*u*s*r[i+2]+3*u*s*s*r[i+4]+s*s*s*r[i+6];}
+  return [at(0)*width,at(1)*height];
+ }
+ function drawRiver(g,p){
+  const center=mix(-.34,1.39,p),points=[],half=.096*unit;
+  // Entry and exit happen beyond the screen. Taper both ends of the traveling current.
+  for(let i=0;i<=48;i++){
+   const s=i/48,[x,y]=riverPoint(s),[xx,yy]=riverPoint(Math.min(1,s+.003)),[px,py]=riverPoint(Math.max(0,s-.003));
+   const dx=xx-px,dy=yy-py,len=Math.hypot(dx,dy)||1;
+   const envelope=smooth(1-Math.abs(center-s)/.34);
+   let clear=Infinity;
+   for(const n of nodes)if(n.glow)clear=Math.min(clear,Math.hypot(x-n.x,y-n.y)-unit*.066);
+   const w=Math.max(0,Math.min(half*envelope,clear*.72));
+   points.push({s,x,y,nx:-dy/len,ny:dx/len,w});
+  }
+  g.save();g.globalCompositeOperation='source-over';
+  // Nested full-length shapes produce a feathered edge without a per-frame blur filter.
+  for(const [spread,shade] of [[1,.10],[.87,.14],[.72,.18],[.57,.22],[.42,.28],[.29,.31],[.17,.29]]){
+   g.beginPath();
+   for(let j=0;j<points.length;j++){const n=points[j],r=n.w*spread;const x=n.x+n.nx*r,y=n.y+n.ny*r;j?g.lineTo(x,y):g.moveTo(x,y);}
+   for(let j=points.length-1;j>=0;j--){const n=points[j],r=n.w*spread;g.lineTo(n.x-n.nx*r,n.y-n.ny*r);}
+   g.closePath();g.fillStyle=alpha('#01030c',shade);g.fill();
+  }
+  g.globalCompositeOperation='screen';
+  for(let i=1;i<points.length;i+=2){
+   const {s,x,y,nx,ny}=points[i],wake=center-s;
+   const fade=smooth((wake-.22)/.13)*smooth((.59-wake)/.19);
+   if(fade<=0)continue;
+   const phase=Math.sin(i*37.11)*half*.63,px=x+phase*nx,py=y+phase*ny;
+   if(nodes.some(n=>n.glow&&Math.hypot(px-n.x,py-n.y)<unit*.077))continue;
+   const twinkle=.66+.34*Math.sin(clock*.8+i*5.1);
+   dot(g,px,py,.52+(i%5)*.15,colors[2+(i%4)],fade*twinkle*.38);
+  }
+  g.restore();
+ }
+ function drawBackgroundDrift(g,c){
+  if(transparentBackdrop||!nebula.length)return;
+  g.save();g.globalCompositeOperation='screen';
+  const layers=[[.32,.38,.017,.019,.90,.79],[.70,.53,.021,.014,.83,.90],[.55,.77,.012,.025,.76,1.02]];
+  for(let i=0;i<layers.length;i++){
+   const [x,y,fx,fy,wide,high]=layers[i],p=i*2.07;
+   const cx=width*(x+.21*Math.sin(clock*fx+p)),cy=height*(y+.16*Math.cos(clock*fy+p));
+   const w=width*wide,h=height*high;
+   g.globalAlpha=.12+.26*(.5+.5*Math.sin(clock*(.026+i*.002)+p))**1.5;
+   g.drawImage(nebula[i],cx-w/2,cy-h/2,w,h);
+  }
+  g.globalAlpha=1;
+  function wrap(v){return ((v%1)+1)%1;}
+  for(const [x,y,z,k] of farDust){
+   const xx=wrap(x+clock*(.00016+z*.00025)+.031*Math.sin(clock*.023+k*TAU));
+   const yy=wrap(y-clock*(.00009+z*.00014)+.024*Math.sin(clock*.021+x*TAU));
+   const edge=smooth(Math.min(xx,1-xx,yy,1-yy)*12),pulse=.56+.44*Math.sin(clock*(.18+z*.22)+k*TAU);
+   dot(g,xx*width,yy*height,.42+z*.90,c[k<.7?5:3],edge*(.10+.24*pulse));
+  }
+  g.restore();
+ }
  function draw(g,t){
-  const c=colors;g.save();g.globalCompositeOperation='screen';
+  const c=colors;
+  drawBackgroundDrift(g,c);
+  if(river)drawRiver(g,riverProgress());
+  g.save();g.globalCompositeOperation='screen';
   for(const [x,y,z,k] of stars){
    const far=.035+z*.14;
    const xx=x*width+Math.sin(t*.10+k*TAU)*z*8-unit*camera.x*far,yy=y*height+Math.cos(t*.13+x*TAU)*z*6-unit*camera.y*far;
@@ -315,6 +405,6 @@ function createCosmicWeb({transparentBackdrop=false}={}){
   if(seeds.length>250)seeds.splice(0,seeds.length-250);
   return p;
  }
- return {base,draw,tap,addTrail,setAuto,setDepth,depthView,startShift,step,shifting:()=>!!shift,echoCount:()=>echoes.length,clear(){waves=[];marks=[];seeds=[];echoes=[];}};
+ return {base,draw,tap,addTrail,setAuto,setDepth,depthView,startShift,startRiver,riverProgress,step,shifting:()=>!!shift,echoCount:()=>echoes.length,clear(){waves=[];marks=[];seeds=[];echoes=[];}};
 }
 const cosmicWeb=createCosmicWeb();
