@@ -52,22 +52,54 @@ function createCosmicWeb({transparentBackdrop=false}={}){
  let width=1,height=1,unit=1,colors=palettes[0],nodes=[],threads=[],bridges=[],stars=[],waves=[],marks=[],seeds=[];
  let echoes=[],edgesByKey=new Map();
  const echoDelay=1.55,echoHop=1.4,echoBloom=2.65;
- const rogueSeconds=23;
- let rogue=null,rogueAt=Infinity,rogueCount=0,flyby=null;
- function scheduleRogue(){rogueAt=auto&&!transparentBackdrop?clock+39+Math.random()*15:Infinity;}
- function startRogue(){
-  if(transparentBackdrop||rogue||!layout)return false;
-  const i=rogueCount++;
-  rogue={at:clock,dir:i%2===0?1:-1,slope:i%4<2?1:-1,shifted:false};
-  projectRogue();return true;
+ const foldSeconds=21,foldTravel=14,migrationSeconds=18;
+ let fold=null,foldCount=0,front=null,migration=null,migrationEnabled=false,migrationAt=Infinity,migrationSeed=1;
+ function startFold(){
+  if(transparentBackdrop||fold||!layout)return false;
+  const sign=foldCount++%2===0?1:-1;
+  const tilt=sign*(foldCount%4<2?.24:-.23);
+  const links=bridges.filter(e=>!layout.has(key([e.ai,e.bi])));
+  const chosen=new Set(links.filter((_,i)=>(i+foldCount)%3===0).slice(0,4).map(e=>key([e.ai,e.bi])));
+  fold={at:clock,sign,tilt,chosen};updateFold();return true;
  }
- function rogueProgress(){return rogue?clamp((clock-rogue.at)/rogueSeconds):null;}
- function projectRogue(){
-  if(!rogue){flyby=null;return;}
-  const p=rogueProgress(),travel=p+.085*Math.sin((p-.5)*Math.PI*2);
-  const x=width*(.5+rogue.dir*(travel-.5)*1.46);
-  const y=height*(.48+rogue.slope*(p-.5)*.55+.055*Math.sin(Math.PI*2*p));
-  flyby={x,y,angle:rogue.dir*.29*rogue.slope,force:Math.sin(Math.PI*p)**.8};
+ function foldProgress(){return fold?clamp((clock-fold.at)/foldSeconds):null;}
+ function updateFold(){
+  const age=clock-fold.at,p=clamp(age/foldTravel);
+  front={x:mix(-.29,1.29,p),strength:smooth(age/1.5)*(1-smooth((age-12)/3)),sign:fold.sign,tilt:fold.tilt};
+ }
+ function foldField(x,y){return front?front.sign*(x/width-.5)+.5+(y/height-.5)*front.tilt-front.x:1;}
+ function foldGlow(n){
+  if(!front)return 0;
+  const u=foldField(n.x,n.y);
+  return front.strength*Math.exp(-u*u/.0054);
+ }
+ function setMigration(on){
+  if(transparentBackdrop||migrationEnabled===on)return;
+  migrationEnabled=on;
+  if(on){if(migration)migration.offAt=null;else migrationAt=clock;}
+  else{migrationAt=Infinity;if(migration)migration.offAt=clock;}
+ }
+ function migrationView(){return {enabled:migrationEnabled,routes:migration?.legs.length||0,age:migration?clock-migration.at:null};}
+ function beginMigration(){
+  if(!migrationEnabled||!layout)return;
+  const r=random(17017+997*migrationSeed++),legs=[],landings=[];
+  const other=(e,n)=>e.ai===n?e.bi:e.ai;
+  const neighbors=(n,seen,stable=false)=>threads.filter(e=>e.from&&(!shift||e.to)&&(e.ai===n||e.bi===n)&&!seen.includes(other(e,n))&&(!stable||anchorKeys.has(key([e.ai,e.bi]))));
+  const origin=[1,2,3,4,5,7,12][Math.floor(r()*7)];
+  function spread(n,seen,start,count,depth){
+   let choices=neighbors(n,seen,true);
+   if(choices.length<count)choices=neighbors(n,seen);
+   choices=choices.map(e=>({e,rank:r()})).sort((a,b)=>a.rank-b.rank).slice(0,count);
+   if(!choices.length){landings.push({n,start});return;}
+   for(const {e} of choices){
+    const next=other(e,n),len=4.0+1.1*r();
+    legs.push({k:key([e.ai,e.bi]),from:n,start,len});
+    if(depth>0)spread(next,[...seen,next],start+len,depth===2?2:1,depth-1);
+    else landings.push({n:next,start:start+len});
+   }
+  }
+  spread(origin,[origin],0,1,2);
+  migration={at:clock,legs,landings,offAt:null};
  }
  const random=(seed)=>()=>((seed=Math.imul(1664525,seed)+1013904223|0)>>>0)/4294967296;
  const alpha=(hex,a)=>hex+Math.round(255*clamp(a)).toString(16).padStart(2,'0');
@@ -86,10 +118,10 @@ function createCosmicWeb({transparentBackdrop=false}={}){
   const z=t===null?0:(e.depth||0),parallax=b*b*z;
   const x=mix(e.a.x,e.b.x,s)+e.nx*off,y=mix(e.a.y,e.b.y,s)+e.ny*off;
   let gx=0,gy=0;
-  if(t!==null&&flyby){
-   const dx=flyby.x-x,dy=flyby.y-y,r2=(dx*dx+dy*dy)/(unit*unit);
-   const gravity=flyby.force*b*b*.59*Math.exp(-r2/.12);
-   gx=gravity*(dx-dy*.34);gy=gravity*(dy+dx*.34);
+  if(t!==null&&front&&front.strength>.001){
+   const u=foldField(x,y),band=Math.exp(-u*u/.013);
+   const lift=unit*.15*b*b*band*front.strength*Math.sin(u*13.6+1.2);
+   gx=lift*(.17+e.nx*.38)*front.sign;gy=lift*(.77+e.ny*.33);
   }
   return [x+parallax*(unit*camera.x+(x-width*.5)*camera.push*.14)+gx,
           y+parallax*(unit*camera.y+(y-height*.5)*camera.push*.14)+gy];
@@ -114,7 +146,7 @@ function createCosmicWeb({transparentBackdrop=false}={}){
   edgesByKey=new Map(threads.map(e=>[key([e.ai,e.bi]),e]));
  }
  function schedule(){due=auto?clock+12+Math.random()*11:Infinity;}
- function setAuto(on){if(auto!==on){auto=on;if(on)autoWaves=0;schedule();scheduleRogue();}}
+ function setAuto(on){if(auto!==on){auto=on;if(on)autoWaves=0;schedule();}}
  function startShift(direction=null){
   if(shift||!layout)return false;
   const r=random(Math.floor(Math.random()*0xffffffff)^((clock*1000)|0)^shiftSeed++);
@@ -128,15 +160,14 @@ function createCosmicWeb({transparentBackdrop=false}={}){
  function step(d){
   clock+=d;
   if(!transparentBackdrop)updateCamera(d);
-  if(rogue&&clock-rogue.at>=rogueSeconds){rogue=null;flyby=null;scheduleRogue();}
-  else if(rogue)projectRogue();
-  else if(clock>=rogueAt)startRogue();
-  if(shift&&clock-shift.started>=waveSeconds){layout=shift.next;shift=null;refreshEdges();schedule();}
-  if(rogue&&!rogue.shifted&&rogueProgress()>=.43&&!shift){
-   const angle=Math.atan2(rogue.slope*.55,rogue.dir*1.46);
-   rogue.shifted=startShift(angle);
+  if(fold&&clock-fold.at>=foldSeconds){fold=null;front=null;}
+  else if(fold)updateFold();
+  if(migration&&(clock-migration.at>=migrationSeconds||(migration.offAt!==null&&clock-migration.offAt>=1.1))){
+   migration=null;migrationAt=migrationEnabled?clock+6+Math.random()*9:Infinity;
   }
-  else if(!shift&&auto&&clock>=due&&startShift()){
+  if(!migration&&clock>=migrationAt){beginMigration();migrationAt=Infinity;}
+  if(shift&&clock-shift.started>=waveSeconds){layout=shift.next;shift=null;refreshEdges();schedule();}
+  if(!shift&&auto&&clock>=due&&startShift()){
    if(!transparentBackdrop&&depthTarget&&autoWaves++%2===0&&!glide)glide={at:clock,side:Math.cos(shift.dx*2.2)>0?1:-1};
   }
  }
@@ -152,7 +183,7 @@ function createCosmicWeb({transparentBackdrop=false}={}){
  }
  function base(g,w,h,pal) {
   width=w;height=h;unit=Math.min(w,h);colors=palettes[pal%3];const c=colors,r=random(82017);
-  buildNebula(c);projectRogue();
+  buildNebula(c);
   if(!transparentBackdrop){const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,c[0]);bg.addColorStop(.5,c[1]);bg.addColorStop(1,c[0]);g.fillStyle=bg;g.fillRect(0,0,w,h);}
   nodes=hubs.map(([x,y],i)=>({x:x*w,y:y*h,rot:(r()-.5)*Math.PI,glow:[1,2,3,4,5,7,12].includes(i)}));
   const edge=([a,b],i)=>{
@@ -245,33 +276,51 @@ function createCosmicWeb({transparentBackdrop=false}={}){
    }
   }
  }
- function drawRogue(g,c){
-  if(!flyby)return;
-  const {x,y,angle,force}=flyby;
-  if(force<.01)return;
-  const span=unit*(.098+.021*force),r=random(72849);
-  g.save();g.globalCompositeOperation='screen';g.translate(x,y);g.rotate(angle);
-  glow(g,0,0,span*1.49,c[2],force*.27);
-  glow(g,-span*.47,span*.08,span*.96,c[3],force*.19);
-  const spin=clock*.107;
-  for(let arm=0;arm<3;arm++){
-   const start=arm*TAU/3+spin;
-   for(let i=0;i<40;i++){
-    const p=(i+r()*.7)/40,theta=start+p*4.7+(r()-.5)*.30;
-    const radius=span*(.07+.9*p),edge=(1-p)**.6;
-    dot(g,Math.cos(theta)*radius,Math.sin(theta)*radius*.49,.55+r()*1.35,c[i%5===0?5:arm===1?3:4],force*edge*(.18+.46*r()));
-   }
+ function drawFoldLinks(g,t,c){
+  if(!fold)return;
+  const age=clock-fold.at;
+  for(const e of bridges){
+   const k=key([e.ai,e.bi]);
+   if(!fold.chosen.has(k)||edgesByKey.has(k))continue;
+   const x=(e.a.x+e.b.x)/2,y=(e.a.y+e.b.y)/2;
+   const arrival=(foldField(x,y)+front.x+.29)*foldTravel/1.58;
+   const u=clamp((age-arrival+.7)/3.5),a=smooth(u)*(1-smooth((age-15)/6));
+   if(a<.01)continue;
    g.beginPath();
-   for(let i=0;i<=23;i++){
-    const p=i/23,a=start+p*4.7,rad=span*(.07+p*.87),x=Math.cos(a)*rad,y=Math.sin(a)*rad*.49;
-    i?g.lineTo(x,y):g.moveTo(x,y);
+   for(let j=0;j<=16;j++){
+    const [px,py]=point(e,.5+(j/16-.5)*u,0,t);
+    j?g.lineTo(px,py):g.moveTo(px,py);
    }
-   g.strokeStyle=alpha(c[arm===1?3:4],force*.34);g.lineWidth=1.35;g.stroke();
+   g.strokeStyle=alpha(c[3],a*.54);g.lineWidth=Math.max(.9,unit*.00165);g.stroke();
+   filament(g,e,0,c[2],a*.056,Math.max(2.2,unit*.007),t,12);
   }
-  glow(g,0,0,span*.31,c[4],force*.71);
-  glow(g,0,0,span*.16,c[5],force*.76);
-  dot(g,0,0,2.8,c[5],force*.94);
-  g.restore();
+  for(const n of nodes){
+   if(!n.glow)continue;
+   const a=foldGlow(n);if(a<.015)continue;
+   glow(g,n.x,n.y,Math.max(12,unit*.045),c[3],a*.38);
+   dot(g,n.x,n.y,2.25,c[5],a*.71);
+  }
+ }
+ function drawMigration(g,t,c){
+  if(!migration)return;
+  const age=clock-migration.at,env=migration.offAt===null?1:1-smooth((clock-migration.offAt)/1.1);
+  for(const leg of migration.legs){
+   const e=edgesByKey.get(leg.k),u=(age-leg.start)/leg.len;
+   if(!e||e.weight<.12||u<=0||u>=1)continue;
+   const dir=e.ai===leg.from?1:-1,light=env*e.weight*Math.sin(Math.PI*u)**.65;
+   for(let i=0;i<5;i++){
+    const p=clamp(u-i*.047),s=dir>0?p:1-p,[x,y]=point(e,s,unit*.006*Math.sin(i*2+u*TAU),t);
+    const gain=light*(1-i*.145)*smooth((u-i*.047)*10);
+    if(i===0)glow(g,x,y,Math.max(8,unit*.028),c[4],gain*.31);
+    dot(g,x,y,i===0?2.05:1.29,i%2?c[3]:c[5],gain*.82);
+   }
+  }
+  for(const landing of migration.landings){
+   const u=(age-landing.start)/3.8;if(u<=0||u>=1)continue;
+   const n=nodes[landing.n],energy=env*Math.sin(Math.PI*u)**1.3;
+   glow(g,n.x,n.y,Math.max(10,unit*.051),c[4],energy*.43);
+   dot(g,n.x,n.y,2.15,c[5],energy*.73);
+  }
  }
  function drawBackgroundDrift(g,c){
   if(transparentBackdrop||!nebula.length)return;
@@ -297,7 +346,6 @@ function createCosmicWeb({transparentBackdrop=false}={}){
  function draw(g,t){
   const c=colors;
   drawBackgroundDrift(g,c);
-  drawRogue(g,c);
   g.save();g.globalCompositeOperation='screen';
   for(const [x,y,z,k] of stars){
    const far=.035+z*.14;
@@ -372,6 +420,7 @@ function createCosmicWeb({transparentBackdrop=false}={}){
     glow(g,x,y,15,e.color,a*.75*e.weight);dot(g,x,y,1.45,c[5],a*.84*e.weight);
    }
   }
+  drawFoldLinks(g,t,c);drawMigration(g,t,c);
   if(echoes.length)drawEchoes(g,t,c);
   marks=marks.filter(m=>t-m.t<2.85);seeds=seeds.filter(m=>t-m.t<3.1);
   g.lineCap='round';
@@ -411,6 +460,6 @@ function createCosmicWeb({transparentBackdrop=false}={}){
   if(seeds.length>250)seeds.splice(0,seeds.length-250);
   return p;
  }
- return {base,draw,tap,addTrail,setAuto,setDepth,depthView,startShift,startRogue,rogueProgress,step,shifting:()=>!!shift,echoCount:()=>echoes.length,clear(){waves=[];marks=[];seeds=[];echoes=[];}};
+ return {base,draw,tap,addTrail,setAuto,setDepth,depthView,startShift,startFold,foldProgress,setMigration,migrationView,step,shifting:()=>!!shift,echoCount:()=>echoes.length,clear(){waves=[];marks=[];seeds=[];echoes=[];}};
 }
 const cosmicWeb=createCosmicWeb();
