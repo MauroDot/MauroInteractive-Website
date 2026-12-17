@@ -1,5 +1,5 @@
 /* Original procedural artwork for Midnight Mycelium. No image or data downloads. */
-const cosmicWeb = (() => {
+function createCosmicWeb({transparentBackdrop=false}={}){
  const TAU=Math.PI*2, clamp=(n)=>Math.max(0,Math.min(1,n)), mix=(a,b,t)=>a+(b-a)*t;
  const palettes=[
   ['#050718','#0c1536','#a187ff','#73cfff','#ffc79f','#e0ddff'],
@@ -84,7 +84,7 @@ const cosmicWeb = (() => {
  }
  function base(g,w,h,pal) {
   width=w;height=h;unit=Math.min(w,h);colors=palettes[pal%3];const c=colors,r=random(82017);
-  const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,c[0]);bg.addColorStop(.5,c[1]);bg.addColorStop(1,c[0]);g.fillStyle=bg;g.fillRect(0,0,w,h);
+  if(!transparentBackdrop){const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,c[0]);bg.addColorStop(.5,c[1]);bg.addColorStop(1,c[0]);g.fillStyle=bg;g.fillRect(0,0,w,h);}
   nodes=hubs.map(([x,y],i)=>({x:x*w,y:y*h,rot:(r()-.5)*Math.PI,glow:[1,2,3,4,5,7,12].includes(i)}));
   const edge=([a,b],i)=>{
    const p=nodes[a],q=nodes[b],len=Math.hypot(q.x-p.x,q.y-p.y);
@@ -215,4 +215,5 @@ const cosmicWeb = (() => {
   return p;
  }
  return {base,draw,tap,addTrail,setAuto,startShift,step,shifting:()=>!!shift,clear(){waves=[];marks=[];seeds=[];}};
-})();
+}
+const cosmicWeb=createCosmicWeb();

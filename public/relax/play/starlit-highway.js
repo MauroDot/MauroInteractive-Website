@@ -18,7 +18,7 @@ const starlitHighway=(()=>{
  function line(g,x,y,X,Y,col,a,w=1){g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.strokeStyle=rgba(col,a);g.lineWidth=w;g.stroke()}
  function ellipse(g,x,y,rx,ry,col,a,w=1,rot=0){g.beginPath();g.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),rot,0,TAU);g.lineWidth=w;g.strokeStyle=rgba(col,a);g.stroke()}
  function base(g,W,H,pal){
-  const c=C[pal%3],h=H*.53,L=Math.min(W,H),sunx=W*.70,suny=H*.35,sun=L*.134;
+  const c=C[pal%3],h=H*.53,L=Math.min(W,H);
   const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,c[0]);sky.addColorStop(.38,c[1]);sky.addColorStop(.54,'#40204c');sky.addColorStop(.69,'#1a102d');sky.addColorStop(1,'#080617');g.fillStyle=sky;g.fillRect(0,0,W,H);
   glow(g,W*.49,h,L*.68,c[2],.36);glow(g,W*.17,H*.29,L*.72,c[3],.14);glow(g,W*.42,H*.18,L*.50,c[4],.20);
   for(const [x,u,a,b] of mist){const y=H*(.39-.38*x+u*.18);if(y<0||y>h)continue;dot(g,x*W,y,.35+b*1.2,a>.75?c[3]:c[4],.07+a*.20)}
@@ -26,6 +26,10 @@ const starlitHighway=(()=>{
    if(b>.79)continue;
    dot(g,x*W,y*h,.24+b*1.18,m>.83?c[3]:c[5],.24+b*.43);
   }
+  retroMoon(g,W,H,pal);
+ }
+ function retroMoon(g,W,H,pal){
+  const c=C[pal%3],sunx=W*.70,suny=H*.35,sun=Math.min(W,H)*.134;
   glow(g,sunx,suny,sun*2.2,c[2],.46);g.save();g.beginPath();g.arc(sunx,suny,sun,0,TAU);g.clip();
   const moon=g.createLinearGradient(0,suny-sun,0,suny+sun);moon.addColorStop(0,c[5]);moon.addColorStop(.46,c[4]);moon.addColorStop(1,c[2]);g.fillStyle=moon;g.fillRect(sunx-sun,suny-sun,sun*2,sun*2);
   g.fillStyle=c[1];for(let j=0;j<6;j++){const y=suny+sun*(.02+j*.158);g.fillRect(sunx-sun,y,sun*2,sun*(.032+.014*j))}
@@ -66,7 +70,7 @@ const starlitHighway=(()=>{
  }
  const ease=n=>{const x=clamp(n);return x*x*(3-2*x)};
  let runSeed=207591;
- function startDrive(){runSeed=197000+Math.floor(Math.random()*2000000000);pullout=false;parkMix=0;}
+ function startDrive(){runSeed=197000+Math.floor(Math.random()*2000000000);pullout=false;parkMix=0;dwell=0;overlookAge=0;visit=0;skyCycle=null;skyFirstWave=false;}
  const route=[0,1,2,0,2,1];
  const terrain=Array.from({length:3},(_,kind)=>Array.from({length:3},(_,layer)=>{
   const r=seeded(11173+layer*91+kind*637);
@@ -248,9 +252,30 @@ const starlitHighway=(()=>{
   g.restore();
  }
  // Vignettes use the same active drive clock: pausing motion freezes the weather and the route.
- let pullout=false,parkMix=0;
- function setPullout(on){pullout=on;}
- function roll(dt){parkMix=clamp(parkMix+(pullout?1:-1)*dt/3.1);return 1-ease(parkMix);}
+ let pullout=false,parkMix=0,autoRide=false,dwell=0,overlookAge=0,visit=0;
+ const transitionSeconds=5.2,driveSeconds=64,restSeconds=36;
+ let skyCycle=null,skyFirstWave=false;
+ function setPullout(on){
+  if(pullout===on)return;
+  pullout=on;dwell=0;
+  if(on){overlookAge=0;visit++;skyFirstWave=false;}
+ }
+ function setAutoRide(on){if(autoRide!==on){autoRide=on;dwell=0;}}
+ function roll(dt,t){
+  const settled=pullout?parkMix===1:parkMix===0;
+  if(autoRide&&settled){
+   dwell+=dt;
+   if(pullout&&dwell>=restSeconds)setPullout(false);
+   else if(!pullout&&dwell>=driveSeconds){
+    const b=sceneBeats(t),phase=t%144;
+    // Finish any weather or tunnel-and-bridge run already in progress.
+    if(b.rain<.003&&b.tunnel<.003&&b.bridge<.003&&!(phase>=27&&phase<63))setPullout(true);
+   }
+  }
+  parkMix=clamp(parkMix+(pullout?1:-1)*dt/transitionSeconds);
+  if(pullout||parkMix>0){overlookAge+=dt;if(skyCycle)skyCycle.art.step(dt);}
+  return 1-ease(parkMix);
+ }
  function parkAmount(){return ease(parkMix);}
  function sceneBeats(t){
   const loop=t%144,pass=loop-29;
@@ -361,9 +386,72 @@ const starlitHighway=(()=>{
   }
   g.restore();
  }
+ function lookoutBirds(g,W,H,pal){
+  const c=C[pal%3],L=Math.min(W,H),beat=Math.floor(overlookAge/31),local=overlookAge%31;
+  const seed=seeded(runSeed+visit*83+beat*307),offset=seed(),scales=[1,.89,.75,.72,.57];
+  const across=(age,reverse,lo,count)=>{
+   const u=(local-age)/10.8;if(u<=0||u>=1)return;
+   const dir=reverse?-1:1,p=reverse?1-u:u,x=W*(.14+.94*p),y=H*(lo+.060*Math.sin(u*Math.PI)-.023*u);
+   const fade=ease(u/.13)*ease((1-u)/.16);
+   for(let i=0;i<count;i++){
+    const wing=L*(.013+.004*offset)*scales[i],xx=x-dir*(i*.021+Math.floor(i/2)*.016)*W,yy=y+(i*.012+(i%2)*.009)*H;
+    const flap=.38+.57*Math.sin(local*(4.6+offset)+i*1.29),ink='#120f22';
+    g.beginPath();g.moveTo(xx-wing,yy-wing*flap);
+    g.quadraticCurveTo(xx-wing*.52,yy-wing*(.47+flap*.35),xx,yy);
+    g.quadraticCurveTo(xx+wing*.52,yy-wing*(.35+flap*.39),xx+wing,yy-wing*flap*.80);
+    g.lineWidth=Math.max(.9,wing*.16);g.lineCap='round';g.strokeStyle=rgba(ink,fade*.91);g.stroke();
+    line(g,xx-wing*.14,yy-1,xx+wing*.32,yy-1,c[5],.24*fade,.72);
+   }
+  };
+  across(5.4,beat%2===1,.355,5);
+  across(20.6,beat%2===0,.42,3);
+ }
+ const skyRand=seeded(107346),deepStars=Array.from({length:136},()=>[skyRand(),skyRand(),skyRand(),skyRand()]);
+ function driftingCosmos(g,w,h,t,pal){
+  const c=C[pal%3],L=Math.min(w,h);
+  const dark=g.createLinearGradient(0,0,0,h);dark.addColorStop(0,'#030718');dark.addColorStop(.63,'#120e2d');dark.addColorStop(1,'#281936');
+  g.fillStyle=dark;g.fillRect(0,0,w,h);
+  for(let j=0;j<5;j++){
+   const x=w*(.12+j*.205+Math.sin(t*.048+j*1.21)*.093),y=h*(.30+j*.070+Math.sin(t*.066+j)*.106);
+   g.save();g.translate(x,y);g.rotate(-.34+j*.065+Math.sin(t*.039+j)*.12);g.scale(1,.29+j*.026);
+   glow(g,0,0,Math.max(L*.43,w*.21),j%2?c[3]:c[4],.18+.038*Math.sin(t*.072+j));g.restore();
+  }
+  for(const [x,y,z,k] of deepStars){
+   const xx=fract(x+t*(.0016+.0047*z))*w,yy=h*(y+.031*Math.sin(t*.11+k*8)),tw=.58+.42*Math.sin(t*(.43+k)*.6+k*72);
+   const a=(.20+.64*z)*(.57+.4*tw)*ease(xx/(w*.07))*ease((w-xx)/(w*.075));
+   dot(g,xx,yy,.32+z*z*1.20,k>.75?c[3]:c[5],a);
+   if(z>.963)glow(g,xx,yy,7+z*2,c[4],a*.22);
+  }
+ }
+ function cosmicSky(g,W,H,pal,a){
+  if(a<.002)return;
+  const scale=Math.min(1,1080/W,506/(H*.60)),w=Math.max(2,Math.round(W*scale)),h=Math.max(2,Math.round(H*.60*scale));
+  if(!skyCycle){
+   const plate=document.createElement('canvas'),wash=document.createElement('canvas');
+   const art=createCosmicWeb({transparentBackdrop:true});art.setAuto(true);
+   skyCycle={plate,wash,art,pal:-1};
+  }
+  const {plate,wash,art}=skyCycle;
+  if(plate.width!==w||plate.height!==h||skyCycle.pal!==pal){
+   plate.width=wash.width=w;plate.height=wash.height=h;skyCycle.pal=pal;
+   art.base(plate.getContext('2d'),w,h,(pal+1)%3);
+  }
+  if(overlookAge>=7&&!skyFirstWave){skyFirstWave=true;art.startShift();}
+  const layer=wash.getContext('2d');
+  layer.save();layer.globalAlpha=1;layer.globalCompositeOperation='source-over';
+  layer.clearRect(0,0,w,h);driftingCosmos(layer,w,h,overlookAge,pal);layer.drawImage(plate,0,0);
+  art.draw(layer,overlookAge);
+  const fade=layer.createLinearGradient(0,0,0,h);
+  fade.addColorStop(0,'#fff');fade.addColorStop(.63,'#fff');fade.addColorStop(1,'rgba(255,255,255,0)');
+  layer.globalCompositeOperation='destination-in';layer.fillStyle=fade;layer.fillRect(0,0,w,h);
+  layer.restore();
+  g.save();g.globalAlpha=a*.77;g.drawImage(wash,0,0,W,H*.60);
+  g.globalAlpha=a;retroMoon(g,W,H,pal);g.restore();
+ }
  function outlook(g,W,H,t,pal,a){
   if(a<.002)return;
   const c=C[pal%3],h=H*.51,L=Math.min(W,H);
+  cosmicSky(g,W,H,pal,a);
   g.save();g.globalAlpha=a;
   const far=g.createLinearGradient(0,h-H*.13,0,H);
   far.addColorStop(0,rgba(c[0],0));far.addColorStop(.22,'#181429');far.addColorStop(.48,'#141b33');far.addColorStop(1,'#070c1c');
@@ -384,6 +472,7 @@ const starlitHighway=(()=>{
    const light=Math.exp(-((x-.70)**2)/(.004+.034*z));
    line(g,xx-wl,y,xx+wl,y,light>.35?c[5]:c[3],(.10+.24*light)*(.62+.34*Math.sin(t*.58+u*62)),.65+z);
   }
+  lookoutBirds(g,W,H,pal);
   const labelSize=Math.max(9,Math.min(13,W*.027));
   g.font=labelSize+'px monospace';g.textAlign='center';g.fillStyle=rgba(c[5],.52);g.fillText('M O O N R I S E   O V E R L O O K',W*.5,H*.839);
   g.restore();
@@ -456,5 +545,5 @@ const starlitHighway=(()=>{
   }
   g.restore();
  }
- return {base,road,hood,bandGlow,water,skyMotion,backdrop,traffic,journey,sceneBeats,setPullout,roll,parkAmount,startDrive,tap,beginTrail,addTrail,trace,clear(){taps=[];paths=[];motes=[]}};
+ return {base,road,hood,bandGlow,water,skyMotion,backdrop,traffic,journey,sceneBeats,setPullout,setAutoRide,isPullout:()=>pullout,roll,parkAmount,startDrive,tap,beginTrail,addTrail,trace,clear(){taps=[];paths=[];motes=[]}};
 })();
