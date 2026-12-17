@@ -261,7 +261,7 @@ const c1=JSON.stringify(ops.filter(o=>o[0]==='lineTo'));
 ops.length=0;run("livingValley.draw(g,sim+3)");
 const c2=JSON.stringify(ops.filter(o=>o[0]==='lineTo'));
 assert.notEqual(c1,c2,'Highlights visibly travel along the water');
-run("livingValley.draw(g,sim+38)");
+run("livingValley.draw(g,sim+24)");
 assert.equal(run("livingValley.inspect().creeks.length"),0,'Finished creeks fade');
 run("$('worldweaver').onclick()");
 assert.equal(run("livingValley.creekAt({x:W*.5,y:H*.82})"),false,'Worldweaver off leaves the original light trail');
