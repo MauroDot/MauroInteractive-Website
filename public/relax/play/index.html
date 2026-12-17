@@ -45,6 +45,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <button id="autoTurnout" type="button" hidden aria-pressed="false" title="Cruise for about a minute, then linger at the moonlit overlook before driving again.">Scenic cycle: off</button>
 <button id="shiftNow" type="button" hidden title="Send one slow wave through the web to reshape it.">Shift web</button>
 <button id="autoShift" type="button" hidden aria-pressed="false" title="Periodically reshape Cosmic Web without changing sound or color.">Auto Shift: off</button>
+<button id="deepField" type="button" hidden aria-pressed="true" title="Add depth to Cosmic Web. Auto Shift occasionally glides past nearby strands.">Deep Field: on</button>
 <button id="queuebtn" aria-expanded="false" aria-controls="queue">My Playlist</button>
 <button id="guide" aria-pressed="false" hidden>Play welcome</button>
 </div><div class="controls">
@@ -60,7 +61,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <ol id="entries"></ol><p class="help queue-status" id="qstatus" role="status"></p>
 </div><p class="help"><span id="gestureHelp">Tap for a blossom. Hold and drag to draw a blooming river. </span><span class="keyboard-help">· H hide/show UI · F full screen · M sound · P palette · R blossom · Esc exits full screen</span></p><p class="help"><span class="status" id="state" role="status">Sound is off.</span> Tones are sound choices, not a treatment.</p></section></div>
 <script src="starlit-highway.js?v=6"></script>
-<script src="cosmic-web.js?v=4"></script>
+<script src="cosmic-web.js?v=5"></script>
 <script src="lone-star-night.js"></script>
 <script src="halloween-night.js"></script>
 <script src="christmas-night.js"></script>
@@ -87,6 +88,9 @@ starlitHighway.setAutoRide(highwayAuto);
 let sketchOn=false,sketch=null,sketchAt=0,cosmicAuto=false;
 try{cosmicAuto=localStorage.getItem('mi-cosmic-auto-shift-v1')==='on'}catch{}
 cosmicWeb.setAuto(cosmicAuto);
+let deepField=true;
+try{deepField=localStorage.getItem('mi-cosmic-deep-field-v1')!=='off'}catch{}
+cosmicWeb.setDepth(deepField);
 let freeze=matchMedia('(prefers-reduced-motion: reduce)').matches, fullscreenBusy=false;
 const TAU=Math.PI*2;
 const shapes=[
@@ -426,7 +430,10 @@ $('turnout').onclick=()=>{
 };
 function updateShiftControls(){
  const once=$('shiftNow'),auto=$('autoShift');
- once.hidden=auto.hidden=world!==4;
+ const depth=$('deepField');
+ once.hidden=auto.hidden=depth.hidden=world!==4;
+ depth.setAttribute('aria-pressed',String(deepField));
+ depth.textContent='Deep Field: '+(deepField?'on':'off');
  once.disabled=freeze||cosmicWeb.shifting();
  auto.setAttribute('aria-pressed',String(cosmicAuto));
  auto.textContent='Auto Shift: '+(cosmicAuto?'on':'off');
@@ -436,6 +443,12 @@ $('autoShift').onclick=()=>{
  if(world!==4)return;
  cosmicAuto=!cosmicAuto;cosmicWeb.setAuto(cosmicAuto);
  try{localStorage.setItem('mi-cosmic-auto-shift-v1',cosmicAuto?'on':'off')}catch{}
+ updateShiftControls();
+};
+$('deepField').onclick=()=>{
+ if(world!==4)return;
+ deepField=!deepField;cosmicWeb.setDepth(deepField);
+ try{localStorage.setItem('mi-cosmic-deep-field-v1',deepField?'on':'off')}catch{}
  updateShiftControls();
 };
 function still(){freeze=!freeze;updateTurnout();updateShiftControls();if(freeze){riverEnd(true);ripples=[];xf=null;restSketch(1.2);}$('still').setAttribute('aria-pressed',String(freeze));$('still').textContent=freeze?'Resume motion':'Pause motion';draw()}
