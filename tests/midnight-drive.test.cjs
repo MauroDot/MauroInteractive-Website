@@ -250,3 +250,19 @@ run("still();$('worldweaver').onclick(); livingValley.clear();for(let i=0;i<94;i
 assert.equal(run("livingValley.inspect().landscapePoints"),0,'Worldweaver off keeps the quiet light trace and plants no terrain');
 assert.ok(run("livingValley.inspect().points>0 && !sounding"));
 console.log('PASS: Living Valley draws two full-width layers, grows groves and birds, holds the paused landscape, and honors Worldweaver off.');
+
+run("if(freeze)still(); if(sketchOn)$('autoSketch').onclick();mix(8,0,0);if(!worldweaverEnabled)$('worldweaver').onclick();livingValley.clear();");
+assert.equal(run("livingValley.creekAt({x:W*.5,y:H*.2})"),false);
+assert.equal(run("livingValley.creekAt({x:W*.5,y:H*.72})"),true);
+run("let creekPrev=null; for(let i=0;i<=18;i++){creekPrev=livingValley.addCreek(991,{x:W*(.04+i*.05),y:H*(.74+.12*i/18+.038*Math.sin(i/2))},creekPrev,sim+i*.08,i===18)}");
+assert.ok(run("livingValley.inspect().creeks[0].span>.89 && livingValley.inspect().landscapePoints===0"),'A low stroke makes a full creek, not a ridge');
+ops.length=0;run("livingValley.draw(g,sim+2.5)");
+const c1=JSON.stringify(ops.filter(o=>o[0]==='lineTo'));
+ops.length=0;run("livingValley.draw(g,sim+3)");
+const c2=JSON.stringify(ops.filter(o=>o[0]==='lineTo'));
+assert.notEqual(c1,c2,'Highlights visibly travel along the water');
+run("livingValley.draw(g,sim+38)");
+assert.equal(run("livingValley.inspect().creeks.length"),0,'Finished creeks fade');
+run("$('worldweaver').onclick()");
+assert.equal(run("livingValley.creekAt({x:W*.5,y:H*.82})"),false,'Worldweaver off leaves the original light trail');
+console.log('PASS: Moon Creek is an opt-in low gesture, shimmers, retains full width, and fades.');
