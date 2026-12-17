@@ -46,6 +46,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <button id="shiftNow" type="button" hidden title="Send one slow wave through the web to reshape it.">Shift web</button>
 <button id="autoShift" type="button" hidden aria-pressed="false" title="Periodically reshape Cosmic Web without changing sound or color.">Auto Shift: off</button>
 <button id="deepField" type="button" hidden aria-pressed="true" title="Add depth to Cosmic Web. Auto Shift occasionally glides past nearby strands.">Deep Field: on</button>
+<button id="darkRiver" type="button" hidden title="Send a slow current that clears cosmic dust between bright strands. Auto Shift also sends one occasionally.">Send Dark River</button>
 <button id="queuebtn" aria-expanded="false" aria-controls="queue">My Playlist</button>
 <button id="guide" aria-pressed="false" hidden>Play welcome</button>
 </div><div class="controls">
@@ -61,7 +62,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <ol id="entries"></ol><p class="help queue-status" id="qstatus" role="status"></p>
 </div><p class="help"><span id="gestureHelp">Tap for a blossom. Hold and drag to draw a blooming river. </span><span class="keyboard-help">· H hide/show UI · F full screen · M sound · P palette · R blossom · Esc exits full screen</span></p><p class="help"><span class="status" id="state" role="status">Sound is off.</span> Tones are sound choices, not a treatment.</p></section></div>
 <script src="starlit-highway.js?v=6"></script>
-<script src="cosmic-web.js?v=6"></script>
+<script src="cosmic-web.js?v=7"></script>
 <script src="lone-star-night.js"></script>
 <script src="halloween-night.js"></script>
 <script src="christmas-night.js"></script>
@@ -299,7 +300,7 @@ function draw(){
   const ratio=(performance.now()-xf.at)/2600; if(ratio<1){const q=Math.min(1,Math.max(0,ratio));g.globalAlpha=1-(q*q*(3-2*q));g.drawImage(xf.canvas,0,0,W,H);g.globalAlpha=1}else xf=null
  }
 }
-function animate(now){frameId=0;const d=Math.min(.075,(now-last)/1000);last=now;if(!document.hidden&&(!freeze||ripples.length||xf)){if(!freeze||ripples.length){sim+=d;if(!freeze&&world===3){highwayAge+=d*starlitHighway.roll(d,highwayAge);highwaySkyAge+=d;if(highwayParked!==starlitHighway.isPullout()){highwayParked=starlitHighway.isPullout();updateTurnout();}}if(!freeze&&world===4){const was=cosmicWeb.shifting();cosmicWeb.step(d);if(was!==cosmicWeb.shifting())updateShiftControls()}updateSoundMotion(d);if(!freeze&&sketchOn)tickSketch()}if(paletteDrift&&!freeze&&sim>=paletteAt){schedulePalette();if(!cycleMode)mix(world,(pal+1+Math.floor(Math.random()*(palettes.length-1)))%palettes.length,+$('track').value)}draw()}frameId=requestAnimationFrame(animate)}
+function animate(now){frameId=0;const d=Math.min(.075,(now-last)/1000);last=now;if(!document.hidden&&(!freeze||ripples.length||xf)){if(!freeze||ripples.length){sim+=d;if(!freeze&&world===3){highwayAge+=d*starlitHighway.roll(d,highwayAge);highwaySkyAge+=d;if(highwayParked!==starlitHighway.isPullout()){highwayParked=starlitHighway.isPullout();updateTurnout();}}if(!freeze&&world===4){const was=cosmicWeb.shifting(),wasRiver=cosmicWeb.riverProgress()!==null;cosmicWeb.step(d);if(was!==cosmicWeb.shifting()||wasRiver!==(cosmicWeb.riverProgress()!==null))updateShiftControls()}updateSoundMotion(d);if(!freeze&&sketchOn)tickSketch()}if(paletteDrift&&!freeze&&sim>=paletteAt){schedulePalette();if(!cycleMode)mix(world,(pal+1+Math.floor(Math.random()*(palettes.length-1)))%palettes.length,+$('track').value)}draw()}frameId=requestAnimationFrame(animate)}
 let uiLocked=false;
 const touchControls=matchMedia('(pointer: coarse), (hover: none)');
 function wake(){hot=performance.now();if(idled){idled=false;document.body.classList.remove('idle')}}
@@ -430,8 +431,10 @@ $('turnout').onclick=()=>{
 };
 function updateShiftControls(){
  const once=$('shiftNow'),auto=$('autoShift');
- const depth=$('deepField');
- once.hidden=auto.hidden=depth.hidden=world!==4;
+ const depth=$('deepField'),river=$('darkRiver'),flowing=cosmicWeb.riverProgress()!==null;
+ once.hidden=auto.hidden=depth.hidden=river.hidden=world!==4;
+ river.disabled=freeze||flowing;
+ river.textContent=flowing?'Dark River flowing…':'Send Dark River';
  depth.setAttribute('aria-pressed',String(deepField));
  depth.textContent='Deep Field: '+(deepField?'on':'off');
  once.disabled=freeze||cosmicWeb.shifting();
@@ -444,6 +447,9 @@ $('autoShift').onclick=()=>{
  cosmicAuto=!cosmicAuto;cosmicWeb.setAuto(cosmicAuto);
  try{localStorage.setItem('mi-cosmic-auto-shift-v1',cosmicAuto?'on':'off')}catch{}
  updateShiftControls();
+};
+$('darkRiver').onclick=()=>{
+ if(world===4&&!freeze&&!document.hidden&&cosmicWeb.startRiver())updateShiftControls();
 };
 $('deepField').onclick=()=>{
  if(world!==4)return;
