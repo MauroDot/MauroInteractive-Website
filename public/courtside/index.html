@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Courtside: Spurs vs. Bulls | Mauro Interactive</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src https://player.twitch.tv">
 <meta name="theme-color" content="#0b101c"><meta name="description" content="Courtside with Thomas Mauro: independent Spurs–Bulls basketball commentary and scoreboard.">
 <link rel="canonical" href="https://maurointeractive.com/courtside/"><link rel="icon" href="/assets/icons/mi-32.png" type="image/png">
 <meta property="og:type" content="website"><meta property="og:title" content="Courtside: Spurs vs. Bulls"><meta property="og:url" content="https://maurointeractive.com/courtside/"><meta property="og:description" content="Independent basketball commentary with Thomas Mauro. Friday, Dec. 18 · 7 p.m. Central."><meta property="og:image" content="https://maurointeractive.com/assets/social/mauro-interactive-share-v1.jpg">
-<link rel="stylesheet" href="/courtside/watch.css"></head><body>
+<link rel="stylesheet" href="/courtside/watch.css"><script defer src="/courtside/player.js"></script></head><body>
 <a class="skip" href="#main">Skip to matchup</a>
 <header class="wrap top"><a href="/">Mauro <b>Interactive</b></a><span>INDEPENDENT SPORTS</span></header>
 <main class="wrap" id="main">
@@ -16,8 +17,9 @@
 <section class="watch" aria-labelledby="watch-title">
 <p class="eyebrow">WATCH PARTY</p><h2 id="watch-title">Watch Courtside</h2>
 <p id="stream-status">Open the Mauro Interactive Twitch channel to watch when Courtside goes live.</p>
-<div class="watch-actions"><a href="https://www.twitch.tv/maurointeractive">Watch on Twitch <span aria-hidden="true">↗</span></a></div>
+<div class="watch-actions"><a href="https://www.twitch.tv/maurointeractive">Watch on Twitch <span aria-hidden="true">↗</span></a><button type="button" id="twitch-load" aria-controls="twitch-inline" aria-expanded="false" hidden>Load player here</button></div>
 <!-- STREAM_DESTINATIONS -->
+<p id="twitch-inline-status" role="status"></p><div id="twitch-inline"></div>
 <p class="independent">Live reactions and a host-operated scoreboard. This is independent commentary, not the NBA game broadcast. No game video or broadcast audio.</p>
 <a href="https://www.nba.com/game/0022600395" class="game">Official NBA Game Center <span aria-hidden="true">↗</span></a>
 </section></main>
