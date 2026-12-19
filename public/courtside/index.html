@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Courtside: Spurs vs. Bulls | Mauro Interactive</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; connect-src 'self' https://courtside-game-hub.tmaurodot.workers.dev; frame-src https://player.twitch.tv">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; connect-src 'self' https://courtside-game-hub.tmaurodot.workers.dev; frame-src https://player.twitch.tv https://www.youtube-nocookie.com">
 <meta name="theme-color" content="#0b101c"><meta name="description" content="Courtside with Thomas Mauro: independent Spurs–Bulls basketball commentary and scoreboard.">
 <link rel="canonical" href="https://maurointeractive.com/courtside/"><link rel="icon" href="/assets/icons/mi-32.png" type="image/png">
 <meta property="og:type" content="website"><meta property="og:title" content="Courtside: Spurs vs. Bulls"><meta property="og:url" content="https://maurointeractive.com/courtside/"><meta property="og:description" content="Independent basketball commentary with Thomas Mauro. First live pilot: December 18, 2026."><meta property="og:image" content="https://maurointeractive.com/assets/social/mauro-interactive-share-v1.jpg">
-<link rel="stylesheet" href="/courtside/watch.css"><script defer src="/courtside/player.js"></script><link rel="stylesheet" href="/courtside/hub.css"><script type="module" src="/courtside/hub.mjs"></script></head><body>
+<link rel="stylesheet" href="/courtside/watch.css"><script defer src="/courtside/player.js"></script><link rel="stylesheet" href="/courtside/hub.css?v=highlights1"><script type="module" src="/courtside/hub.mjs?v=highlights1"></script></head><body>
 <a class="skip" href="#main">Skip to matchup</a>
 <header class="wrap top"><a href="/">Mauro <b>Interactive</b></a><span>INDEPENDENT SPORTS</span></header>
 <main class="wrap" id="main">
@@ -27,7 +27,12 @@
  <header><h2>Game Hub</h2><p id="hub-status" role="status">Connecting to game updates…</p><p><a href="https://www.nba.com/games" target="_blank" rel="noopener noreferrer">Other NBA scores ↗</a></p></header>
  <div class="hub-scoreboard" id="hub-scoreboard" tabindex="-1"><div><span id="hub-team-0">Home</span><strong id="hub-score-0">—</strong></div><span id="hub-clock">—</span><div><span id="hub-team-1">Away</span><strong id="hub-score-1">—</strong></div></div>
  <div class="hub-columns"><section><h3>Shot chart</h3><div id="hub-court" role="img" aria-label="Basketball court showing recorded shot locations"></div></section><section><h3>Play-by-play</h3><ol id="hub-plays"></ol></section></div>
- <div class="hub-columns"><section><h3>Highlights</h3><ul id="hub-highlights"></ul></section><section><h3>Game history</h3><button id="hub-current" type="button">Back to current game</button><ul id="hub-past"></ul></section></div>
+ <div class="hub-columns"><section><h3 id="highlights">Highlights</h3><ul id="hub-highlights"></ul>
+  <div id="hub-highlight-player" class="hub-highlight-player" hidden>
+   <h4 id="hub-highlight-title"></h4>
+   <div id="hub-highlight-frame"></div>
+   <p><button type="button" id="hub-highlight-close">Close video</button> <a id="hub-highlight-source" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a></p>
+  </div></section><section><h3>Game history</h3><button id="hub-current" type="button">Back to current game</button><ul id="hub-past"></ul></section></div>
 </section>
 </main>
 <footer class="wrap foot"><a href="/">Mauro Interactive</a><a href="/devlog/courtside/">About Courtside</a><a href="https://headlinegrove.maurointeractive.com/sports">HeadlineGrove Sports</a></footer>
