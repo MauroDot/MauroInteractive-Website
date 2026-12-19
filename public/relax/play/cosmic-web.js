@@ -50,7 +50,7 @@ function createCosmicWeb({transparentBackdrop=false}={}){
   camera.x=x*gain;camera.y=y*gain;camera.push=push*gain;
  }
  let width=1,height=1,unit=1,colors=palettes[0],nodes=[],threads=[],bridges=[],stars=[],waves=[],marks=[],seeds=[];
- let echoes=[],edgesByKey=new Map();
+ let echoes=[],edgesByKey=new Map(),weaveJoins=[];
  const echoDelay=1.55,echoHop=1.4,echoBloom=2.65;
  const foldSeconds=21,foldTravel=14,migrationSeconds=18;
  let fold=null,foldCount=0,front=null,migration=null,migrationEnabled=false,migrationAt=Infinity,migrationSeed=1;
@@ -140,10 +140,73 @@ function createCosmicWeb({transparentBackdrop=false}={}){
    const from=layout.get(k),to=shift?.next.get(k),e=from||to,[a,b]=e.pair;
    const p=nodes[a],q=nodes[b],len=Math.hypot(q.x-p.x,q.y-p.y),x=(hubs[a][0]+hubs[b][0])/2-.5,y=(hubs[a][1]+hubs[b][1])/2-.5;
    return {a:p,b:q,ai:a,bi:b,nx:-(q.y-p.y)/len,ny:(q.x-p.x)/len,from,to,
-    bend:e.bend*unit,phase:e.phase,color:colors[2+e.lane],depth:[.17,.48,.90][e.lane],
+    bend:e.bend*unit,phase:e.phase,color:colors[2+e.lane],depth:[.17,.48,.90][e.lane],length:len,
     position:shift?clamp(.5+(x*shift.dx+y*shift.dy)*.79):.5};
   });
   edgesByKey=new Map(threads.map(e=>[key([e.ai,e.bi]),e]));
+  weaveJoins=transparentBackdrop?[]:makeWeaveJoins();
+ }
+ // Fine cross-links connect neighbouring filaments, forming open cells between the bright highways.
+ function makeWeaveJoins(){
+  const joins=new Map();
+  function collect(which){
+   nodes.forEach((n,i)=>{
+    if(!n.glow)return;
+    const arms=threads.filter(e=>e[which]&&(e.ai===i||e.bi===i)).map(e=>{
+     const other=e.ai===i?e.b:e.a;
+     return {e,angle:Math.atan2(other.y-n.y,other.x-n.x),forward:e.ai===i};
+    }).sort((a,b)=>a.angle-b.angle);
+    if(arms.length<2)return;
+    for(let j=0;j<arms.length;j++){
+     const a=arms[j],b=arms[(j+1)%arms.length],gap=(b.angle-a.angle+TAU)%TAU;
+     if(gap<.21||gap>2.72)continue;
+     const token=i+'/'+key([a.e.ai,a.e.bi])+'/'+key([b.e.ai,b.e.bi]);
+     const existing=joins.get(token);
+     if(existing){existing[which]=true;continue;}
+     const span=Math.min(a.e.length,b.e.length);
+     if(span<unit*.075)continue;
+     joins.set(token,{node:n,a,b,span,tint:2+(i+j)%3,phase:(i*1.31+a.e.phase+b.e.phase)*.7,[which]:true});
+    }
+   });
+  }
+  collect('from');if(shift)collect('to');
+  return Array.from(joins.values());
+ }
+ function branchPoint(arm,d,t){
+  const u=d/arm.e.length;
+  return point(arm.e,arm.forward?u:1-u,0,t);
+ }
+ function drawFineWeave(g,t,c){
+  if(transparentBackdrop)return;
+  g.lineCap='round';
+  // Irregular fork-and-rejoin strands make lanes split rather than simply thickening them.
+  for(const e of threads){
+   if(e.weight<.025||e.length<unit*.12)continue;
+   const span=Math.min(unit,e.length),soft=.78+.22*Math.sin(t*.13+e.phase);
+   for(const side of [-1,1]){
+    const a=side<0?.09:.18,b=side<0?.78:.92;
+    const [x,y]=point(e,a,0,t),[x1,y1]=point(e,a+(b-a)*.36,side*span*.115,t);
+    const [x2,y2]=point(e,a+(b-a)*.69,side*span*.052,t),[ex,ey]=point(e,b,0,t);
+    g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x1,y1,x2,y2,ex,ey);
+    g.lineWidth=Math.max(.72,unit*.00104);g.strokeStyle=alpha(side<0?c[5]:e.color,e.weight*soft*(side<0?.246:.315));g.stroke();
+   }
+  }
+  const transition=shift?smooth(shiftProgress()):0;
+  for(const j of weaveJoins){
+   const live=Math.min(j.a.e.weight,j.b.e.weight)*(shift?mix(j.from?1:0,j.to?1:0,transition):1);
+   if(live<.024)continue;
+   const d=j.span*(.24+.045*Math.sin(j.phase));
+   for(let k=0;k<2;k++){
+    const reach=d*(k===0?1:1.66);
+    const [ax,ay]=branchPoint(j.a,reach*(1.05+.10*Math.sin(j.phase)),t);
+    const [bx,by]=branchPoint(j.b,reach*(.88+.09*Math.cos(j.phase)),t);
+    const bow=k===0?.30:.16,midX=(ax+bx)*.5,midY=(ay+by)*.5;
+    const cx=mix(midX,j.node.x,bow),cy=mix(midY,j.node.y,bow);
+    g.beginPath();g.moveTo(ax,ay);g.quadraticCurveTo(cx,cy,bx,by);
+    g.lineWidth=Math.max(.70,unit*(k===0?.00116:.00086));
+    g.strokeStyle=alpha(k===0?c[j.tint]:c[5],live*(k===0?.292:.175)*(.86+.14*Math.sin(t*.16+j.phase+k)));g.stroke();
+   }
+  }
  }
  function schedule(){due=auto?clock+12+Math.random()*11:Infinity;}
  function setAuto(on){if(auto!==on){auto=on;if(on)autoWaves=0;schedule();}}
@@ -363,12 +426,17 @@ function createCosmicWeb({transparentBackdrop=false}={}){
    filament(g,e,0,e.color,.19*f,Math.max(.72,unit*.00175),t,14);
    filament(g,e,unit*.010,c[5],.073*f,.65,t,13);
   }
-  for(let i=0;i<threads.length;i++){
-   const e=threads[i],u=shift?smooth((front-e.position+.14)/.28):0;
-   const weight=shift?mix(e.from?1:0,e.to?1:0,u):1;e.weight=weight;
-   if(weight<.012)continue;
+  // Evaluate the active routes before drawing the lace that attaches to them.
+  for(const e of threads){
+   const u=shift?smooth((front-e.position+.14)/.28):0;
+   e.weight=shift?mix(e.from?1:0,e.to?1:0,u):1;
    const a=e.from||e.to,b=e.to||a;
    e.bend=unit*(mix(a.bend,b.bend,u)+.055*Math.sin(Math.PI*u));
+  }
+  drawFineWeave(g,t,c);
+  for(const e of threads){
+   const weight=e.weight;
+   if(weight<.012)continue;
    const breath=.5+.5*Math.sin(t*.23+e.phase);
    filament(g,e,0,e.color,weight*(.045+breath*.028),Math.max(3,unit*.0075),t);
    filament(g,e,0,e.color,weight*(.32+breath*.12),Math.max(.85,unit*.00167),t);
