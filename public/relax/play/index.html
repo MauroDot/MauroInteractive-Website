@@ -39,7 +39,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <div class="ui" id="sceneUI"><header class="intro mm-brand"><img class="mm-mark" src="/relax/midnight-mycelium.svg" alt="" width="62" height="62"><div><div class="k">Blacklight Sessions / 002</div><h1>Midnight Mycelium</h1><p id="now">Velvet Grove · Orchid Night</p></div></header>
 <section class="dock" aria-label="Screensaver controls"><div class="controls scenes">
 <select id="scene" aria-label="World"><option>Velvet Grove</option><option>Lantern Marsh</option><option>Starbloom Basin</option><option>Starlit Highway</option><option>Cosmic Web</option><option>Lone Star Night</option><option>Halloween Hollow</option><option>Christmas Eve Village</option><option>Living Valley</option></select>
-<button id="auto" aria-pressed="false" title="Cycle every scene, palette and sound choice. Sound starts only if you enable it.">Auto Drift</button>
+<button id="auto" aria-pressed="false" title="Shuffle worlds and soundscapes without repeats each round. Sound starts only if you enable it.">Auto Drift</button>
 <button id="autoSketch" type="button" aria-pressed="false" title="Let this world draw slow, silent trails and occasional blooms. Your touch takes priority.">Auto Sketch: off</button>
 <button id="turnout" type="button" hidden title="Ease to a stop beside the moonlit valley. Your soundscape keeps playing.">Scenic turnout</button>
 <button id="autoTurnout" type="button" hidden aria-pressed="false" title="Cruise for about a minute, then linger at the moonlit overlook before driving again.">Scenic cycle: off</button>
@@ -504,13 +504,32 @@ function mix(w,p,s){
  status(sounding?(s===7?'Silent step.':'Playing '+$('track').selectedOptions[0].textContent+'.'):'Sound is off.');
 }
 function stopCycle(){
- cycleMode='';cycleIndex=-1;cycleAt=0;$('auto').setAttribute('aria-pressed','false');$('playlist').setAttribute('aria-pressed','false');$('auto').textContent='Auto Drift';$('playlist').textContent='Play playlist';
+ cycleMode='';cycleIndex=-1;cycleAt=0;driftWorldDeck.length=driftSoundDeck.length=0;$('auto').setAttribute('aria-pressed','false');$('playlist').setAttribute('aria-pressed','false');$('auto').textContent='Auto Drift';$('playlist').textContent='Play playlist';
+}
+// Auto Drift draws from two independent decks. Avoid an immediate repeat at a new round or restart.
+const driftWorlds=worlds.map((_,i)=>i);
+const driftSounds=Array.from($('track').options,option=>Number(option.value)).filter(id=>id!==7); // Silence is selectable but is not a soundscape.
+const driftWorldDeck=[],driftSoundDeck=[];
+function drawDriftChoice(deck,choices,previous){
+ if(!deck.length){
+  deck.push(...choices);
+  for(let i=deck.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [deck[i],deck[j]]=[deck[j],deck[i]];
+  }
+  const end=deck.length-1;
+  if(end>0&&deck[end]===previous){
+   const j=Math.floor(Math.random()*end);
+   [deck[end],deck[j]]=[deck[j],deck[end]];
+  }
+ }
+ return deck.pop();
 }
 function drive(step=1){
  if(!cycleMode)return;
  cycleIndex+=step;
  if(cycleMode==='playlist'&&!queue.length){stopCycle();return}
- const row=cycleMode==='auto'?{world:cycleIndex%worlds.length,pal:(cycleIndex+Math.floor(cycleIndex/worlds.length))%3,sound:[0,1,2,3,4,5,6,7,8][cycleIndex%9],hold:180}:queue[cycleIndex%queue.length];
+ const row=cycleMode==='auto'?{world:drawDriftChoice(driftWorldDeck,driftWorlds,world),pal:(cycleIndex+Math.floor(cycleIndex/worlds.length))%3,sound:drawDriftChoice(driftSoundDeck,driftSounds,+$('track').value),hold:180}:queue[cycleIndex%queue.length];
  cycleAt=performance.now()+row.hold*1000;mix(row.world,row.pal,row.sound);
 }
 function toggleCycle(mode){
