@@ -35,15 +35,24 @@
   <section class="cs-section" aria-labelledby="first-cast">
     <p class="eyebrow">01 · First broadcast</p>
     <h2 id="first-cast">What the first live pilot taught us</h2>
-    <p>On December 18, Thomas Mauro ran Courtside’s first solo live pilot during Spurs vs. Bulls. It proved that one person could call the game, update the score, and run the show while viewers saw a separate program feed. The pilot informed refinements for the next cast; it isn’t offered as a replay.</p>
+    <p>On December 18, Thomas Mauro ran Courtside’s first solo live pilot during Spurs vs. Bulls. It proved that one person could call the game, update the score, and run the show while viewers saw a separate program feed. The pilot informed refinements for the next cast; this devlog shows the software, not a replay.</p>
     <p class="note">Courtside is for original commentary and host-entered scores. It is not affiliated with the NBA or its teams, does not track players, and does not rebroadcast NBA footage or audio.</p>
   </section>
-  <!-- COURTSIDE_MEDIA_BEGIN
-       Add an owner-approved media section here only when the corresponding files are ready.
-       Reserved paths: /assets/media/courtside/product-demo.mp4, /assets/media/courtside/product-demo.vtt,
-       /assets/media/courtside/product-demo-poster.webp, /assets/media/courtside/control-desk.webp,
-       /assets/media/courtside/viewer-feed.webp. Do not expose a control, source, caption track, or image before its file is available.
-       COURTSIDE_MEDIA_END -->
+  <section class="cs-section cs-media" aria-labelledby="demo-title">
+    <p class="eyebrow">Product demo · 37 seconds</p>
+    <h2 id="demo-title">See the desk and broadcast view</h2>
+    <p>Real Courtside screens with sample scores, narrated by Austin. No game footage or replay from the pilot.</p>
+    <video controls playsinline preload="none" poster="/assets/media/courtside/product-demo-poster.webp" width="1280" height="720" aria-label="Courtside product demo">
+      <source src="/assets/media/courtside/product-demo.mp4" type="video/mp4">
+      <track kind="captions" label="English" srclang="en" src="/assets/media/courtside/product-demo.vtt">
+      <p><a href="/assets/media/courtside/product-demo.mp4">Watch the Courtside product demo (MP4)</a>.</p>
+    </video>
+    <details><summary>Read the demo transcript</summary><p>One person. One desk. A whole game to call. Courtside is Mauro Interactive’s production desk for independent basketball watch parties. Log a basket on the court and the broadcast draws the play. Run the clock from the keyboard. In a close fourth quarter, Crunch Time puts the clock and every lead change front and center. Thomas Mauro put Courtside to the test calling Spurs versus Bulls solo. No game footage. Just the host, the score, and the story of the game. Want Courtside for your show, or want to talk licensing or source code? Get in touch with Mauro Interactive.</p></details>
+    <div class="cs-gallery">
+      <figure><img src="/assets/media/courtside/control-desk.webp" width="1280" height="720" loading="lazy" alt="Courtside Producer Desk with a clickable shot diagram and keyboard clock controls"><figcaption>Producer Desk: log shots and run the clock.</figcaption></figure>
+      <figure><img src="/assets/media/courtside/viewer-feed.webp" width="1400" height="788" loading="lazy" alt="Courtside viewer feed with the court in the foreground, Crunch Time at 41 seconds, and a Lead Change graphic"><figcaption>Broadcast view: the court, score, and Crunch Time.</figcaption></figure>
+    </div>
+  </section>
   <section class="cs-section" aria-labelledby="workflow">
     <p class="eyebrow">02 · How it works</p>
     <h2 id="workflow">The desk and the watch page do different jobs</h2>
