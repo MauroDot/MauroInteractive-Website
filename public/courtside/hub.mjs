@@ -25,6 +25,23 @@ const ends=[0,1].map(t=>{
 export function courtSVG(extra=''){
  return '<svg viewBox="0 0 520 280" aria-hidden="true" focusable="false"><rect class="court-floor" x="13" y="13" width="494" height="254" rx="12"/><rect class="court-boundary" x="31" y="29" width="458" height="222"/><path class="court-lines" d="M31 29h458v222H31Z M260 29v222"/><ellipse class="court-center" cx="260" cy="140" rx="29.234" ry="26.64"/>'+ends+extra+'</svg>';
 }
+export function highlightUrl(value){
+ if(typeof value!=='string')return null;
+ let url;try{url=new URL(value);}catch{return null;}
+ return url.protocol==='https:'&&!url.username&&!url.password&&!url.port?url:null;
+}
+export function youtubeHighlightId(url){
+ if(!url)return null;
+ const {hostname,pathname,searchParams}=url;
+ const path=pathname.split('/').slice(1);
+ let id=null;
+ if(hostname==='youtu.be'&&path.length===1)id=path[0];
+ if(['youtube.com','www.youtube.com','m.youtube.com'].includes(hostname)){
+  if(pathname==='/watch')id=searchParams.get('v');
+  else if(path.length===2&&['shorts','live','embed'].includes(path[0]))id=path[1];
+ }
+ return /^[A-Za-z0-9_-]{11}$/.test(id??'')?id:null;
+}
 const root=document.getElementById('courtside-hub');
 if(root){
  const endpoint=new URL(root.dataset.endpoint||location.origin), get=p=>fetch(new URL(p,endpoint),{signal:AbortSignal.timeout(6500)}).then(r=>{if(!r.ok)throw Error();return r.json();});
@@ -36,6 +53,59 @@ if(root){
   const t=active.clock, elapsed=t.at&&active.status!=='final'?Math.max(0,Date.now()-t.at):0;
   const n=Math.ceil(Math.max(0,t.ms-elapsed)/1000),value=active.period==='Final'||active.status==='final'?'Final':active.period+' • '+Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
   if(at('hub-clock').textContent!==value)at('hub-clock').textContent=value;
+ }
+ const player=at('hub-highlight-player'), playerTitle=at('hub-highlight-title'),
+  playerFrame=at('hub-highlight-frame'), closePlayer=at('hub-highlight-close'),
+  playerLink=at('hub-highlight-source');
+ let playing=null, clipGame=null;
+ function updatePlayerButtons(){
+  for(const button of at('hub-highlights').querySelectorAll('button[data-highlight-id]'))
+   button.setAttribute('aria-expanded',String(button.dataset.highlightId===playing?.id));
+ }
+ function hideHighlight(restoreFocus=false){
+  const id=playing?.id;
+  playing=null;playerFrame.replaceChildren();player.hidden=true;
+  updatePlayerButtons();
+  if(restoreFocus&&id)at('hub-highlights').querySelector('button[data-highlight-id="'+id+'"]')?.focus();
+ }
+ closePlayer.addEventListener('click',()=>hideHighlight(true));
+ function openHighlight(id,title,url){
+  if(playing?.id===id){hideHighlight(true);return;}
+  const iframe=el('iframe');
+  iframe.title='YouTube highlight: '+title;
+  iframe.referrerPolicy='strict-origin-when-cross-origin';
+  iframe.allow='encrypted-media; fullscreen; picture-in-picture';
+  iframe.allowFullscreen=true;
+  iframe.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=0';
+  playing={id,url:url.href};playerTitle.textContent=title;playerLink.href=url.href;
+  playerFrame.replaceChildren(iframe);player.hidden=false;
+  updatePlayerButtons();closePlayer.focus();
+ }
+ function showHighlights(g){
+  const clips=at('hub-highlights');
+  const entries=g.posts.filter(p=>p.type==='clip').flatMap(p=>{
+   const url=highlightUrl(p.url);return url?[{p,url,id:youtubeHighlightId(url)}]:[];
+  });
+  const signature=g.id+JSON.stringify(entries.map(({p})=>p));
+  if(clips.dataset.signature===signature)return;
+  if(clipGame!==g.id||playing&&!entries.some(({id,url})=>id===playing.id&&url.href===playing.url))hideHighlight();
+  clipGame=g.id;clips.dataset.signature=signature;clips.replaceChildren();
+  const seen=new Set();
+  for(const {p,url,id} of entries){
+   const li=el('li',null,'hub-highlight'), link=el('a',p.text+' · '+p.source);
+   link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';li.append(link);
+   if(id&&!seen.has(id)){
+    const button=el('button','Load video');
+    button.type='button';button.dataset.highlightId=id;
+    button.setAttribute('aria-controls','hub-highlight-player');
+    button.setAttribute('aria-label','Load video: '+p.text);
+    button.addEventListener('click',()=>openHighlight(id,p.text,url));
+    li.append(button);seen.add(id);
+   }
+   clips.append(li);
+  }
+  updatePlayerButtons();
+  if(!clips.childNodes.length)clips.append(el('li','No highlights posted yet.'));
  }
  function show(g){
   active=g;
@@ -54,18 +124,7 @@ if(root){
    list.append(el('li',p.period+' · '+g.teams[p.team]+' +'+p.points+(p.finish==='dunk'?' (Dunk)':'')));
   }
   if(!list.childNodes.length)list.append(el('li','No scoring plays posted yet.'));
-  const clips=at('hub-highlights');
-  const entries=g.posts.filter(p=>p.type==='clip');
-  const signatureClips=g.id+JSON.stringify(entries);
-  if(clips.dataset.signature!==signatureClips){
-   clips.dataset.signature=signatureClips;clips.replaceChildren();
-   entries.forEach(p=>{
-    const li=el('li'), link=el('a',p.text+' · '+p.source);
-    link.href=p.url;link.target='_blank';link.rel='noopener noreferrer';li.append(link);
-    clips.append(li);
-   });
-   if(!clips.childNodes.length)clips.append(el('li','No highlights posted yet.'));
-  }
+  showHighlights(g);
  }
  async function refresh(){
   if(busy||document.hidden)return;busy=true;
