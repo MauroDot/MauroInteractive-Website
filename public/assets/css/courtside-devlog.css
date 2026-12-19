@@ -25,3 +25,16 @@
 .cs-media figcaption{margin:.55rem 0 1rem;color:var(--muted)}
 .cs-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1rem}
 @media(max-width:720px){.cs-hero,.cs-grid,.cs-gallery{grid-template-columns:1fr}}
+
+/* Courtside screenshot tour. The video above stays separate. */
+.cs-screen-tour .cs-screen-group + .cs-screen-group{margin-top:1.6rem}
+.cs-screen-group>h3{margin:.8rem 0 .2rem;font-size:1.22rem}
+.cs-screen-group>p{margin:.25rem 0 .75rem;color:var(--muted)}
+.cs-screen-tour .cs-gallery{margin:.65rem 0 0;align-items:start}
+.cs-screen-tour figure{min-width:0;margin:0;padding:.55rem;border:1px solid var(--line);border-radius:.85rem;background:#101b2a}
+.cs-screen-tour figure a{display:block;border-radius:.7rem}
+.cs-screen-tour figure a:focus-visible{outline:3px solid var(--cs-gold);outline-offset:4px}
+.cs-screen-tour figure a:hover img{border-color:var(--cs-gold)}
+.cs-screen-tour figcaption{margin:.58rem .25rem .32rem;color:#c9d6e7;line-height:1.48;font-size:.93rem}
+.cs-screen-tour figcaption strong{display:block;margin:0 0 .22rem;color:#ffe19b;font-size:1rem}
+.cs-screen-tour figcaption small{display:block;margin-top:.22rem;color:#aebfd2}
