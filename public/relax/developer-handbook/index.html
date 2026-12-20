@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0818">
+<title>Midnight Mycelium Developer Handbook | Mauro Interactive</title>
+<meta name="description" content="How Midnight Mycelium works: Canvas worlds, Cosmic Web filaments, Auto Drift, Web Audio and local video recording, with selected JavaScript excerpts.">
+<link rel="canonical" href="https://maurointeractive.com/relax/developer-handbook/">
+<link rel="icon" href="/relax/midnight-mycelium.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/devlog.css">
+<style>
+body.mm-handbook{background:#0b0818;color:#f6eefb}
+.mm-handbook #main{width:min(100% - 2rem,73rem);max-width:73rem;margin-inline:auto}
+.mm-handbook .mm-hero{padding:clamp(1.2rem,5vw,3rem);margin:1.5rem 0 2rem;border:1px solid #785897;border-radius:22px;background:radial-gradient(ellipse at right top,#34204a 0%,#19102c 48%,#130e24 85%)}
+.mm-handbook .mm-hero h1{font-size:clamp(2rem,5.6vw,4.2rem);line-height:1.08;margin:.35rem 0 1rem}
+.mm-handbook .mm-hero .lead{max-width:58ch}
+.mm-handbook .eyebrow,.mm-handbook .mm-stamp{color:#ded0ed}
+.mm-handbook .mm-layout{display:grid;gap:clamp(1.3rem,4vw,3rem);grid-template-columns:minmax(11rem,16rem) minmax(0,1fr);align-items:start}
+.mm-handbook .mm-toc{position:sticky;top:1rem;background:#171024;padding:1.1rem 1.15rem;border:1px solid #654882;border-radius:16px}
+.mm-handbook .mm-toc h2{font-size:1rem;margin:0 0 .6rem}
+.mm-handbook .mm-toc ol{padding-inline-start:1.3rem;margin:0}
+.mm-handbook .mm-toc li{margin:.38rem 0;line-height:1.4}
+.mm-handbook .mm-toc a,.mm-handbook article a:not(.btn){color:#a6f8dc;text-underline-offset:.14em}
+.mm-handbook article{min-width:0;max-width:78ch;line-height:1.67;overflow-wrap:anywhere}
+.mm-handbook article h2{border-top:1px solid #584268;padding-top:1.2rem;margin:2.2rem 0 .8rem;scroll-margin-top:1.2rem;line-height:1.2}
+.mm-handbook article h2:first-child{margin-top:0}
+.mm-handbook article li{margin:.42rem 0}
+.mm-handbook article :not(pre)>code{color:#e9cbff;font-size:.91em}
+.mm-handbook pre{display:block;max-width:100%;min-width:0;overflow:auto;background:#110c21;color:#e8d4ff;border:1px solid #5b437c;border-radius:13px;padding:1rem;font-size:.875rem;line-height:1.55;white-space:pre;overflow-wrap:normal}
+.mm-handbook pre:focus-visible,.mm-handbook a:focus-visible{outline:2px solid #9ff4db;outline-offset:3px}
+.mm-handbook .mm-code-caption{font-size:.8rem;font-weight:700;letter-spacing:.04em;color:#a6f8dc;margin-bottom:.35rem}
+.mm-handbook .mm-code-caption+pre{margin-top:0}
+.mm-handbook .mm-license{margin:2.6rem 0;padding:1.2rem;border:1px solid #785897;border-radius:16px;background:#1d1430}
+.mm-handbook article .mm-license h2{border:0;padding:0;margin:0 0 .55rem}
+@media(max-width:760px){.mm-handbook .mm-layout{display:block}.mm-handbook .mm-toc{position:static;margin:0 0 1.7rem}.mm-handbook #main{width:calc(100% - 1.5rem)}}
+@media print{body.mm-handbook,.mm-handbook .mm-hero,.mm-handbook pre,.mm-handbook .mm-license{background:white;color:black}.mm-handbook .eyebrow,.mm-handbook .mm-stamp,.mm-handbook .mm-code-caption,.mm-handbook article :not(pre)>code{color:black}.mm-handbook header,.mm-handbook footer,.mm-handbook .mm-toc,.mm-handbook .mm-actions{display:none}.mm-handbook .mm-layout{display:block}.mm-handbook article{max-width:none}.mm-handbook pre{white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}.mm-handbook article h2{break-after:avoid}}
+</style>
+</head>
+<body class="mm-handbook">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header><a class="brand" href="/">MAURO<span>INTERACTIVE</span></a><nav aria-label="Primary"><a href="/">Home</a><a href="/software/">Software</a><a href="/relax/">Relax</a><a href="/devlog/midnight-mycelium/">Midnight Mycelium Devlog</a><a href="/contact/">Contact</a></nav></header>
+<main id="main">
+<section class="mm-hero">
+<p class="eyebrow">Mauro Interactive / Behind the build</p>
+<h1>Midnight Mycelium Developer Handbook</h1>
+<p class="lead">How nine procedural worlds, a living web of galaxies, and a browser-based sound engine fit together. Includes selected JavaScript from the running player.</p>
+<p class="mm-stamp">Web player reference · December 20, 2026 · Baseline <code>429c409</code></p>
+<p class="mm-actions"><a class="btn" href="/relax/play/">Play Midnight Mycelium</a> <a class="btn secondary" href="#source-licensing">Source licensing</a></p>
+</section>
+<div class="mm-layout">
+<nav class="mm-toc" aria-labelledby="contents-title"><h2 id="contents-title">On this page</h2><ol><li><a href="#chapter-1">Architecture and source map</a></li><li><a href="#chapter-2">Canvas rendering and simulation</a></li><li><a href="#chapter-3">Worlds and input routing</a></li><li><a href="#chapter-4">Cosmic Web</a></li><li><a href="#chapter-5">Auto Drift, playlists and persistence</a></li><li><a href="#chapter-6">Audio, motion and browser lifecycle</a></li><li><a href="#chapter-7">Video Postcards</a></li><li><a href="#chapter-8">Local development and deployment</a></li><li><a href="#chapter-9">Regression checklist and maintenance priorities</a></li></ol></nav>
+<article aria-label="Developer handbook chapters">
+<h2 id="chapter-1">1. Architecture and source
+map</h2>
+<p>Midnight Mycelium is a browser-based generative art and sound player.
+The website serves static files. The browser runs the rendering, input,
+audio, playlist scheduling and recording. The player does not need a
+login, a database or a paid API. Its most important boundary is between
+the shared player shell and the scene-specific rendering code.</p>
+<pre class="text" tabindex="0" role="region" aria-label="Code or technical reference 1; scroll horizontally if needed"><code>/relax/                    Product entry page
+  /relax/play/             Full-screen player and controls
+    index.html             Canvas, CSS, shared player state and orchestration
+    cosmic-web.js          Galaxy graph, moving filaments, interactive effects
+    starlit-highway.js     Procedural drive, scenery and turnout logic
+    living-valley.js       Worldweaver terrain, creek and panorama drawing
+    lone-star-night.js     Procedural Hill Country scene
+    halloween-night.js    Scene renderer and short-lived gesture effects
+    christmas-night.js    Scene renderer and short-lived gesture effects
+    video-postcard.js     Canvas capture, preview, save and optional sharing
+    *.mp3 / *.wav         Relative-path music, welcome and trail sound assets</code></pre>
+<p>The root canvas is <code>#sky</code>. The controls are regular HTML
+above it, with separate visibility and focus behavior. The first three
+worlds live in the inline player script. The others expose
+classic-script objects, generally with <code>base</code>,
+<code>draw</code>, <code>tap</code>, <code>addTrail</code> and
+<code>clear</code>. This is a convention, not an interface enforced by a
+build tool. Highway and Cosmic Web have additional methods. The script
+order matters: the scene objects must exist before the inline shell
+initializes. Highway’s nested Cosmic Web is created at runtime, after
+the factory is available.</p>
+<p><strong>Ownership rule:</strong> Put drawing, scene simulation and
+effect limits in the scene file. Keep controls, storage, audio policies
+and mode dispatch in the shell. The recorder consumes the rendered
+canvas and explicitly registered audio outputs; it should not become
+part of a scene’s internal state.</p>
+<p><strong>State boundaries:</strong> Scene selections and settings
+mutate in browser memory. A subset of preferences and the editor
+playlist are persisted locally. Media is fetched as static assets when
+requested. A recorded postcard is a local Blob until the user saves it
+or chooses to share it.</p>
+<h2 id="chapter-2">2. Canvas rendering and
+simulation</h2>
+<p>The player uses 2D Canvas in CSS-pixel coordinates. Two offscreen
+canvases retain poster art and blooms; a scene switch can create another
+temporary canvas for its outgoing image. On resize, the backing stores
+are rebuilt and redrawn, and an in-flight transition is discarded. The
+render scale caps both device-pixel ratio and the approximate pixel area
+of each canvas. This is not a cap on total memory: the backing stores,
+snapshots and scene caches add up.</p>
+<p class="mm-code-caption">JavaScript  /  Canvas backing-store resize</p><pre class="js" tabindex="0" role="region" aria-label="Code or technical reference 2; scroll horizontally if needed"><code>function resize(){
+ restSketch(1.2);
+ xf=null;W=Math.max(1,innerWidth);H=Math.max(1,innerHeight);scale=Math.min(devicePixelRatio||1,1.5,Math.sqrt(2600000/(W*H)));
+ for(const a of [cvs,poster,bloom]){a.width=Math.max(1,Math.round(W*scale));a.height=Math.max(1,Math.round(H*scale))}
+ paintPoster();paintSprites();draw();
+}</code></pre>
+<p><strong>Frame order:</strong> Restore the CSS-pixel transform, draw
+the cached poster, render the active world, add the relevant interactive
+effects, then blend the outgoing canvas on top. Ordinary scene or
+palette switches use a roughly 2.6-second eased dissolve; the paused
+path skips it. Static art uses seeded generation in parts of the code,
+while live effects and transitions also use ordinary randomness. A
+reproducible test should pin or replace randomness where needed, not
+assume a whole session is deterministic.</p>
+<p><strong>Three clocks to keep separate:</strong></p>
+<ul>
+<li><strong>Simulation time:</strong> advances in the animation loop
+with a 75 ms maximum step. Highway and Cosmic Web update only while
+their respective world is active and motion is enabled.</li>
+<li><strong>Monotonic wall time:</strong> drives the 2.6-second
+crossfade, desktop idle detection and playlist/Auto Drift deadlines.
+Hidden tabs do not consume multiple missed playlist steps on return; the
+next eligible timer advances one step and sets a new deadline.</li>
+<li><strong>Audio time:</strong> uses
+<code>AudioContext.currentTime</code> for scheduled synthesis and fades.
+Prerecorded playback also has its own media-element clock.</li>
+</ul>
+<p>For a rendering slowdown, inspect how many paths, particles and
+offscreen surfaces a scene creates before raising the resolution cap. A
+60 Hz display has about 16.7 ms per frame; that is a profiling target,
+not a measured guarantee for this build.</p>
+<h2 id="chapter-3">3. Worlds and input routing</h2>
+<p><strong>World IDs are persistent data.</strong> Keep these IDs
+stable: 0 Velvet Grove, 1 Lantern Marsh, 2 Starbloom Basin, 3 Starlit
+Highway, 4 Cosmic Web, 5 Lone Star Night, 6 Halloween Hollow, 7
+Christmas Eve Village, 8 Living Valley. The playlist stores numbers, and
+the selector uses order as an index. Append new worlds rather than
+inserting or renumbering without a migration. The three palette IDs are
+Orchid Night, Deep Water and Peach Dusk; scene modules can interpret
+them with their own palettes.</p>
+<ul>
+<li><strong>Velvet Grove, Lantern Marsh and Starbloom Basin:</strong>
+shared shell rendering with per-world foliage, stars, blossoms and
+floor/water variations.</li>
+<li><strong>Starlit Highway:</strong> separate drive and sky clocks. The
+turnout can pause the sense of driving without requiring the sky to
+freeze. It has a scenic cycle and a transparent Cosmic Web sky
+variant.</li>
+<li><strong>Cosmic Web:</strong> mutable graph, deep field, filaments,
+Afterglow, Tidal Fold and Light Migration. See section 4.</li>
+<li><strong>Lone Star Night and holiday scenes:</strong> individually
+generated landscapes and trails, with bounded lists of live marks.</li>
+<li><strong>Living Valley:</strong> Worldweaver routes upper gestures to
+terrain; in the bottom third, a drag can draw Moon Creek. Auto Sketch
+has a special panorama path when Worldweaver is enabled.</li>
+</ul>
+<p>Canvas input uses Pointer Events and converts client coordinates
+through the canvas bounding rectangle. A short unmoved release is a tap.
+A held gesture arms the trail after 220 ms; dedicated scene trails can
+engage after movement exceeds 12 CSS pixels. The active pointer is
+captured when possible. Coalesced samples are consumed where supported,
+falling back to the event itself.</p>
+<p class="mm-code-caption">JavaScript  /  Pointer and trail sampling</p><pre class="js" tabindex="0" role="region" aria-label="Code or technical reference 3; scroll horizontally if needed"><code>function riverMove(e){
+ const h=riverHold;if(!h||e.pointerId!==h.id)return;
+ if(e.pointerType==='mouse'&amp;&amp;(e.buttons&amp;1)===0){riverEnd();return}
+ const events=e.getCoalescedEvents?.()??[];
+ for(const ev of events.length?events:[e]){h.point=riverPosition(ev);h.moved||=Math.hypot(h.point.x-h.start.x,h.point.y-h.start.y)&gt;12;if((h.highway||h.cosmic||h.lone||h.holiday)&amp;&amp;h.moved&amp;&amp;!h.active)activateTrail(h);else if(h.active)riverSample(h,h.point)}
+}</code></pre>
+<p>End gesture state on cancellation, lost capture, page hiding and
+full-screen changes as appropriate. Auto Sketch samples procedurally
+generated paths using the live trail dispatcher and yields to active
+manual gestures; it does not simulate browser input events. Preserve the
+quiet flag on automatic blossoms so autoplay does not trigger a tap
+sound by accident.</p>
+<h2 id="chapter-4">4. Cosmic Web</h2>
+<p><code>createCosmicWeb({transparentBackdrop})</code> creates a scene
+instance. The main scene combines a cached backdrop, seeded stars and
+hubs with a live edge layout and transient effects. A graph shift keeps
+both the old and incoming edge sets long enough to blend them.
+<code>refreshEdges()</code> creates the union, stores <code>from</code>
+and <code>to</code>, and indexes edges by canonical pair key. Fine
+cross-links are derived when that edge set is rebuilt, not by searching
+the graph on every draw.</p>
+<p><strong>What the new weave does:</strong> Each filament can split
+into two thin curved strands that reconnect farther along the same edge.
+For nearby arms around a glowing node, the renderer sorts arms by angle,
+excludes very small or very wide gaps, then constructs cross-links
+between adjacent compatible arms. These bridges form open cells instead
+of simply thickening the main strands.</p>
+<p class="mm-code-caption">JavaScript  /  Cosmic Web fork and rejoin</p><pre class="js" tabindex="0" role="region" aria-label="Code or technical reference 4; scroll horizontally if needed"><code> function branchPoint(arm,d,t){
+  const u=d/arm.e.length;
+  return point(arm.e,arm.forward?u:1-u,0,t);
+ }
+ function drawFineWeave(g,t,c){
+  if(transparentBackdrop)return;
+  g.lineCap='round';
+  // Irregular fork-and-rejoin strands make lanes split rather than simply thickening them.
+  for(const e of threads){
+   if(e.weight&lt;.025||e.length&lt;unit*.12)continue;
+   const span=Math.min(unit,e.length),soft=.78+.22*Math.sin(t*.13+e.phase);
+   for(const side of [-1,1]){
+    const a=side&lt;0?.09:.18,b=side&lt;0?.78:.92;
+    const [x,y]=point(e,a,0,t),[x1,y1]=point(e,a+(b-a)*.36,side*span*.115,t);
+    const [x2,y2]=point(e,a+(b-a)*.69,side*span*.052,t),[ex,ey]=point(e,b,0,t);
+    g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x1,y1,x2,y2,ex,ey);
+    g.lineWidth=Math.max(.72,unit*.00104);g.strokeStyle=alpha(side&lt;0?c[5]:e.color,e.weight*soft*(side&lt;0?.246:.315));g.stroke();
+   }</code></pre>
+<p><strong>Continuity:</strong> The branch endpoints use the same
+<code>point(e, ...)</code> interpolation as their parent edges.
+Cross-links ease between old and new membership and are limited by the
+weaker of the two parent-edge weights. Skip this weave in transparent
+mode; Highway should retain its existing sky composition and cost. Tidal
+Fold, graph shifting, tap echoes and Light Migration remain distinct
+effects. This is evocative art, not an astronomical simulation.</p>
+<p><strong>Safe tuning order:</strong> Start with strand opacity and
+widths; then adjust cross-link spacing or angular cutoffs; only then
+consider more edges. Test at the smallest mobile viewport, at a large
+desktop resolution and during a live graph shift or fold. Look for
+detached branches, screen-filling flashes, visible seams and excessive
+overdraw. Check Highway’s transparent variant separately.</p>
+<h2 id="chapter-5">5. Auto Drift, playlists
+and persistence</h2>
+<p>Auto Drift uses two independent shuffled decks: nine worlds and
+fifteen non-silent soundscapes. It exhausts each deck before refilling
+it and avoids starting a new round on the value currently shown, where
+an alternative exists. The three palettes vary by a separate rule, not a
+third random deck. Each Auto Drift step lasts three minutes. The
+playlist is different: it cycles through the user’s saved order and
+honors each row’s hold duration; Silence is a valid playlist choice.
+Starting or stopping a mode clears the Auto Drift decks. Manual
+world/track changes stop the active mode.</p>
+<p class="mm-code-caption">JavaScript  /  Auto Drift shuffle</p><pre class="js" tabindex="0" role="region" aria-label="Code or technical reference 5; scroll horizontally if needed"><code>function drawDriftChoice(deck,choices,previous){
+ if(!deck.length){
+  deck.push(...choices);
+  for(let i=deck.length-1;i&gt;0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [deck[i],deck[j]]=[deck[j],deck[i]];
+  }
+  const end=deck.length-1;
+  if(end&gt;0&amp;&amp;deck[end]===previous){
+   const j=Math.floor(Math.random()*end);
+   [deck[end],deck[j]]=[deck[j],deck[end]];
+  }
+ }
+ return deck.pop();
+}</code></pre>
+<p>Playlist rows have the form <code>{world, pal, sound, hold}</code>.
+Allowed holds are 10, 60, 180, 300 and 600 seconds. The reader accepts
+at most 18 rows and validates the numeric range of each field; corrupt
+or unavailable storage falls back to the built-in example rows. The
+10-second hold is for playlist preview. Use <strong>Next step</strong>
+for quick Auto Drift testing.</p>
+<pre class="text" tabindex="0" role="region" aria-label="Code or technical reference 6; scroll horizontally if needed"><code>midnight-mycelium-sets-v1                   Ordered playlist rows
+mi-starlit-scenic-cycle-v1                   Highway scenic cycle
+mi-cosmic-auto-shift-v1                     Cosmic Web Auto Shift
+mi-cosmic-deep-field-v1                     Cosmic Web depth
+mi-cosmic-light-migration-v1                Cosmic Web migration
+mi-worldweaver-v1                          Living Valley terrain behavior
+mi-midnight-mycelium-trail-volume-v1        Trail level</code></pre>
+<p>Storage is per browser and origin; no sync is implied. Active audio
+permission, in-flight gestures, and an unsaved postcard are not playlist
+data. If expanding the schema, version it and test old valid rows,
+malformed JSON, out-of-range IDs and disabled storage. Keep the silent
+sound ID <code>7</code> explicit until the catalog has stable named IDs
+and a migration.</p>
+<h2 id="chapter-6">6. Audio, motion and
+browser lifecycle</h2>
+<p><strong>Audio starts by choice.</strong> There are three generated
+musical scores (track IDs 0–2), four fixed sine tones (3–6), Silence
+(7), and eight looping MP3 tracks (8–15). A separate element plays the
+welcome narration. Tap and trail sounds have their own switches and
+audio paths. Sound selection is not permission to play.</p>
+<p><strong>Signal flow:</strong> Oscillator envelopes feed a per-track
+gain bus, then master gain, compression, analysis and device output. The
+small scheduler looks roughly 1.2 seconds ahead. MP3s instead use lazily
+loaded HTML audio elements, independent fades and per-request generation
+numbers to discard stale play/fade results. The welcome ducks ambient
+audio and trail gain; it is not part of the recorder’s exported mix. The
+Velvet Ferns motion response uses a baked envelope for its file
+playback; the generated scores can use analyser RMS. Other tracks should
+not be assumed to drive the same visual response.</p>
+<p class="mm-code-caption">JavaScript  /  Quieting the audio paths</p><pre class="js" tabindex="0" role="region" aria-label="Code or technical reference 7; scroll horizontally if needed"><code>function quietAll(){
+ quietEpoch++;sounding=false;clearInterval(timer);syncFiles(0);
+ if(ac&amp;&amp;master){master.gain.cancelScheduledValues(ac.currentTime);master.gain.setValueAtTime(0,ac.currentTime);const previous=bus;bus=null;previous?.disconnect();}
+ if(guideMedia) try{guideMedia.pause()}catch{}; if(guideOn)guideState(false);
+ rippleEnabled=false;stopRippleAudio();$('ripplesfx').setAttribute('aria-pressed','false');$('ripplesfx').textContent='Tap sound: off';
+ riverEnabled=false;riverStopAudio(true);$('riversfx').setAttribute('aria-pressed','false');$('riversfx').textContent='Trail sound: off';
+ $('audio').setAttribute('aria-pressed','false');$('audio').textContent='Enable sound';status('Sound is off.');</code></pre>
+<p>The quiet epoch invalidates an earlier pending enable operation when
+the page is hidden or <strong>Silence all</strong> is selected. Test
+turning sound on and backgrounding immediately; it should stay off when
+returning until deliberately re-enabled. Browser restrictions can
+prevent AudioContext resume, element playback or fullscreen; the visual
+player should still work.</p>
+<p>Initial motion pause follows the device’s reduced-motion preference.
+Pause clears or quiets transient visuals and prevents normal simulation
+updates; it is not the same as Silence all, and the wall-clock playlist
+logic is separate. The explicit <strong>Hide UI</strong> lock is
+distinct from desktop idle hiding. Keep <strong>Show UI</strong>, focus
+indicators, the browser’s fullscreen exit, button labels and
+<code>aria-pressed</code> states working. Shortcut handling deliberately
+avoids text editors and modifier-key combinations.</p>
+<h2 id="chapter-7">7. Video Postcards</h2>
+<p><strong>What ships:</strong> On supported browsers,
+<strong>Record</strong> captures the world canvas, including gestures,
+without the controls, camera or microphone. The optional audio mix
+includes the registered generated audio and effects, not the prerecorded
+music tracks or welcome voice. Recording requires MediaRecorder, Canvas
+capture and dialog support. A supported MIME type is selected at
+runtime; output may be MP4 or WebM.</p>
+<p class="mm-code-caption">JavaScript  /  Video Postcard Canvas capture</p><pre class="js" tabindex="0" role="region" aria-label="Code or technical reference 8; scroll horizontally if needed"><code>    const c=document.createElement('canvas'),d=c.getContext('2d',{alpha:false});if(!d||!sky.width||!sky.height)throw Error('Canvas unavailable');
+    const scale=Math.min(1,1280/Math.max(sky.width,sky.height));
+    c.width=Math.max(2,Math.floor(sky.width*scale/2)*2);c.height=Math.max(2,Math.floor(sky.height*scale/2)*2);
+    const paint=()=&gt;{const s=Math.min(c.width/sky.width,c.height/sky.height);d.fillStyle='#07041b';d.fillRect(0,0,c.width,c.height);d.drawImage(sky,(c.width-sky.width*s)/2,(c.height-sky.height*s)/2,sky.width*s,sky.height*s)};
+    paint();stream=c.captureStream(30);
+    let audio=false;if(sound.checked){const tr=openAudio();if(tr){stream.addTrack(tr);audio=true}}</code></pre>
+<p>The recorder draws to a separate canvas so the encoded size is stable
+across viewport changes. The long edge is capped at 1280 px, dimensions
+are rounded to even values, and the live scene is letterboxed to fit.
+The capture target is 30 fps, not a device guarantee. The code requests
+roughly 2.9 Mbps video and 96 kbps audio, accumulates chunks about once
+per second, and stops at 60 seconds or when chunks push the running
+total over 36 MiB. The byte threshold is not a hard cap on the last
+chunk.</p>
+<p>Each opted-in Web Audio output can be bridged into a recording-only
+mixer via MediaStream destinations. At stop, cancel the recorder’s loop
+and timer, close its audio bridge and stop its stream tracks. Preview
+uses a temporary object URL; the previous URL is revoked when replaced.
+<strong>Save</strong> downloads the local Blob. <strong>Share</strong>
+is offered only if the browser supports sharing that file, and runs only
+after the user chooses it. Backgrounding stops the recording. The app
+does not upload the video itself.</p>
+<p><strong>Regression traps:</strong> Never wire the complete speaker
+output into the exported mix or silently add microphone permission. Keep
+aspect ratio on rotation. Confirm the saved file opens separately from
+the preview, and check that generated audio really exists in a file
+recorded with sound enabled.</p>
+<h2 id="chapter-8">8. Local development and
+deployment</h2>
+<p><strong>From a checkout of the pinned revision, serve the
+repository’s <code>public</code> root.</strong> No package install or
+JavaScript build is required for the player. Do not use
+<code>file://</code>: relative assets and media fetching are easier to
+validate under HTTP.</p>
+<pre class="bash" tabindex="0" role="region" aria-label="Code or technical reference 9; scroll horizontally if needed"><code># From the website repository root
+python -m http.server 8080 --directory public
+
+# Open in a browser:
+# http://localhost:8080/relax/play/
+# http://localhost:8080/relax/play/?world=cosmic-web</code></pre>
+<p>The player currently recognizes <code>cosmic-web</code>,
+<code>living-valley</code> and <code>starlit-highway</code> deep links;
+arbitrary display names are not a general routing feature. When adding a
+world, update the selector, stable IDs, renderer dispatch, gesture
+dispatch, help text and Auto Sketch behavior together. Add audio files
+with exact casing and match their HTML track IDs to the map; playback
+failure should not prevent rendering.</p>
+<p><strong>Release checklist:</strong> Make a small branch and review
+the diff. Run syntax checks on the scene scripts and the inline player
+JS (extract the final inline block first). Smoke-test the local page and
+mobile layout, then follow the existing site’s reviewed deployment flow.
+The repo README describes a Render static site publishing
+<code>public</code> with no bundler; recent releases used a reviewed
+merge to <code>main</code> and manual release. Versioned script links
+can select the new asset on reload. Confirm the intended commit and
+check the production player fresh, rather than assuming a browser
+already loaded the latest script.</p>
+<p><strong>Rollback:</strong> Revert the isolated change through the
+same review and deployment path. Keep script URLs and any new asset
+references compatible with the reverted HTML. If storage was changed,
+verify old rows still load or document the recovery path before
+shipping.</p>
+<h2 id="chapter-9">9. Regression
+checklist and maintenance priorities</h2>
+<p><strong>Every change:</strong> Open default and direct-link worlds.
+Test desktop keyboard, mouse and a portrait touch device. Rotate the
+phone mid-session. Check world selection, focus, reduced motion, pause,
+fullscreen fallback, and Hide/Show UI. Tap, draw and cancel a gesture;
+switch worlds with a trail active. Leave the tab and return. Look for
+stuck audio, stale labels or retained trails.</p>
+<p><strong>Specific gates:</strong></p>
+<ul>
+<li><strong>Shuffle:</strong> check all 9 worlds and 15 non-silent sound
+IDs occur once per independent round; check the round boundary and
+restart against the displayed value. Verify the playlist stays ordered,
+still accepts Silence and reloads from storage.</li>
+<li><strong>Cosmic Web:</strong> test manual and Auto Shift, Tidal Fold,
+Deep Field, Light Migration and tap echoes. Look for clean fade-in/out
+at shift boundaries and extreme aspect ratios. Confirm Highway’s nested
+transparent art stays unchanged.</li>
+<li><strong>Audio:</strong> change tracks fast, stop during an in-flight
+enable, move the sliders and test narration ducking. Then verify all
+playback stops on hidden-tab transition and that an MP3 failure leaves
+the canvas usable.</li>
+<li><strong>Recording:</strong> save and reopen a short video, with and
+without generated audio. Test stop, auto-stop, hidden tab, browser
+fallback where Record is unsupported, and local sharing where
+available.</li>
+</ul>
+<p><strong>Recommended next engineering work, not shipped:</strong> Add
+pure tests around shuffle and storage migration. Make a stable catalog
+by name before adding/reordering many worlds. Add a repeatable mobile
+performance budget for Canvas and recording together. Extract the shell
+incrementally only if it becomes hard to test; keep the current no-build
+release path until there is a concrete reason to change it.</p>
+<p><strong>Document verification scope:</strong> The examples were
+checked against the implementations. All eight JavaScript units passed
+syntax checks. The extracted Auto Drift function passed 960 seeded round
+checks, including pool coverage and no repeats across boundaries.
+Physical-device audio, recording behavior and sustained frame rate still
+need on-device release checks.</p>
+
+<section class="mm-license" aria-labelledby="source-licensing"><h2 id="source-licensing">License the source</h2><p>This handbook includes selected code examples. For a commercial license to the source package or to discuss a custom build, tell Mauro Interactive what you’d like to make.</p><p><a class="btn" href="mailto:contact@maurointeractive.com?subject=Midnight%20Mycelium%20source%20licensing">Ask about source licensing</a></p></section>
+</article>
+</div>
+</main>
+<footer><p>© 2026 Mauro Interactive. Independent games and software.</p><a href="/privacy/">Privacy policies</a><a href="/contact/">Contact</a></footer>
+</body></html>
