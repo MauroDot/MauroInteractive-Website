@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07111e">
 <title>Diamond Ascension | Mauro Interactive Devlog</title>
-<meta name="description" content="Diamond Ascension development: playable batting, a regulation-scale field, and side-by-side looks at pitching mechanics, athletes, and team uniforms.">
+<meta name="description" content="Diamond Ascension development: nine active defenders, Classic and Dynamic camera views, and a fielding lab for comparing plays.">
 <link rel="canonical" href="https://maurointeractive.com/devlog/diamond-ascension/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Diamond Ascension: Building the ballpark">
@@ -27,10 +27,29 @@
 <p class="eyebrow">Baseball simulation · Development journal 01</p>
 <h1>Diamond Ascension</h1>
 <p class="lead">The swing started to feel right. Now the field is starting to look the part.</p>
-<p class="byline">Thomas Mauro · <time datetime="2026-12-13">December 13, 2026</time> · <a href="#batting-timing-and-settings">Latest: batting timing and display settings</a></p>
+<p class="byline">Thomas Mauro · <time datetime="2026-12-13">December 13, 2026</time> · <a href="#batting-timing-and-settings">Earlier: batting timing and display settings</a> · <a href="#defensive-fielding">Latest: defensive fielding</a></p>
 <p class="da-copy"><strong><a href="uniform-review/">Explore the uniform and equipment gallery →</a></strong> · <a href="#first-look-video">Watch the original 35-second comparison</a></p>
-<section id="batting-timing-and-settings" aria-labelledby="batting-timing-heading">
+
+<section id="defensive-fielding" aria-labelledby="defensive-fielding-heading">
   <p class="eyebrow">Latest update &middot; December 21, 2026</p>
+  <h2 id="defensive-fielding-heading">The defense comes alive</h2>
+  <p class="da-copy">The last update was about when the swing reaches the game. This one is about what happens after the bat meets the ball. All nine Harbor defenders now have a job on fair contact: someone goes after the ball, teammates cover or back up the play, and a miss leaves the ball live.</p>
+  <figure>
+    <video controls playsinline preload="none" poster="media/defensive-fielding-poster.webp" width="1280" height="720" style="display:block;width:100%;height:auto;border-radius:10px;background:#081718" aria-label="Diamond Ascension defensive fielding, Classic and Dynamic cameras, and expanded ultrawide comparison">
+      <source src="media/diamond-ascension-defensive-fielding.mp4" type="video/mp4">
+      <track kind="captions" src="media/defensive-fielding-en.vtt" srclang="en" label="English">
+      <a href="media/diamond-ascension-defensive-fielding.mp4">Open the fielding video directly</a>.
+    </video>
+    <figcaption>45 seconds of actual development footage. AI narration: Austin, via ElevenLabs. Original instrumental music and optional English captions. <a href="media/diamond-ascension-defensive-fielding.mp4">Open the video directly</a>.</figcaption>
+  </figure>
+  <h3>Same gap, two different plays</h3>
+  <p class="da-copy">In the fielding lab, both balls start in the same direction between third and short. Dominic Reyes gets to the slower grounder. The faster one beats the infield and Xavier Bennett retrieves it in left. You can watch that play from above, follow the ball, or get close to the glove in slow motion.</p>
+  <p class="da-copy">Classic is still my favorite at the plate. It holds the batting view; Dynamic follows the play after contact. Expanded ultrawide is a separate display option, not a claim about sustained performance at that width.</p>
+  <h3>What&rsquo;s still in progress</h3>
+  <p class="da-copy"><strong>The player models and animations shown here are prototypes, not final art.</strong> This build is about reading the ball, getting to it, and securing it. A ground-ball pickup isn&rsquo;t counted as an out. Throws, receiving, and baserunning aren&rsquo;t part of this update. The playable build remains private.</p>
+</section>
+<section id="batting-timing-and-settings" aria-labelledby="batting-timing-heading">
+  <p class="eyebrow">Batting update &middot; December 21, 2026</p>
   <h2 id="batting-timing-heading">Why the same swing didn&rsquo;t always get the same hit</h2>
   <p class="da-copy">A swing that looked right would sometimes go foul or miss. Before touching the batting difficulty, I wanted to know where the difference came from: the hit calculation, or the moment the game received the swing?</p>
   <figure>
