@@ -289,12 +289,15 @@ not be assumed to drive the same visual response.</p>
  rippleEnabled=false;stopRippleAudio();$('ripplesfx').setAttribute('aria-pressed','false');$('ripplesfx').textContent='Tap sound: off';
  riverEnabled=false;riverStopAudio(true);$('riversfx').setAttribute('aria-pressed','false');$('riversfx').textContent='Trail sound: off';
  $('audio').setAttribute('aria-pressed','false');$('audio').textContent='Enable sound';status('Sound is off.');</code></pre>
-<p>The quiet epoch invalidates an earlier pending enable operation when
-the page is hidden or <strong>Silence all</strong> is selected. Test
-turning sound on and backgrounding immediately; it should stay off when
-returning until deliberately re-enabled. Browser restrictions can
-prevent AudioContext resume, element playback or fullscreen; the visual
-player should still work.</p>
+<p><strong>Background playback:</strong> When the page is hidden, an
+already-playing MP3 can continue looping where the browser allows it.
+The player does not start another track while hidden. The current Auto
+Drift or My Playlist step waits until the page is visible again.
+Generated sound, welcome narration, and active tap and trail audio stop
+in the background. <strong>Silence all</strong> still stops every audio
+path, and the quiet epoch cancels a pending enable when the page is
+hidden or Silence all is selected. Browser restrictions can prevent
+audio playback or fullscreen; the visual player should still work.</p>
 <p>Initial motion pause follows the device’s reduced-motion preference.
 Pause clears or quiets transient visuals and prevents normal simulation
 updates; it is not the same as Silence all, and the wall-clock playlist
@@ -392,9 +395,12 @@ Deep Field, Light Migration and tap echoes. Look for clean fade-in/out
 at shift boundaries and extreme aspect ratios. Confirm Highway’s nested
 transparent art stays unchanged.</li>
 <li><strong>Audio:</strong> change tracks fast, stop during an in-flight
-enable, move the sliders and test narration ducking. Then verify all
-playback stops on hidden-tab transition and that an MP3 failure leaves
-the canvas usable.</li>
+enable, move the sliders and test narration ducking. Hide the page with
+an MP3 already playing; verify audible playback and that the same step
+resumes when you return. Repeat with generated sound and verify it
+stops. Confirm <strong>Silence all</strong> stops a playing MP3 and
+that an MP3 failure leaves the canvas usable. Test the lock screen on
+a physical phone; seeing media controls is not proof of playback.</li>
 <li><strong>Recording:</strong> save and reopen a short video, with and
 without generated audio. Test stop, auto-stop, hidden tab, browser
 fallback where Record is unsupported, and local sharing where
