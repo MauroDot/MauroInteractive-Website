@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a1221">
+  <title>COSMALYTIC: What a dip in starlight can tell us | Mauro Interactive Devlog</title>
+  <meta name="description" content="A work-in-progress tour of COSMALYTIC, from TESS observations and light curves to reproducible experiments and the limits of transit detection.">
+  <link rel="canonical" href="https://maurointeractive.com/devlog/cosmalytic/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="COSMALYTIC: What a dip in starlight can tell us">
+  <meta property="og:description" content="An astronomy research workbench in development. See what its latest paired test improved and what it still gets wrong.">
+  <meta property="og:image" content="https://maurointeractive.com/devlog/cosmalytic/media/cosmalytic-devlog-01-poster.webp">
+  <meta property="og:url" content="https://maurointeractive.com/devlog/cosmalytic/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/devlog.css">
+  <link rel="icon" href="/assets/icons/mi-32.png" sizes="32x32" type="image/png">
+  <style>
+    .cos{--cos-line:#35546a;--cos-muted:#a9bdce;--cos-bright:#9de9d9;--cos-warm:#ffcf83}
+    .cos article{max-width:920px;margin-inline:auto}
+    .cos .tags{display:flex;gap:.6rem;flex-wrap:wrap;margin:1.5rem 0}
+    .cos .tags span{border:1px solid var(--cos-line);border-radius:999px;padding:.45rem .8rem;color:var(--cos-bright);font-size:.83rem}
+    .cos h2{margin:2.65rem 0 .65rem}
+    .cos p,.cos li{line-height:1.65}
+    .cos figure{margin:1.65rem 0 0}
+    .cos video{display:block;width:100%;height:auto;aspect-ratio:16/9;border:1px solid var(--cos-line);border-radius:14px;background:#0a1221}
+    .cos figcaption{padding:.75rem 0;color:var(--cos-muted)}
+    .cos aside{border-left:3px solid var(--cos-warm);background:#162230;padding:.2rem 1rem;margin:1.25rem 0}
+    .cos .methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-top:1rem}
+    .cos .methods section{border:1px solid var(--cos-line);border-radius:12px;padding:1rem;background:#112033}
+    .cos .methods h3{color:var(--cos-bright);margin:0}
+    .cos .methods p{margin:.45rem 0 0}
+    .cos table{width:100%;border-collapse:collapse;margin:1rem 0;font-variant-numeric:tabular-nums;text-align:left}
+    .cos th,.cos td{padding:.65rem;border-bottom:1px solid var(--cos-line)}
+    .cos thead th{color:var(--cos-bright)}
+    .cos td:nth-child(n+2){white-space:nowrap}
+    .cos details{border:1px solid var(--cos-line);border-radius:10px;padding:.75rem 1rem;margin-top:1.1rem}
+    .cos summary{cursor:pointer}
+    @media(max-width:650px){.cos .methods{grid-template-columns:1fr}.cos th,.cos td{padding:.55rem .28rem;font-size:.88rem}}
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header><a class="brand" href="/">MAURO<span>INTERACTIVE</span></a><nav aria-label="Primary"><a href="/">Home</a><a href="/games/">Games</a><a href="/software/">Software</a><a href="/nerveclock/">NERVECLOCK</a><a href="https://headlinegrove.maurointeractive.com/">HeadlineGrove</a><a href="/devlog/" aria-current="true">Devlog</a><a href="/contact/">Contact</a></nav></header>
+<main id="main" class="story cos">
+<article>
+  <p class="eyebrow">Astronomical research &middot; Development journal 01</p>
+  <h1>COSMALYTIC: What a dip in starlight can tell us</h1>
+  <p class="lead">A dip in a star&rsquo;s brightness is a clue, not a planet discovery. COSMALYTIC traces that clue from the original TESS observations to the charts, warnings, and saved evidence behind a result.</p>
+  <p class="byline">Thomas Mauro &middot; <time datetime="2026-12-21">December 21, 2026</time></p>
+  <div class="tags" aria-label="Development status"><span>Work in progress</span><span>Private Windows build</span><span>Version 1 target: early 2027</span></div>
+  <section id="walkthrough" aria-labelledby="walkthrough-heading">
+    <h2 id="walkthrough-heading">Walk through the current build</h2>
+    <figure>
+      <video controls playsinline preload="none" poster="media/cosmalytic-devlog-01-poster.webp" width="1280" height="720" aria-label="COSMALYTIC development walkthrough: Research Explorer, Validation Lab, and the paired reliability study">
+        <source src="media/cosmalytic-devlog-01.mp4" type="video/mp4">
+        <track kind="captions" src="media/cosmalytic-devlog-01-en.vtt" srclang="en" label="English">
+        <a href="media/cosmalytic-devlog-01.mp4">Open the walkthrough video directly</a>.
+      </video>
+      <figcaption>Actual COSMALYTIC interface captures. AI narration: Serena (Calm Meditation &amp; Sleep), via ElevenLabs. English captions available. <a href="media/cosmalytic-devlog-01.mp4">Open the video directly</a>.</figcaption>
+    </figure>
+    <details><summary>Read the walkthrough transcript</summary>
+      <p>COSMALYTIC is a research workbench from Mauro Interactive. The idea is to follow the evidence from an archived observation to a result you can inspect and reproduce. The version you’re seeing runs locally on Windows. It’s a work in progress, not a public release.</p>
+      <p>In Research Explorer, you can look up a star by name or its TESS catalog number, select observation sectors, and save an investigation. A light curve shows how the star’s measured brightness changes over time. The periodogram looks for patterns that repeat. Fold the light curve at a candidate period, and you can see whether the dips line up.</p>
+      <p>Validation Lab checks that workflow against known examples. Reliability Lab asks where it breaks. We use authentic observations alongside labeled simulations and artificial signals added to real data. That gives us known answers to test against, without mistaking a test signal for a discovery.</p>
+      <p>The latest study put both methods on the same one hundred seventy-four inputs. On the new injections, exact period and phase recoveries rose from fifty-seven to fifty-nine out of seventy-two. For the shallowest group, that was eleven to thirteen out of twenty-four. But the number of correct results eligible for review stayed at fifty-five.</p>
+      <p>We saw fewer alerts from noise and fewer confounders passed review. We also saw the limit: all eight equal or near-equal binaries in that test still passed at half their true orbital period. The experimental method also set aside one legitimate injected signal. So 005 stays experimental, and 004 remains the study default.</p>
+      <p>Before version one, the priorities are better separation of eclipsing binaries from planet-like signals, testing on new observations, and a smoother way to save and export evidence. Early twenty twenty-seven is the target, not a date on the calendar. The goal is a tool that makes it clear what the data supports, and what it doesn’t.</p>
+    </details>
+  </section>
+  <section aria-labelledby="working-heading">
+    <h2 id="working-heading">What works today</h2>
+    <div class="methods">
+      <section><h3>Research Explorer</h3><p>Find a target by name or TESS Input Catalog ID. Inspect coverage and gaps, compare single and combined sectors, and reopen investigations with their periodograms and phase-folded light curves.</p></section>
+      <section><h3>Validation Lab</h3><p>Compare results with known examples. The software shows when data is insufficient or a pattern could have more than one explanation.</p></section>
+      <section><h3>Reliability Lab</h3><p>Compare two methods on identical inputs. Authentic observations, simulated data, and signals injected into real observations are labeled separately. The private evidence package can be replayed offline.</p></section>
+    </div>
+    <p>On Titan, 131 regression tests passed and all 174 stored pairs reproduced exactly in an independent offline replay. The export matched the sealed archive, and the previous investigations, both studies, and the 004 default survived a controlled restart. This verifies reproducibility on the tested setup, not how the detector will perform on new stars.</p>
+  </section>
+  <section id="paired-results" aria-labelledby="paired-heading">
+    <h2 id="paired-heading">What the latest comparison found</h2>
+    <table>
+      <thead><tr><th scope="col">Measured outcome</th><th scope="col">004.1</th><th scope="col">005.1</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Exact period and phase, held-out injections</th><td>57 / 72</td><td>59 / 72</td></tr>
+        <tr><th scope="row">Exact recovery, shallow 180 ppm group</th><td>11 / 24</td><td>13 / 24</td></tr>
+        <tr><th scope="row">Exact and eligible for review</th><td>55 / 72</td><td>55 / 72</td></tr>
+        <tr><th scope="row">Alerts on simulated inputs without a transit</th><td>1 / 36</td><td>0 / 36</td></tr>
+        <tr><th scope="row">Simulated confounders that passed review</th><td>13 / 24</td><td>8 / 24</td></tr>
+      </tbody>
+    </table>
+    <p>The experimental method recovered two more shallow signals, but that didn&rsquo;t improve the total number of correct signals that qualified for review. Zero alerts in 36 simulated null cases is a result for this test set, not evidence of zero risk.</p>
+    <aside aria-label="Scientific limitations"><p><strong>Why 005 is still experimental:</strong> All eight equal or near-equal eclipsing binaries in the comparison remained eligible at half their true orbit. A known 600 ppm injected signal was recovered exactly but lost eligibility. The depth warning also still flags the known planet WASP-4 b. <strong>004.1 remains the Reliability Lab default.</strong> Research Explorer retains its existing method. None of these results are discovery claims.</p></aside>
+  </section>
+  <section aria-labelledby="next-heading">
+    <h2 id="next-heading">Before version 1</h2>
+    <ol>
+      <li>Improve how the software distinguishes eclipsing binaries from planet-like dips without hiding legitimate signals.</li>
+      <li>Freeze the next rules before testing them on fresh examples, so we can see whether the gains hold.</li>
+      <li>Make saved evidence, warnings, and exports easier to inspect; verify the release workflow without changing the default based on this one study.</li>
+    </ol>
+    <p><strong>Early 2027 is the target, not a release date.</strong> The workbench and research exports stay private for now.</p>
+  </section>
+</article>
+<p class="story-nav"><a href="/devlog/">&larr; Back to the Mauro Interactive devlog</a></p>
+</main>
+<footer><span>&copy; Mauro Interactive</span><a href="/contact/">Contact</a></footer>
+</body>
+</html>
