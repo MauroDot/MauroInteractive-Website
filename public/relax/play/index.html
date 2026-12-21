@@ -228,7 +228,7 @@ const marshAmbience=(()=>{
    }
   }
  }
- function call(x,y,t,tap=false){if(freeze||document.hidden||(!tap&&t-lastTap<.22))return;lastTap=t;if(sparks.length===7)sparks.shift();sparks.push({x,y,at:t})}
+ function call(x,y,t,tap=false){if(freeze||document.hidden||!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(t)||(!tap&&t-lastTap<.22))return;lastTap=t;if(sparks.length===7)sparks.shift();sparks.push({x,y,at:t})}
  function clear(){sparks.length=0;lastTap=-Infinity}
  return {base,draw,trace,call,clear};
 })();
