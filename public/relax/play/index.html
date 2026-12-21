@@ -370,7 +370,7 @@ function draw(){
  if(world===3){const drive=highwayAge;starlitHighway.bandGlow(g,W,H,drive,pal);starlitHighway.skyMotion(g,W,H,highwaySkyAge,pal);starlitHighway.nightFlight(g,W,H,1-starlitHighway.parkAmount(),false);starlitHighway.water(g,W,H,drive,pal);starlitHighway.backdrop(g,W,H,drive,pal);starlitHighway.road(g,W,H,drive,pal);starlitHighway.traffic(g,W,H,drive,pal);starlitHighway.journey(g,W,H,drive,t,pal);if(!freeze)starlitHighway.trace(g,t);}
  else if(world===4){cosmicWeb.draw(g,t);}
  else if(world===5){loneStarNight.draw(g,t);}
- else if(world===1){const a=freeze?0:t;marshAmbience.draw(g,a,c);marshFoliage(g,a,c);if(!freeze){riverDraw(t);marshAmbience.trace(g,t);}}
+ else if(world===1){marshAmbience.draw(g,t,c);marshFoliage(g,t,c);if(!freeze){riverDraw(t);marshAmbience.trace(g,t);}}
  else if(holidayWorlds[world]){holidayWorlds[world].scene.draw(g,t);}
  else{
  const cx=W*.51+Math.sin(t*.16)*W*.025+(pointer.x-.5)*W*.023,cy=H*.44+Math.cos(t*.19)*H*.028;
