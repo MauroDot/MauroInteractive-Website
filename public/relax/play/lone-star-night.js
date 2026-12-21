@@ -6,7 +6,7 @@ const loneStarNight=(()=>{
   {top:'#050e1c',mid:'#112940',edge:'#285861',land:'#102228',front:'#09151c',dust:'156,218,231',glow:'211,235,154',leaf:'73,129,106'},
   {top:'#140c20',mid:'#432039',edge:'#8e4c51',land:'#261b28',front:'#130e19',dust:'243,192,199',glow:'255,211,150',leaf:'145,104,92'}
  ];
- let c=colors[0];
+ let c=colors[0],entered=0;
  const rgba=(n,a)=>'rgba('+n+','+a+')', TAU=Math.PI*2;
  const rng=n=>()=>{n=(Math.imul(1664525,n)+1013904223)>>>0;return n/4294967296};
  const hill=(x,j)=>H*(.665+j*.061+.021*Math.cos(x*2.6+j*.93)+.022*Math.sin(x*5.5+j*1.6)+.008*Math.cos(x*11+j));
@@ -14,6 +14,45 @@ const loneStarNight=(()=>{
   if(r<=0||a<=0)return;
   const b=g.createRadialGradient(x,y,0,x,y,r);b.addColorStop(0,rgba(color,a));b.addColorStop(.29,rgba(color,a*.37));b.addColorStop(1,rgba(color,0));
   g.fillStyle=b;g.fillRect(x-r,y-r,2*r,2*r);
+ }
+
+ const roadY=x=>hill(x,2)-Math.max(3,m*.013)+Math.sin(x*17)*m*.003;
+ const ease=z=>{z=Math.max(0,Math.min(1,z));return z*z*(3-2*z)};
+ function distantRoad(g){
+  g.beginPath();
+  for(let k=0;k<=80;k++){const u=.28+k*.0065;g.lineTo(W*u,roadY(u))}
+  g.strokeStyle=rgba(c.dust,.10);g.lineWidth=Math.max(.65,m*.00115);g.stroke();
+ }
+ function atmosphere(g,t){
+  const age=Math.max(0,t-entered);
+  // A distant cloud lights from within; there is no bolt, strobe, or audio.
+  if(age>=13.5){
+   const loop=Math.floor((age-13.5)/43),phase=(age-13.5)%43;
+   if(phase<2.25){
+    const fade=Math.sin(Math.PI*phase/2.25)**2;
+    const u=loop%2===0?.73:.39,y=hill(u,0)-m*.032;
+    g.save();g.beginPath();g.moveTo(0,0);g.lineTo(W,0);
+    for(let k=48;k>=0;k--)g.lineTo(W*k/48,hill(k/48,0));
+    g.closePath();g.clip();g.translate(W*u,y);g.scale(1,.28);
+    glow(g,0,0,m*.29,c.dust,.14*fade);
+    glow(g,-m*.081,m*.016,m*.17,c.dust,.15*fade);
+    glow(g,m*.089,-m*.026,m*.138,c.dust,.11*fade);
+    g.restore();
+   }
+  }
+  if(age>=4){
+   const loop=Math.floor((age-4)/31),phase=(age-4)%31;
+   if(phase<9){
+    const p=phase/9,u=.32+.44*(loop%2===0?p:1-p),x=u*W,y=roadY(u);
+    // Endpoints and two ridges hide the lights briefly as they cross the valley.
+    const dip=Math.min(1,.22+.78*ease(Math.min(Math.abs(u-.458),Math.abs(u-.665))/.035));
+    const a=ease(p/.14)*ease((1-p)/.14)*dip;
+    const sep=Math.max(2.1,m*.004),r=Math.max(.66,m*.00115),dir=loop%2===0?1:-1;
+    glow(g,x+dir*sep*1.6,y,Math.max(6,m*.015),'255,231,179',a*.37);
+    g.fillStyle=rgba('255,235,196',a*.95);
+    g.beginPath();g.arc(x-sep*.5,y,r,0,TAU);g.moveTo(x+sep*.5+r,y+.24);g.arc(x+sep*.5,y+.24,r,0,TAU);g.fill();
+   }
+  }
  }
  function base(g,w,h,p){
   W=w;H=h;m=Math.min(w,h);P=p;c=colors[p];
@@ -38,12 +77,19 @@ const loneStarNight=(()=>{
    g.fillStyle=[rgba(c.leaf,.48),c.land,c.land,c.front][j];g.fill();
    if(j===1||j===2){g.strokeStyle=rgba(c.dust,.085);g.lineWidth=1;g.stroke()}
   }
-  // Dim ranch window, fence posts, and a windmill silhouette.
-  const x=W*.19,y=hill(.19,1)+m*.012,s=Math.max(4,m*.017);
-  g.fillStyle=c.front;g.fillRect(x-s,y-s,s*2.2,s);
-  g.beginPath();g.moveTo(x-s*1.28,y-s);g.lineTo(x+s*.1,y-s*1.8);g.lineTo(x+s*1.45,y-s);g.closePath();g.fill();
-  glow(g,x+s*.54,y-s*.48,s*1.9,c.glow,.48);
-  g.fillStyle=rgba(c.glow,.83);g.fillRect(x+s*.46,y-s*.58,s*.27,s*.27);
+
+  // Warm light under one porch eave, rather than lighting the whole hillside.
+  const x=W*.19,y=hill(.19,1)+m*.026,s=Math.max(5,m*.023), px=x+s*.93,py=y-s*.58;
+  g.fillStyle=c.front;g.fillRect(x-s,y-s,s*2.25,s);
+  g.beginPath();g.moveTo(x-s*1.29,y-s);g.lineTo(x+s*.13,y-s*1.72);g.lineTo(x+s*1.52,y-s);g.closePath();g.fill();
+  g.fillStyle=rgba(c.leaf,.32);g.fillRect(x-s*.92,y-s*.98,s*2.08,s*.07);
+  g.fillStyle=rgba(c.glow,.23);g.fillRect(x-s*.55,y-s*.64,s*.27,s*.25);
+  g.fillStyle=c.front;g.fillRect(x+s*.31,y-s*.78,s*1.26,s*.12);
+  g.fillRect(x+s*1.43,y-s*.69,Math.max(.7,s*.08),s*.69);
+  g.fillStyle=rgba(c.glow,.64);g.beginPath();g.moveTo(px,py);g.lineTo(px-s*.51,y+s*.11);g.lineTo(px+s*.55,y+s*.11);g.closePath();
+  const spill=g.createLinearGradient(0,py,0,y+s*.11);spill.addColorStop(0,rgba(c.glow,.23));spill.addColorStop(1,rgba(c.glow,0));g.fillStyle=spill;g.fill();
+  glow(g,px,py,s*1.6,c.glow,.44);g.fillStyle='#ffe2a5';g.fillRect(px-s*.075,py-s*.075,Math.max(1,s*.15),Math.max(1,s*.15));
+  distantRoad(g);
   let old;
   for(let k=0;k<=9;k++){const u=.50+k*.044,xx=W*u,yy=hill(u,2)+m*.028,hh=m*.023;
    g.strokeStyle=rgba(c.leaf,.48);g.lineWidth=Math.max(1,m*.0017);g.beginPath();g.moveTo(xx,yy);g.lineTo(xx+hh*.12,yy-hh);g.stroke();
@@ -59,6 +105,7 @@ const loneStarNight=(()=>{
    g.beginPath();g.arc(x,y,.35+z*1.3,0,TAU);g.fill();
    if(z>.965){g.strokeStyle=rgba(c.glow,a*.50);g.lineWidth=.65;g.beginPath();g.moveTo(x-3,y);g.lineTo(x+3,y);g.moveTo(x,y-3);g.lineTo(x,y+3);g.stroke()}
   }
+  atmosphere(g,t);
   const wx=W*.80, wy=hill(.80,1)+m*.022,rr=m*.032, top=wy-m*.096;
   g.strokeStyle=rgba(c.leaf,.64);g.lineWidth=Math.max(1,m*.0022);
   g.beginPath();g.moveTo(wx-rr*.53,wy);g.lineTo(wx,top);g.lineTo(wx+rr*.53,wy);g.moveTo(wx-rr*.32,wy-m*.033);g.lineTo(wx+rr*.32,wy-m*.033);g.stroke();
@@ -104,5 +151,5 @@ const loneStarNight=(()=>{
   if(trails.length>150)trails.splice(0,trails.length-150);
   return {x:p.x,y:p.y,mark:link};
  }
- return {base,draw,tap,addTrail,clear(){sparks=[];trails=[]}};
+ return {base,draw,tap,addTrail,enter(t){entered=t},clear(){sparks=[];trails=[]}};
 })();
