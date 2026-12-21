@@ -131,21 +131,110 @@ function fern(ctx,x,y,h,bend,c,r){ctx.lineWidth=.8;ctx.strokeStyle=rgb(c,.48);ct
 function terrain(ctx,c,r){
  if(world===0){
   for(let j=0;j<60;j++){const x=r()*W,y=H*(.73+r()*.28);fern(ctx,x,y,H*(.02+r()*.17),W*(r()-.5)*.08,c[j%2?4:5],r)}
- }else if(world===1){
-  const horizon=H*.56;
-  for(let j=0;j<13;j++){const y=horizon+j*H*.029,x=W*(.32+r()*.36),len=W*(.11+r()*.34);ctx.strokeStyle=rgb(c[j%3===0?3:5],.10+j*.012);ctx.beginPath();ctx.moveTo(x-len/2,y);ctx.quadraticCurveTo(x,y+4+j*.3,x+len/2,y);ctx.stroke()}
-  for(let j=0;j<104;j++){
-   const side=j%2, f=r()**1.5,x=W*(side?(1-f*.38):f*.38), y=H*(.8+r()*.24),h=H*(.025+r()*.24), k=(side?-1:1)*W*r()*.07, ax=x+k, ay=y-h;
-   ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+k*.4,y-h*.54,ax,ay);ctx.lineWidth=.6+r()*1.6;ctx.strokeStyle=rgb(c[j%3===0?5:4],.13+r()*.37);ctx.stroke();
-   if(j%4===0){leaf(ctx,ax,ay,3+h*.11,-1.3,c[6],.55);orb(ctx,ax,ay,10+h*.12,c[6],.20);}
-  }
+
  }else{
   for(let j=0;j<5;j++){const depth=j/5, y=H*(.69+depth*.18);ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=W+9;x+=9){const t=x/W,py=y+H*(.067*Math.sin(t*10+j*.8)+.043*Math.sin(t*21+j));ctx.lineTo(x,py)}ctx.lineTo(W,H);ctx.closePath();ctx.fillStyle=rgb(j%2?c[1]:c[2],.75);ctx.fill();ctx.strokeStyle=rgb(c[4],.14);ctx.stroke()}
   for(let j=0;j<85;j++){const x=W*r(),y=H*(.82+r()*.18),sz=H*(.02+r()*.095),seed=r();fern(ctx,x,y,sz,sz*(seed-.5),c[3+j%3],r);if(j%4===0){const h=sz*.73;for(let k=0;k<5;k++)leaf(ctx,x,y-h,h*.29,k*TAU/5,c[6],.65);orb(ctx,x,y-h,h*.40,c[3],.45)}}
  }
 }
+
+const marshAmbience=(()=>{
+ const rng=rand(67231),specks=Array.from({length:24},()=>[rng(),rng(),rng(),rng()]);
+ const amber='#ffc27c',cream='#ffe2ae',deep='#101d2d',water=.563;
+ const boats=[[.51,.19,.616,.0058,.081,2.5,.52],[.63,.24,.723,.0115,.092,-.32,1],[.33,.16,.789,.008,.058,3.4,.72]];
+ const sparks=[];
+ let lastTap=-Infinity;
+ function base(ctx,c){
+  const r=rand(8136),m=Math.min(W,H),y=H*water;
+  let q=ctx.createLinearGradient(0,0,0,y);
+  q.addColorStop(0,c[0]);q.addColorStop(.66,c[1]);q.addColorStop(1,deep);ctx.fillStyle=q;ctx.fillRect(0,0,W,y+1);
+  orb(ctx,W*.52,y*.75,m*.46,c[4],.25);orb(ctx,W*.24,y*.93,m*.44,c[5],.14);
+  for(let j=0;j<46;j++){const x=r()*W,z=(.08+r()*.71)*y,k=r();ellipse(ctx,x,z,.43+k*.74,.43+k*.74);ctx.fillStyle=rgb(c[6],.10+k*.23);ctx.fill();}
+  for(let j=0;j<3;j++){
+   ctx.beginPath();ctx.moveTo(0,y+2);
+   for(let n=0;n<=60;n++){
+    const x=n/60,h=.36+.44*Math.abs(x-.5)*2;
+    ctx.lineTo(x*W,y+H*(j-1)*.015-m*h*(.102+.049*Math.sin(x*16+j*2)+.030*Math.sin(x*47+j)));
+   }
+   ctx.lineTo(W,y+2);ctx.closePath();ctx.fillStyle=rgb(j?deep:c[2],.60+j*.12);ctx.fill();
+  }
+  q=ctx.createLinearGradient(0,y,0,H);q.addColorStop(0,deep);q.addColorStop(.16,c[1]);q.addColorStop(1,c[0]);ctx.fillStyle=q;ctx.fillRect(0,y,W,H-y);
+  ctx.save();ctx.beginPath();ctx.rect(0,y,W,H-y);ctx.clip();
+  orb(ctx,W*.53,y+m*.125,m*.46,c[5],.17);orb(ctx,W*.72,H*.89,m*.32,c[4],.115);
+  for(let j=0;j<108;j++){
+   const d=r()**1.75,x=r()*W,z=y+(H-y)*d,l=m*(.004+r()*.075)*(.24+d*.76);
+   ctx.strokeStyle=rgb(j%4?c[5]:c[4],.03+r()*.10);ctx.lineWidth=.55+d*.5;
+   ctx.beginPath();ctx.moveTo(x-l,z);ctx.quadraticCurveTo(x,z+1+d*2,x+l,z);ctx.stroke();
+  }
+  ctx.restore();
+  for(let j=0;j<2;j++){
+   ctx.save();if(j){ctx.translate(W,0);ctx.scale(-1,1)}
+   ctx.beginPath();ctx.moveTo(0,H*.69);ctx.bezierCurveTo(W*.045,H*.73,W*.075,H*.80,W*.16,H*.84);
+   ctx.quadraticCurveTo(W*.28,H*.89,W*.37,H);ctx.lineTo(0,H);ctx.closePath();
+   ctx.fillStyle=rgb(c[0],.85);ctx.fill();ctx.strokeStyle=rgb(c[5],.17);ctx.lineWidth=1;ctx.stroke();ctx.restore();
+  }
+ }
+ function lantern(ctx,t,m,a){
+  const [mid,range,depth,size,speed,phase,power]=a;
+  const u=mid+range*Math.sin(t*speed+phase), x=u*W, floor=H*(depth+.014*Math.cos(t*.16+phase));
+  const unit=m*size,y=floor-unit*(1.43-.25*Math.sin(t*.55+phase));
+  const hidden=power===1?Math.max(.07,1-.97*Math.exp(-Math.pow((u-.66)/.026,2))):1;
+  const light=power*(.93+.07*Math.sin(t*.72+phase));
+  ctx.save();ctx.translate(x,floor+m*.017);ctx.scale(1,.32);orb(ctx,0,0,m*.12,amber,.36*light*(.65+.35*hidden));ctx.restore();
+  for(let j=0;j<13;j++){
+   const d=j/12,o=Math.pow(1-d,1.7)*(.58+.30*Math.sin(t*.68+j*2.16+phase));
+   const z=floor+m*(.014+.139*d),xx=x+m*.009*Math.sin(j*.78-t*.84)*d,l=m*(.004+.034*d);
+   ctx.strokeStyle=rgb(j<3?cream:amber,o*.68*light*(.65+.35*hidden));ctx.lineWidth=.7+(1-d)*1.2;
+   ctx.beginPath();ctx.moveTo(xx-l,z);ctx.quadraticCurveTo(xx,z+.8+d,xx+l*.72,z+.5);ctx.stroke();
+  }
+  orb(ctx,x,y,Math.max(2,unit*5.7),amber,light*.52*hidden);
+  ctx.save();ctx.translate(x,y);ctx.rotate(.095*Math.sin(t*.38+phase));ctx.globalAlpha=hidden*power;
+  const pane=ctx.createLinearGradient(0,-unit,0,unit);
+  pane.addColorStop(0,'#ce7e45');pane.addColorStop(.47,'#ffe6b2');pane.addColorStop(1,'#c36335');
+  ctx.fillStyle=pane;ctx.strokeStyle='#a57252';ctx.lineWidth=Math.max(.6,unit*.10);
+  ctx.beginPath();ctx.moveTo(-unit*.74,-unit*.78);ctx.lineTo(unit*.74,-unit*.78);
+  ctx.lineTo(unit*.92,unit*.64);ctx.quadraticCurveTo(0,unit,-unit*.92,unit*.64);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle=rgb(cream,.70);ctx.lineWidth=.7;ctx.beginPath();
+  ctx.moveTo(-unit*.25,-unit*.68);ctx.quadraticCurveTo(-unit*.48,0,-unit*.29,unit*.68);
+  ctx.moveTo(unit*.32,-unit*.68);ctx.quadraticCurveTo(unit*.41,0,unit*.37,unit*.68);
+  ctx.stroke();ctx.strokeStyle=rgb(amber,.73);ctx.beginPath();ctx.arc(0,-unit*.82,unit*.44,Math.PI,TAU);ctx.stroke();ctx.restore();
+ }
+ function draw(ctx,t,c){
+  const m=Math.min(W,H),y=H*water;
+  ctx.save();ctx.beginPath();ctx.rect(0,y,W,H-y);ctx.clip();
+  for(let j=0;j<11;j++){
+   const d=(j+1)/12,z=y+(H-y)*d*d;ctx.beginPath();
+   for(let n=0;n<=28;n++){const u=n/28,x=u*W,h=z+m*(.003+d*.004)*Math.sin(u*10+j*.91-t*(.39+d*.19));n?ctx.lineTo(x,h):ctx.moveTo(x,h)}
+   ctx.lineWidth=.56+d*.42;ctx.strokeStyle=rgb(c[5],.036+d*.056);ctx.stroke();
+  }
+  ctx.restore();
+  for(let j=0;j<3;j++){ctx.save();ctx.translate(W*(.27+j*.23+.06*Math.sin(t*.09+j)),y+m*(.025+j*.027));ctx.scale(1,.113);orb(ctx,0,0,m*(.40+j*.08),c[5],.11);ctx.restore()}
+  for(const a of boats)lantern(ctx,t,m,a);
+  for(const [x,y0,z,k] of specks){
+   const px=W*(.08+x*.84)+m*.022*Math.sin(t*.31+k*TAU),py=H*(.405+y0*.50)+m*.012*Math.cos(t*.43+x*12);
+   const a=.18+.28*(.5+.5*Math.sin(t*(.52+k*.31)+x*TAU));
+   if(z>.64)orb(ctx,px,py,4+z*4,cream,a*.66);
+   ellipse(ctx,px,py,.62+z*.80,.62+z*.80);ctx.fillStyle=rgb(cream,a);ctx.fill();
+  }
+ }
+ function trace(ctx,t){
+  const m=Math.min(W,H);
+  while(sparks.length&&t-sparks[0].at>=2.5)sparks.shift();
+  for(const p of sparks){
+   const a=t-p.at,env=Math.min(1,a*3.7)*Math.pow(Math.max(0,1-a/2.5),1.3);
+   for(let j=0;j<7;j++){
+    const k=j*2.399+p.x*19,d=m*(.013+j*.004+a*.018),x=p.x*W+Math.cos(k+a*.6)*d,y=p.y*H+Math.sin(k+a*.6)*d*.66-m*a*.026;
+    orb(ctx,x,y,4.5+j*.42,amber,.59*env);ellipse(ctx,x,y,.87+j*.08,.87+j*.08);ctx.fillStyle=rgb(cream,.94*env);ctx.fill();
+   }
+  }
+ }
+ function call(x,y,t,tap=false){if(freeze||document.hidden||(!tap&&t-lastTap<.22))return;lastTap=t;if(sparks.length===7)sparks.shift();sparks.push({x,y,at:t})}
+ function clear(){sparks.length=0;lastTap=-Infinity}
+ return {base,draw,trace,call,clear};
+})();
 function paintPoster(){
  const c=palettes[pal],r=rand(2041+world*123);p.setTransform(scale,0,0,scale,0,0);
+ if(world===1){marshAmbience.base(p,c);return}
  if(world===3){starlitHighway.base(p,W,H,pal);return}
  if(world===4){cosmicWeb.base(p,W,H,pal);return}
  if(world===5){loneStarNight.base(p,W,H,pal);return}
@@ -197,7 +286,7 @@ function eyeGeometry(t,energy=soundMotion){
  radius:m*(.29-world*.018)*(1+.037*swing+.069*energy),
  spread:1+.026*Math.sin(t*.36+.8)+.032*energy, rotation:.06*Math.sin(t*.21)};
 }
-const bankPlants=(()=>{const r=rand(5862);return Array.from({length:88},(_,j)=>{const side=j%2?1:-1,depth=r(),edge=r()**1.25;return {x:side<0?edge*.31:1-edge*.31,y:.706+.332*depth,h:.065+.155*r()+depth*.105,lean:(side<0?1:-1)*(.012+r()*.063),seed:r()*TAU,species:j%7,depth}}).sort((a,b)=>a.y-b.y)})();
+const bankPlants=(()=>{const r=rand(5862);return Array.from({length:88},(_,j)=>{const side=j%2?1:-1,depth=r(),edge=r()**1.25;return {x:side<0?edge*.31:1-edge*.31,y:.706+.332*depth,h:.065+.155*r()+depth*.105,lean:(side<0?1:-1)*(.012+r()*.063),seed:r()*TAU,species:j%7,depth}}).concat(Array.from({length:13},(_,j)=>({x:.634+r()*.064,y:.746+r()*.037,h:.064+r()*.046,lean:(r()-.5)*.028,seed:r()*TAU,species:j%7,depth:.55+r()*.22}))).sort((a,b)=>a.y-b.y)})();
 const lilies=(()=>{const r=rand(311);return Array.from({length:24},(_,j)=>{const side=j%2?1:-1,depth=r();return {x:side<0?.07+r()*.31:.62+r()*.31,y:.657+depth*.296,w:.008+depth*.025+r()*.012,phase:r()*TAU,bloom:j%3===0,depth}}).sort((a,b)=>a.y-b.y)})();
 function reedTip(a,t){const h=H*a.h;return {x:W*(a.x+a.lean)+h*(.087*Math.sin(t*.51+a.seed)+.04*Math.sin(t*.31+a.seed*.48)),y:H*a.y-h*(1+.014*Math.cos(t*.48+a.seed))}}
 function marshFoliage(ctx,t,c){
@@ -281,17 +370,16 @@ function draw(){
  if(world===3){const drive=highwayAge;starlitHighway.bandGlow(g,W,H,drive,pal);starlitHighway.skyMotion(g,W,H,highwaySkyAge,pal);starlitHighway.nightFlight(g,W,H,1-starlitHighway.parkAmount(),false);starlitHighway.water(g,W,H,drive,pal);starlitHighway.backdrop(g,W,H,drive,pal);starlitHighway.road(g,W,H,drive,pal);starlitHighway.traffic(g,W,H,drive,pal);starlitHighway.journey(g,W,H,drive,t,pal);if(!freeze)starlitHighway.trace(g,t);}
  else if(world===4){cosmicWeb.draw(g,t);}
  else if(world===5){loneStarNight.draw(g,t);}
+ else if(world===1){const a=freeze?0:t;marshAmbience.draw(g,a,c);marshFoliage(g,a,c);if(!freeze){riverDraw(t);marshAmbience.trace(g,t);}}
  else if(holidayWorlds[world]){holidayWorlds[world].scene.draw(g,t);}
  else{
  const cx=W*.51+Math.sin(t*.16)*W*.025+(pointer.x-.5)*W*.023,cy=H*.44+Math.cos(t*.19)*H*.028;
  orb(g,cx,cy,Math.min(W,H)*.33,c[3],.33+.08*Math.sin(t*.44));orb(g,cx-W*.05,cy+H*.08,Math.min(W,H)*.22,c[5],.14+.055*Math.cos(t*.47));
  livingEye(g,t,c);
  for(const [x,y,z,z2,k] of stardots){const xx=((x+Math.sin(t*.19+y*9)*.021+t*.001*z)%1+1)%1*W, yy=((y-t*.0024*(.4+z2))%1+1)%1*H;const a=.24+.27*(.5+.5*Math.sin(t*(.35+z)+k*19));g.fillStyle=rgb(c[3+Math.floor(k*3)],a);ellipse(g,xx,yy,.45+z2*1.85,.45+z2*1.85);g.fill();if(z2>.84)orb(g,xx,yy,9,c[3+Math.floor(k*3)],a*.56)}
- if(world===1){for(let k=0;k<14;k++){const z=(t*.015+k*.137)%1,y=H*(.59+z*.41),len=W*(.028+z*.18),x=W*(.48+.07*Math.sin(k*8+t*.18));g.lineWidth=1.2;g.strokeStyle=rgb(c[k%4?5:6],.17*Math.sin(Math.PI*z));g.beginPath();g.moveTo(x-len/2,y);g.quadraticCurveTo(x,y+3,x+len/2,y);g.stroke()}}
  if(world===2){for(let k=0;k<4;k++){g.beginPath();for(let n=0;n<=64;n++){const x=n/64*W,y=H*(.23+k*.033+.083*Math.cos(n/64*TAU*.95+t*.11+k*.35)+.014*Math.sin(n*.21+t*.17));n?g.lineTo(x,y):g.moveTo(x,y)}g.strokeStyle=rgb(c[3+k%3],.09+k*.018);g.lineWidth=3+k*3;g.stroke()}}
  if(world===0)flowingFloor(g,t,c);
  if(world===0)for(let i=0;i<shapes.length;i++){const [x,y,m]=shapes[i],s=Math.min(H/530,W/870)*m, mov=freeze?0:Math.sin(t*.33+i*1.14)*.036;g.save();g.translate(x*W,y*H);g.rotate(mov);g.drawImage(sprites[i],-130*s,-225*s,260*s,252*s);g.restore()}
- if(world===1)marshFoliage(g,t,c);
  if(world===2)starbloomFoliage(g,t,c);
  g.drawImage(bloom,0,0,W,H);
  for(const item of ripples)drawTapBloom(item,t);
@@ -350,7 +438,7 @@ function drawTapBloom(item,t){
  }
 }
 function ripple(x,y,quiet=false){
- if(freeze||document.hidden)return;if(!quiet)rippleSound();if(world===3){starlitHighway.tap(x*W,y*H,sim,pal);if(!quiet)draw();return}if(world===4){cosmicWeb.tap(x*W,y*H,sim,{echo:!quiet});if(!quiet)draw();return}if(world===5){loneStarNight.tap(x*W,y*H,sim);if(!quiet)draw();return}if(holidayWorlds[world]){holidayWorlds[world].scene.tap(x*W,y*H,sim);if(!quiet)draw();return}if(ripples.length>=5)ripples.shift();
+ if(freeze||document.hidden)return;if(!quiet)rippleSound();if(world===1){marshAmbience.call(x,y,sim,true);if(!quiet)draw();return}if(world===3){starlitHighway.tap(x*W,y*H,sim,pal);if(!quiet)draw();return}if(world===4){cosmicWeb.tap(x*W,y*H,sim,{echo:!quiet});if(!quiet)draw();return}if(world===5){loneStarNight.tap(x*W,y*H,sim);if(!quiet)draw();return}if(holidayWorlds[world]){holidayWorlds[world].scene.tap(x*W,y*H,sim);if(!quiet)draw();return}if(ripples.length>=5)ripples.shift();
  const c=palettes[pal],angle=Math.random()*TAU,random=Math.random;
  ripples.push({x,y,t:sim,angle,petals:[8,7,5][world],colors:[c[3],c[4],c[5],c[6]],seeds:Array.from({length:10},(_,i)=>({angle:angle+i*TAU/10+(random()-.5)*.22,delay:.18+random()*.25,distance:.57+random()*.69,size:random(),color:i%3,leaf:i%3===0}))});if(!quiet)draw();
 }
@@ -513,7 +601,7 @@ let worldweaverEnabled=true;
 try{worldweaverEnabled=localStorage.getItem('mi-worldweaver-v1')!=='off'}catch{}
 livingValley.setWeave(worldweaverEnabled);
 $('worldweaver').onclick=()=>{riverEnd();restSketch(1.0);worldweaverEnabled=!worldweaverEnabled;livingValley.setWeave(worldweaverEnabled);try{localStorage.setItem('mi-worldweaver-v1',worldweaverEnabled?'on':'off')}catch{}updateLabel();};
-function updateLabel(){updateTurnout();updateShiftControls();$('now').textContent=worlds[world]+' · '+names[pal];const wv=$('worldweaver');wv.hidden=world!==8;wv.setAttribute('aria-pressed',String(worldweaverEnabled));wv.textContent='Worldweaver: '+(worldweaverEnabled?'on':'off');const holiday=holidayWorlds[world];if(holiday){const help=world===8?(worldweaverEnabled?'Drag high to raise mountains. Start a drag in the bottom third to draw Moon Creek. ':'Tap for a nightflower. Drag for a soft light trail. '):holiday.help;cvs.setAttribute('aria-label',worlds[world]+'. '+help.trim());$('gestureHelp').textContent=help;return}cvs.setAttribute('aria-label',world===3?'Starlit Highway driver’s-eye view. Tap for starlight or swipe for a neon trail.':world===4?'Cosmic Web. Tap to send light between galaxies or swipe to draw a filament.':world===5?'Lone Star Night. Tap for fireflies or swipe to draw a trail of light.':'Animated blacklight world. Tap for a blossom. Hold and drag to draw a blooming river. Press R for a blossom.');$('gestureHelp').textContent=world===3?'Watch the road change on its own. Tap or swipe for starlight. ':world===4?'Tap a bright galaxy and watch for a distant Afterglow. Swipe to weave a filament. ':world===5?'Tap for fireflies or swipe to draw a trail of light. ':'Tap for a blossom. Hold and drag to draw a blooming river. '}
+function updateLabel(){updateTurnout();updateShiftControls();$('now').textContent=worlds[world]+' · '+names[pal];const wv=$('worldweaver');wv.hidden=world!==8;wv.setAttribute('aria-pressed',String(worldweaverEnabled));wv.textContent='Worldweaver: '+(worldweaverEnabled?'on':'off');const holiday=holidayWorlds[world];if(world===1){const help='Tap or trace to gather fireflies. Hold and drag to draw a light trail.';cvs.setAttribute('aria-label','Lantern Marsh. '+help);$('gestureHelp').textContent=help;return}if(holiday){const help=world===8?(worldweaverEnabled?'Drag high to raise mountains. Start a drag in the bottom third to draw Moon Creek. ':'Tap for a nightflower. Drag for a soft light trail. '):holiday.help;cvs.setAttribute('aria-label',worlds[world]+'. '+help.trim());$('gestureHelp').textContent=help;return}cvs.setAttribute('aria-label',world===3?'Starlit Highway driver’s-eye view. Tap for starlight or swipe for a neon trail.':world===4?'Cosmic Web. Tap to send light between galaxies or swipe to draw a filament.':world===5?'Lone Star Night. Tap for fireflies or swipe to draw a trail of light.':'Animated blacklight world. Tap for a blossom. Hold and drag to draw a blooming river. Press R for a blossom.');$('gestureHelp').textContent=world===3?'Watch the road change on its own. Tap or swipe for starlight. ':world===4?'Tap a bright galaxy and watch for a distant Afterglow. Swipe to weave a filament. ':world===5?'Tap for fireflies or swipe to draw a trail of light. ':'Tap for a blossom. Hold and drag to draw a blooming river. '}
 function mix(w,p,s){
  const changed=world!==w||pal!==p;
  if(changed&&!freeze){const a=document.createElement('canvas');a.width=cvs.width;a.height=cvs.height;a.getContext('2d').drawImage(cvs,0,0);xf={canvas:a,at:performance.now()}}
@@ -715,7 +803,7 @@ function riverEnd(clear=false,preserveValley=false){
  const h=riverHold;riverHold=null;
  if(h){clearTimeout(h.timer);try{if(cvs.hasPointerCapture(h.id))cvs.releasePointerCapture(h.id)}catch{}}
  riverStopAudio(clear);
- if(clear){riverMarks=[];riverDots=[];riverBlooms=[];starlitHighway.clear();cosmicWeb.clear();loneStarNight.clear();for(const {scene} of Object.values(holidayWorlds))if(!preserveValley||scene!==livingValley)scene.clear()}
+ if(clear){riverMarks=[];riverDots=[];riverBlooms=[];marshAmbience.clear();starlitHighway.clear();cosmicWeb.clear();loneStarNight.clear();for(const {scene} of Object.values(holidayWorlds))if(!preserveValley||scene!==livingValley)scene.clear()}
 }
 
 function riverPlant(h,x,y,angle,t){
@@ -756,6 +844,7 @@ function riverSample(h,point,final=false){
  if(h.holiday){h.last=h.holiday.addTrail(h.token,h.variant,point,h.last,sim,final);return}
  if(h.lone){h.last=loneStarNight.addTrail(h.token,h.variant,point,h.last,sim);return}
  if(h.cosmic){h.last=cosmicWeb.addTrail(h.token,h.variant,point,h.last,sim);return}
+ if(world===1)marshAmbience.call(point.x/W,point.y/H,sim);
  if(h.highway){h.last=starlitHighway.addTrail(h.token,h.variant,point,h.last,sim,pal);return}
  const t=sim,old=h.last,dx=old?point.x-old.x:0,dy=old?point.y-old.y:0,dist=Math.hypot(dx,dy);
  if(old&&dist<5)return;
