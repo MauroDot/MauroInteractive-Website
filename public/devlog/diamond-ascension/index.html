@@ -27,10 +27,28 @@
 <p class="eyebrow">Baseball simulation · Development journal 01</p>
 <h1>Diamond Ascension</h1>
 <p class="lead">The swing started to feel right. Now the field is starting to look the part.</p>
-<p class="byline">Thomas Mauro · <time datetime="2026-12-13">December 13, 2026</time> · <a href="#pitching-comparison">Latest: pitching mechanics</a></p>
+<p class="byline">Thomas Mauro · <time datetime="2026-12-13">December 13, 2026</time> · <a href="#batting-timing-and-settings">Latest: batting timing and display settings</a></p>
 <p class="da-copy"><strong><a href="uniform-review/">Explore the uniform and equipment gallery →</a></strong> · <a href="#first-look-video">Watch the original 35-second comparison</a></p>
+<section id="batting-timing-and-settings" aria-labelledby="batting-timing-heading">
+  <p class="eyebrow">Latest update &middot; December 21, 2026</p>
+  <h2 id="batting-timing-heading">Why the same swing didn&rsquo;t always get the same hit</h2>
+  <p class="da-copy">A swing that looked right would sometimes go foul or miss. Before touching the batting difficulty, I wanted to know where the difference came from: the hit calculation, or the moment the game received the swing?</p>
+  <figure>
+    <video controls playsinline preload="none" poster="media/diamond-ascension-settings-poster.webp" width="1280" height="800" style="display:block;width:100%;height:auto;border-radius:10px;background:#081718" aria-label="Diamond Ascension settings walkthrough with a manual resolution change and revert">
+      <source src="media/diamond-ascension-settings-walkthrough.mp4" type="video/mp4">
+      <a href="media/diamond-ascension-settings-walkthrough.mp4">Open the settings walkthrough directly</a>.
+    </video>
+    <figcaption>17 seconds of actual Windows development footage, slowed for readability. See the HUD scale change, then switch the window from 1600 × 900 to 1280 × 720 and revert it before returning to batting practice. On-screen notes, no audio. <a href="media/diamond-ascension-settings-walkthrough.mp4">Open the video directly</a>.</figcaption>
+  </figure>
+  <h3>Same timing, same result</h3>
+  <p class="da-copy">All 4,704 replay cases matched the previous build when the swing reached the simulation at the same time. All 40 scripted swings matched replays of when the game actually received them. In one controlled 30 FPS test, four swings arrived about 25 milliseconds late and went foul. A forced 100-millisecond stall turned four swings into misses. Those small samples aren&rsquo;t predictions of player hit rates. The batting windows, contact rules, and pitch release stayed unchanged.</p>
+  <h3>A longer run on Titan</h3>
+  <p class="da-copy">The Windows build averaged about 60 FPS during 15 minutes of uninterrupted automated batting. Across the full 32-minute session, it completed 1,008 pitches with no recorded dropped actions or mismatched results. One settings transition still hitched. And while the monitor output was 5120 × 1440, the camera rendered a centered 2560 × 1440 batting view. This was not a full-width ultrawide benchmark.</p>
+  <h3>More control between pitches</h3>
+  <p class="da-copy">The new menu lets you choose a display mode and output resolution, change graphics quality, and adjust the 3D render scale separately from the interface size. Display changes roll back if you don&rsquo;t confirm them. Next I&rsquo;ll test how the swing feels with a physical Xbox controller and how readable low pitches are in ordinary play. The build stays private for now.</p>
+</section>
 <section id="pitching-comparison" aria-labelledby="pitching-comparison-heading">
-  <p class="eyebrow">Latest update &middot; December 15, 2026</p>
+  <p class="eyebrow">Pitching update &middot; December 15, 2026</p>
   <h2 id="pitching-comparison-heading">Taking the twirl out of the pitch</h2>
   <p class="da-copy">From behind home plate, something about Ellis Vale&rsquo;s throw kept pulling our eyes away from the ball. Measuring the motion revealed an extra full turn in the upper arm in both older deliveries. Two new options remove that measured turn without changing when the ball leaves his hand: 680 milliseconds after the pitch command.</p>
   <figure>
