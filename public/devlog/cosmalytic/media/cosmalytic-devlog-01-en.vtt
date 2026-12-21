@@ -1,172 +1,148 @@
 WEBVTT
 
-00:00:00.649 --> 00:00:05.165
+00:00:00.680 --> 00:00:04.210
 COSMALYTIC is a research workbench from Mauro
 Interactive.
 
-00:00:05.932 --> 00:00:09.262
+00:00:04.540 --> 00:00:07.125
 The idea is to follow the evidence from an
 archived
 
-00:00:09.297 --> 00:00:13.758
+00:00:07.160 --> 00:00:10.770
 observation to a result you can inspect and
 reproduce.
 
-00:00:14.428 --> 00:00:17.027
+00:00:11.040 --> 00:00:13.690
 The version you're seeing runs locally on
 Windows.
 
-00:00:17.725 --> 00:00:20.958
+00:00:13.900 --> 00:00:16.450
 It's a work in progress, not a public release.
 
-00:00:21.614 --> 00:00:22.972
-In Research Explorer,
+00:00:16.740 --> 00:00:19.465
+In Research Explorer, you can look up a star by
 
-00:00:23.725 --> 00:00:26.986
-you can look up a star by name or its
+00:00:19.500 --> 00:00:23.905
+name or its TESS catalog number, select
+observation sectors, and
 
-00:00:27.021 --> 00:00:32.559
-TESS catalog number, select observation
-sectors, and save
+00:00:23.940 --> 00:00:25.230
+save an investigation.
 
-00:00:32.594 --> 00:00:33.662
-an investigation.
-
-00:00:34.787 --> 00:00:39.358
+00:00:25.500 --> 00:00:28.785
 A light curve shows how the star's measured
-brightness
+brightness changes
 
-00:00:40.387 --> 00:00:41.662
-changes over time.
+00:00:28.820 --> 00:00:29.570
+over time.
 
-00:00:42.746 --> 00:00:45.689
+00:00:29.780 --> 00:00:32.670
 The periodogram looks for patterns that repeat.
 
-00:00:45.973 --> 00:00:49.166
+00:00:33.059 --> 00:00:36.065
 Fold the light curve at a candidate period, and
 you
 
-00:00:49.201 --> 00:00:51.082
+00:00:36.100 --> 00:00:38.230
 can see whether the dips line up.
 
-00:00:51.449 --> 00:00:55.331
+00:00:38.520 --> 00:00:41.970
 Validation Lab checks that workflow against
 known examples.
 
-00:00:55.725 --> 00:00:58.172
+00:00:42.320 --> 00:00:44.810
 Reliability Lab asks where it breaks.
 
-00:00:58.952 --> 00:01:04.311
+00:00:45.080 --> 00:00:50.765
 We use authentic observations alongside labeled
-simulations and
+simulations and artificial signals
 
-00:01:04.346 --> 00:01:07.207
-artificial signals added to real data.
+00:00:50.800 --> 00:00:51.970
+added to real data.
 
-00:01:07.946 --> 00:01:11.027
+00:00:52.260 --> 00:00:56.105
 That gives us known answers to test against
+without mistaking
 
-00:01:12.070 --> 00:01:13.938
-without mistaking a test signal
+00:00:56.140 --> 00:00:57.930
+a test signal for a discovery.
 
-00:01:14.801 --> 00:01:15.800
-for a discovery.
-
-00:01:16.801 --> 00:01:20.090
+00:00:58.180 --> 00:01:01.205
 The latest study put both methods on the same
 one
 
-00:01:20.125 --> 00:01:22.379
+00:01:01.240 --> 00:01:03.010
 hundred seventy-four inputs.
 
-00:01:23.173 --> 00:01:27.165
+00:01:03.280 --> 00:01:06.785
 On the new injections, exact period and phase
-recoveries
+recoveries rose
 
-00:01:28.125 --> 00:01:29.524
-rose from fifty-seven
+00:01:06.820 --> 00:01:09.910
+from fifty-seven to fifty-nine out of seventy-
+two.
 
-00:01:30.511 --> 00:01:31.538
-to fifty-nine
+00:01:10.260 --> 00:01:13.225
+For the shallowest group, that was eleven to
+thirteen out
 
-00:01:32.290 --> 00:01:33.593
-out of seventy-two.
+00:01:13.260 --> 00:01:14.190
+of twenty-four.
 
-00:01:34.801 --> 00:01:36.131
-For the shallowest group,
-
-00:01:37.201 --> 00:01:39.000
-that was eleven to thirteen
-
-00:01:39.739 --> 00:01:40.958
-out of twenty-four.
-
-00:01:42.097 --> 00:01:45.344
+00:01:14.420 --> 00:01:17.865
 But the number of correct results eligible for
-review
+review stayed
 
-00:01:46.387 --> 00:01:47.758
-stayed at fifty-five.
+00:01:17.900 --> 00:01:18.950
+at fifty-five.
 
-00:01:48.842 --> 00:01:52.655
+00:01:19.160 --> 00:01:22.405
 We saw fewer alerts from noise and fewer
 confounders passed
 
-00:01:52.690 --> 00:01:53.179
+00:01:22.440 --> 00:01:22.950
 review.
 
-00:01:54.332 --> 00:01:55.731
+00:01:23.200 --> 00:01:24.550
 We also saw the limit.
 
-00:01:56.911 --> 00:02:01.276
+00:01:24.880 --> 00:01:28.290
 All eight equal or near equal binaries in that
 test
 
-00:02:01.532 --> 00:02:04.476
+00:01:28.380 --> 00:01:31.010
 still passed at half their true orbital period.
 
-00:02:05.173 --> 00:02:10.062
+00:01:31.220 --> 00:01:35.430
 The experimental method also set aside one
-legitimate
+legitimate injected signal.
 
-00:02:11.049 --> 00:02:12.682
-injected signal.
+00:01:35.860 --> 00:01:41.145
+So version 005 stays experimental, and 004
+remains the study
 
-00:02:13.642 --> 00:02:17.510
-So version 005 stays experimental,
+00:01:41.180 --> 00:01:41.850
+default.
 
-00:02:18.566 --> 00:02:22.227
-and 004 remains the study default.
+00:01:42.080 --> 00:01:45.805
+Before version 1, the priorities are better
+separation of eclipsing
 
-00:02:23.339 --> 00:02:24.710
-Before version one,
+00:01:45.840 --> 00:01:50.225
+binaries from planet-like signals, testing on
+new observations, and a
 
-00:02:25.849 --> 00:02:28.034
-the priorities are better separation
+00:01:50.260 --> 00:01:52.950
+smoother way to save and export evidence.
 
-00:02:29.035 --> 00:02:30.462
-for eclipsing binaries
+00:01:53.140 --> 00:01:56.285
+Early 2027 is the target, not a date on the
 
-00:02:31.242 --> 00:02:32.862
-from planet-like signals,
+00:01:56.320 --> 00:01:56.930
+calendar.
 
-00:02:34.277 --> 00:02:36.020
-testing on new observations,
-
-00:02:37.352 --> 00:02:38.531
-and a smoother way
-
-00:02:39.711 --> 00:02:42.517
-to save and export evidence.
-
-00:02:43.849 --> 00:02:46.917
-Early twenty twenty-seven is the target,
-
-00:02:48.221 --> 00:02:49.965
-not a date on the calendar.
-
-00:02:51.256 --> 00:02:53.897
+00:01:57.160 --> 00:01:58.825
 The goal is a tool that makes it clear what
 
-00:02:53.932 --> 00:02:56.462
+00:01:58.860 --> 00:02:00.750
 the data supports and what it doesn't.
