@@ -84,37 +84,48 @@ function createSound(ac,bus){
 }
 function chime(){sound?.chime()}
 function liveTrail(ac,destination){
- const mix=ac.createGain(),movement=ac.createGain(),panner=typeof ac.createStereoPanner==='function'?ac.createStereoPanner():null;
- mix.gain.value=1.3;movement.gain.value=.84;mix.connect(movement);
- if(panner){movement.connect(panner);panner.connect(destination)}else movement.connect(destination);
- const ratios=[1,1.5,2,2.5,3,4],weights=[.37,.23,.16,.08,.045,.023],voices=[];
- const nodes=[mix,movement];if(panner)nodes.push(panner);
- const lfo=ac.createOscillator(),lfoGain=ac.createGain();lfo.type='sine';lfo.frequency.value=.38;lfoGain.gain.value=.08;lfo.connect(lfoGain).connect(mix.gain);nodes.push(lfo,lfoGain);
- const lfo2=ac.createOscillator(),lfo2Gain=ac.createGain();lfo2.type='sine';lfo2.frequency.value=.61;lfo2Gain.gain.value=.018;nodes.push(lfo2,lfo2Gain);
- for(let i=0;i<ratios.length;i++){const osc=ac.createOscillator(),gain=ac.createGain();osc.type='sine';osc.frequency.value=330*ratios[i];osc.detune.value=i%2?2:-2;gain.gain.value=weights[i];osc.connect(gain).connect(mix);voices.push({osc,gain});nodes.push(osc,gain)}
- lfo2.connect(lfo2Gain).connect(voices[3].gain.gain);
- let running=false,finished=false,last=null,target=330,brightness=.7,trailSpeed=0;
- const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ const mix=ac.createGain();mix.gain.value=1;mix.connect(destination);
+ const tails=new Set(),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ let running=false,finished=false,last=null,lastStrike=-Infinity,travel=0,target=0,brightness=.7,strikes=0;
+ function clean(){if(finished||running||tails.size)return;finished=true;src.onended?.()}
+ function strike(point,w,h){
+  if(!running||tails.size>=9)return;
+  const now=ac.currentTime,nx=clamp(point.x/w,0,1),ny=clamp(point.y/h,0,1);
+  const notes=chords[star()[0]],choice=Math.min(4,Math.floor(nx*5));
+  // The same chord family as the tap chime, voiced like small glass/metal wind bells.
+  const midi=notes[choice]+(notes[choice]<55?24:12);
+  target=hz(midi);brightness=.35+.65*(1-ny);strikes++;
+  const gain=ac.createGain(),panner=typeof ac.createStereoPanner==='function'?ac.createStereoPanner():null;
+  if(panner){panner.pan.value=(nx-.5)*.8;gain.connect(panner).connect(mix)}else gain.connect(mix);
+  const peak=.75+Math.random()*.10,attack=.035+Math.random()*.025,decay=1.75+Math.random()*.25;
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(peak,now+attack);gain.gain.exponentialRampToValueAtTime(.001,now+decay);
+  const partials=[[1,.81,0],[2,.13*brightness,.78],[2.74,.05*brightness,.47],[4.08,.025*brightness,.25]];
+  const pairs=partials.map(([ratio,weight,duration])=>{
+   const o=ac.createOscillator(),p=ac.createGain();o.type='sine';o.frequency.value=target*ratio;
+   p.gain.setValueAtTime(weight,now);if(duration)p.gain.exponentialRampToValueAtTime(.0001,now+duration);
+   o.connect(p).connect(gain);o.start(now);o.stop(now+decay+.08);return [o,p];
+  });
+  const entry={gain,panner,pairs};tails.add(entry);
+  pairs[0][0].onended=()=>{if(!tails.delete(entry))return;for(const pair of pairs)for(const n of pair)n.disconnect();gain.disconnect();panner?.disconnect();clean()};
+ }
  function move(point,w,h){
   if(finished||!point||!(w>0&&h>0))return;
-  const now=ac.currentTime,nx=clamp(point.x/w,0,1),ny=clamp(point.y/h,0,1),wall=performance.now();
-  if(last&&wall-last.wall<24)return;
-  const speed=last?Math.hypot(point.x-last.x,point.y-last.y)/Math.max(.025,(wall-last.wall)/1000)/Math.max(1,Math.min(w,h)):0;
-  last={x:point.x,y:point.y,wall};trailSpeed=clamp(speed*.36,0,1);brightness=.34+.66*(1-ny);
-  const notes=chords[star()[0]],choice=Math.min(2,Math.floor(nx*3));
-  const shift=notes[2]<60?12:0;target=hz(notes[2+choice]+shift);
-  voices.forEach((v,i)=>{v.osc.frequency.setTargetAtTime(target*ratios[i],now,.12+i*.025);v.gain.gain.setTargetAtTime(weights[i]*(i<2?1:.46+.70*brightness),now,.16)});
-  movement.gain.setTargetAtTime(.78+.15*trailSpeed,now,.2);if(panner)panner.pan.setTargetAtTime((nx-.5)*.7,now,.18);
+  const now=ac.currentTime;
+  if(last)travel+=Math.hypot(point.x-last.x,point.y-last.y)/Math.max(1,Math.min(w,h));
+  last={x:point.x,y:point.y,w,h};
+  if(!running)return;
+  // Travel, not holding still, makes individual strikes; no oscillator glissando or drone.
+  if(now-lastStrike>=.19&&travel>=.029){travel=0;lastStrike=now;strike(point,w,h)}
  }
  const src={
   onended:null,
   move,
-  start(){if(running||finished)return;running=true;for(const {osc} of voices)osc.start();lfo.start();lfo2.start()},
-  stop(when=ac.currentTime){if(finished||!running)return;for(const osc of [...voices.map(v=>v.osc),lfo,lfo2])try{osc.stop(when)}catch{}},
-  disconnect(){for(const n of nodes)try{n.disconnect()}catch{}},
-  view(){return {kind:'live-oscillators',target,brightness,trailSpeed,running:running&&!finished}}
+  start(){if(running||finished)return;running=true;if(last){lastStrike=ac.currentTime;strike(last,last.w,last.h)}},
+  stop(when=ac.currentTime){if(finished)return;running=false;for(const {pairs} of tails)for(const [o] of pairs){if(when<=ac.currentTime+.05)try{o.stop(when)}catch{}}clean()},
+  disconnect(){try{mix.disconnect()}catch{}},
+  view(){return {kind:'live-wind-chimes',target,brightness,strikes,activeBells:tails.size,running:running&&!finished}}
  };
- voices[0].osc.onended=()=>{if(finished)return;finished=true;src.onended?.()};return src;
+ return src;
 }
 return {base,draw,tap,addTrail,enter,leave,setPath,setStage,next,togglePause,resumeEvolution,setSpeed,subscribe,view,clear,createSound,chime,liveTrail};
 })();
