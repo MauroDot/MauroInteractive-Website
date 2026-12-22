@@ -1,5 +1,5 @@
 /* Celestial Evolution — original procedural artwork for Midnight Mycelium.
-   Inspired by Ian's AVA Universe. No AVA source/assets or recorded audio used.
+   Inspired by Ian Heinzinger's AVA Universe. No AVA source/assets or recorded audio used.
    Artistic stellar life-cycle paths based on NASA's star-lifecycle descriptions. */
 'use strict';
 const celestialEvolution=(()=>{
@@ -51,7 +51,7 @@ function leave(){active=false;clear()}
 function setPath(value){prior=star()[0];oldProgress=elapsed/stageLength;let v=String(value);tour=v==='tour';route=tour?0:Math.max(0,Math.min(paths.length-1,Number(v)||0));index=0;elapsed=0;fade=0;seed+=.07;lastFrame=-1;announce()}
 function setStage(i){prior=star()[0];oldProgress=elapsed/stageLength;index=Math.max(0,Math.min(paths[route].length-1,Number(i)||0));elapsed=0;fade=0;lastFrame=-1;announce()}
 function next(){if(index===paths[route].length-1&&tour){prior=star()[0];oldProgress=elapsed/stageLength;route=(route+1)%paths.length;index=0;elapsed=0;fade=0;seed+=.13;lastFrame=-1;announce()}else setStage((index+1)%paths[route].length)}
-function togglePause(){paused=!paused;announce()}function setSpeed(v){speed=Math.max(.3,Math.min(3,Number(v)||1));}
+function togglePause(){paused=!paused;announce()}function resumeEvolution(){paused=false;announce()}function setSpeed(v){speed=Math.max(.3,Math.min(3,Number(v)||1));}
 function clear(){particles=[];rings=[];seeds=[]}
 function rgb(c,a){return 'rgba('+c.join(',')+','+a+')'}
 function seedAt(x,y,t,burst){let col=palettes[star()[0]];if(burst){seeds.push({x,y,t,col});rings.push({x,y,t,col});}for(let i=0;i<(burst?22:4);i++){const a=Math.random()*Math.PI*2,v=(burst?55:24)*Math.random(),life=2+Math.random()*3;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t,life,col,size:.7+Math.random()*1.7})}particles=particles.slice(-520);rings=rings.slice(-16);seeds=seeds.slice(-20)}
@@ -63,7 +63,7 @@ function fit(){if(!canvas||!gl)return;const d=Math.min(1.15,1100/Math.max(width,
 function base(ctx,w,h,p){width=w;height=h;pal=p;ctx.fillStyle='#050711';ctx.fillRect(0,0,w,h);if(!canvas&&!pending&&!failed){pending=true;requestAnimationFrame(()=>setTimeout(()=>{pending=false;prepare()},65))}fit();}
 function glow(ctx,x,y,r,c,a){const g=ctx.createRadialGradient(x,y,0,x,y,Math.max(1,r));g.addColorStop(0,rgb(c,a));g.addColorStop(1,rgb(c,0));ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
 function fallback(ctx){ctx.fillStyle='#050711';ctx.fillRect(0,0,width,height);const id=star()[0],c=palettes[id],m=Math.min(width,height),x=width*.5,y=height*.46;for(let i=0;i<145;i++){const a=Math.sin(i*12.9898)*43758.5453,b=Math.sin(i*78.233)*43758.5453;ctx.fillStyle='rgba(220,232,255,'+(.20+(i%6)*.10)+')';ctx.fillRect((a-Math.floor(a))*width,(b-Math.floor(b))*height,1+(i%9===0),1+(i%9===0));}glow(ctx,x,y,m*.48,c,.28);let radius=m*([.18,.075,.215,.30,.20,.039,.255,.35,.04,.12,.028,.09,.06][id]);if([0,1,4,8,9,11,12].includes(id)){ctx.save();ctx.translate(x,y);ctx.rotate(-.27);ctx.strokeStyle=rgb(c,.43);ctx.lineWidth=m*.013;for(let k=0;k<5;k++){ctx.beginPath();ctx.ellipse(0,0,radius+m*(.10+k*.03),Math.max(2,(radius+m*(.10+k*.03))*(id===1||id===11||id===12?.33:.85)),0,0,Math.PI*2);ctx.stroke()}ctx.restore()}if(id!==0&&id!==9){glow(ctx,x,y,radius*1.55,c,.65);const grad=ctx.createRadialGradient(x-radius*.22,y-radius*.28,radius*.07,x,y,radius);grad.addColorStop(0,'#fff1d6');grad.addColorStop(.55,rgb(c,1));grad.addColorStop(1,'#351832');ctx.fillStyle=id===11?'#030306':grad;ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill()}}
-function draw(ctx,t){const dt=Math.max(0,Math.min(.10,t-last));last=t;time+=dt;if(!paused){elapsed+=dt*speed;if(elapsed>=stageLength)next()}fade=Math.min(1,fade+dt*.48);
+function draw(ctx,t,freeze=false){const dt=Math.max(0,Math.min(.10,t-last));last=t;time+=dt;if(!paused){elapsed+=dt*speed;if(elapsed>=stageLength)next()}fade=freeze?1:Math.min(1,fade+dt*.48);if(freeze)lastFrame=-1;
  if(program&&gl){try{if(lastFrame<0||time-lastFrame>=.034){fit();gl.uniform2f(loc.res,canvas.width,canvas.height);gl.uniform1f(loc.t,time);gl.uniform1f(loc.a,prior);gl.uniform1f(loc.b,star()[0]);gl.uniform1f(loc.mixv,fade);gl.uniform1f(loc.progress,Math.min(1,elapsed/stageLength));gl.uniform1f(loc.oldProgress,oldProgress);gl.uniform1f(loc.seed,seed);gl.uniform1f(loc.palette,pal);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);lastFrame=time;}ctx.drawImage(canvas,0,0,width,height)}catch{graphicsFailed();fallback(ctx)}}else fallback(ctx);
  ctx.save();ctx.globalCompositeOperation='lighter';particles=particles.filter(p=>t-p.t<p.life);for(const p of particles){const age=Math.max(0,t-p.t),a=(1-age/p.life)*.66;ctx.fillStyle=rgb(p.col,a);ctx.beginPath();ctx.arc(p.x+p.vx*age*.70,p.y+p.vy*age*.70,p.size,0,Math.PI*2);ctx.fill()}rings=rings.filter(r=>t-r.t<2.6);for(const r of rings){let a=t-r.t;ctx.strokeStyle=rgb(r.col,(1-a/2.6)*.24);ctx.lineWidth=1;ctx.beginPath();ctx.arc(r.x,r.y,5+a*32,0,Math.PI*2);ctx.stroke()}seeds=seeds.filter(s=>t-s.t<7);for(const s of seeds){let age=t-s.t,alpha=Math.max(0,Math.min(1,age/1.6,(7-age)/2.5)),r=10+Math.max(0,3-age)*6;glow(ctx,s.x,s.y,r,s.col,alpha*.8);glow(ctx,s.x,s.y,Math.max(1,r*.20),[255,255,255],alpha*.85)}ctx.restore();
 }
@@ -83,5 +83,5 @@ function createSound(ac,bus){
  const obj={retune,chime,stop(){if(disposed)return;disposed=true;clearInterval(timer);for(const {gain,pair} of tails){for(const n of pair){try{n.stop?.()}catch{}n.disconnect()}gain.disconnect()}tails.clear();for(const n of nodes){try{n.stop?.()}catch{}try{n.disconnect()}catch{}}if(sound===obj)sound=null}};sound=obj;return obj;
 }
 function chime(){sound?.chime()}
-return {base,draw,tap,addTrail,enter,leave,setPath,setStage,next,togglePause,setSpeed,subscribe,view,clear,createSound,chime};
+return {base,draw,tap,addTrail,enter,leave,setPath,setStage,next,togglePause,resumeEvolution,setSpeed,subscribe,view,clear,createSound,chime};
 })();
