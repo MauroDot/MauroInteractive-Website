@@ -1,0 +1,77 @@
+WEBVTT
+
+00:00:01.000 --> 00:00:03.390
+Welcome back to The Singularity Effect.
+
+00:00:03.560 --> 00:00:07.850
+This is our latest planetary rendering
+milestone: bringing the view from deep
+
+00:00:07.880 --> 00:00:11.060
+space down to the curvature
+of distant worlds.
+
+00:00:15.220 --> 00:00:18.870
+As we approach a rocky planet, the
+terrain resolves into persistent
+
+00:00:18.900 --> 00:00:22.710
+landmarks, with detail adapting to
+the camera rather than changing the
+
+00:00:22.740 --> 00:00:24.330
+world's physical scale.
+
+00:00:24.500 --> 00:00:28.560
+From chase camera to cockpit,
+the horizon is there to explore.
+
+00:00:33.470 --> 00:00:37.920
+Here is the original renderer, then the
+detailed renderer, in the same paused
+
+00:00:37.950 --> 00:00:38.610
+scene.
+
+00:00:41.410 --> 00:00:44.080
+The new moon treatment
+reveals cratered highlands.
+
+00:00:52.550 --> 00:00:56.280
+Gas giants have atmospheric bands and
+surface lighting that respond to the
+
+00:00:56.310 --> 00:00:57.210
+environment.
+
+00:01:01.880 --> 00:01:05.350
+The celestial clock can pause
+while we fly, then resume.
+
+00:01:05.970 --> 00:01:08.640
+The simulation remains
+separate from the visuals.
+
+00:01:08.770 --> 00:01:12.580
+We have retained the flight controls,
+procedural systems and existing save
+
+00:01:12.610 --> 00:01:13.680
+compatibility.
+
+00:01:13.810 --> 00:01:18.060
+This is actual development gameplay,
+not a cinematic recreation.
+
+00:01:21.340 --> 00:01:25.310
+Planetary rendering is just one step
+toward the universe we want you to
+
+00:01:25.340 --> 00:01:26.350
+explore.
+
+00:01:26.380 --> 00:01:28.750
+The candidate is still in private testing.
+
+00:01:28.780 --> 00:01:30.250
+Thanks for following the journey.

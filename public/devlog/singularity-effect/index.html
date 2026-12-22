@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#07111e">
   <title>The Singularity Effect: From Unity to Unreal | Mauro Interactive Devlog</title>
-  <meta name="description" content="Thomas Mauro revisits his original Unity black hole sandbox in Unreal Engine, with gameplay recordings of stellar evolution, supernova flybys, black hole mergers and the Cosmic Sandbox.">
+  <meta name="description" content="Thomas Mauro revisits his original Unity black hole sandbox in Unreal Engine, with planetary rendering, stellar evolution, supernova flybys, black hole mergers and the Cosmic Sandbox.">
   <link rel="canonical" href="https://maurointeractive.com/devlog/singularity-effect/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="The Singularity Effect: From Unity to Unreal">
-  <meta property="og:description" content="From a Unity gravity experiment to an interactive Unreal sandbox with four spacecraft cameras.">
+  <meta property="og:description" content="From a Unity gravity experiment to an interactive Unreal sandbox with detailed planetary rendering.">
   <meta property="og:url" content="https://maurointeractive.com/devlog/singularity-effect/">
-  <meta property="og:image" content="https://maurointeractive.com/devlog/singularity-effect/media/share.jpg">
-  <meta property="og:image:alt" content="Cygnus and its bright accretion disk in The Singularity Effect">
+  <meta property="og:image" content="https://maurointeractive.com/devlog/singularity-effect/media/planetary-rendering-poster.webp">
+  <meta property="og:image:alt" content="A rendered planet seen from space in The Singularity Effect">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/assets/css/site.css">
   <link rel="stylesheet" href="/assets/css/devlog.css">
@@ -29,9 +29,33 @@
     <p class="lead">From a Unity black hole experiment to an Unreal Engine space sandbox.</p>
     <p class="byline">Thomas Mauro &middot; <time datetime="2026-12-11">December 11, 2026</time></p>
     <figure class="tse-hero"><a href="media/03-observatory.webp"><img src="media/03-observatory.webp" width="1440" height="810" alt="A bright orange accretion disk bends around the central shadow of Cygnus against a purple starfield."></a></figure>
-    <nav class="tse-jump" aria-label="In this devlog"><a href="#full-walkthrough">Latest: Full walkthrough</a><a href="#original-unity">Play the Unity original</a><a href="#stellar-evolution">Supernova flyby</a><a href="#black-hole-mergers">Black hole mergers</a><a href="#seeded-systems">Seeded systems</a><a href="#spacecraft-cameras">Spacecraft cameras</a><a href="#cosmic-sandbox">Cosmic Sandbox</a><a href="#origins">Unity origins</a><a href="#gravity">What changed</a><a href="#footage">Gameplay footage</a></nav>
+    <nav class="tse-jump" aria-label="In this devlog"><a href="#planetary-rendering">Latest: Planetary rendering</a><a href="#full-walkthrough">Full sandbox walkthrough</a><a href="#original-unity">Play the Unity original</a><a href="#stellar-evolution">Supernova flyby</a><a href="#black-hole-mergers">Black hole mergers</a><a href="#seeded-systems">Seeded systems</a><a href="#spacecraft-cameras">Spacecraft cameras</a><a href="#cosmic-sandbox">Cosmic Sandbox</a><a href="#origins">Unity origins</a><a href="#gravity">What changed</a><a href="#footage">Gameplay footage</a></nav>
+    <section id="planetary-rendering" aria-labelledby="planetary-rendering-title">
+      <p class="eyebrow">Planetary rendering &middot; <time datetime="2026-12-22">December 22, 2026</time></p>
+      <h2 id="planetary-rendering-title">Bringing distant worlds into view</h2>
+      <p>Our latest Unreal Engine milestone is about making a planet worth approaching. Rocky worlds reveal persistent terrain landmarks, moons show cratered highlands, and gas giants display layered atmospheric bands. Detail adapts smoothly to the camera during flight without changing the simulation&rsquo;s physical scale.</p>
+      <figure>
+        <video controls playsinline preload="none" poster="media/planetary-rendering-poster.webp" aria-label="The Singularity Effect: planetary rendering devlog narrated by Thomas Mauro" width="1920" height="1080">
+          <source src="media/planetary-rendering-devlog.mp4" type="video/mp4">
+          <track kind="captions" src="media/planetary-rendering-en.vtt" srclang="en" label="English">
+          <a href="media/planetary-rendering-devlog.mp4">Open the planetary rendering devlog</a>
+        </video>
+        <figcaption>1:33 of actual packaged Windows development gameplay with a matched original/detailed rendering comparison. Narration: Thomas Mauro (AI voice via ElevenLabs). Music: <cite>Cosmic Web</cite> (Suno). Optional English captions. <a href="media/planetary-rendering-devlog.mp4">Open the video directly</a>.</figcaption>
+      </figure>
+      <h3>What to watch for</h3>
+      <ul>
+        <li><strong>0:16:</strong> Approach a rocky planet and bank along its curved horizon.</li>
+        <li><strong>0:34:</strong> Compare the original and detailed renderers in the same paused scene.</li>
+        <li><strong>0:41:</strong> Approach a cratered moon.</li>
+        <li><strong>0:52:</strong> Observe the gas giant&rsquo;s cloud bands and resume its rotation.</li>
+        <li><strong>1:06:</strong> Retreat into the generated system.</li>
+      </ul>
+      <h3>Keeping the physics intact</h3>
+      <p>The TSE-008A-RC01 engineering handback recorded 75 Editor tests, 28 packaged regressions and 29,658 trajectory comparisons with no measured differences between the rendering modes. A separate independent review added 73 fresh passing checks, including 9,886 renderer-state comparisons and an exact replay of the physics data. The visuals are separate from the authoritative simulation.</p>
+      <p>The candidate remains a work in progress, with physical owner review still pending. Previously reported visible moon fragmentation and gas-giant stripping issues remain unresolved. This is a gameplay development preview, not a playable release or a claim of scientific-grade simulation.</p>
+    </section>
     <section id="full-walkthrough" aria-labelledby="full-walkthrough-title">
-      <p class="eyebrow">Latest walkthrough &middot; <time datetime="2026-12-15">December 15, 2026</time></p>
+      <p class="eyebrow">Sandbox walkthrough &middot; <time datetime="2026-12-15">December 15, 2026</time></p>
       <h2 id="full-walkthrough-title">A Flight Through the Cosmic Sandbox</h2>
       <p>Take the Survey Scout out, generate a system, and set up a two-star orbit. Then watch a close pass strip material, a pair of black holes merge, and a massive star collapse. We stop the celestial clock mid-expansion and fly into the shell to see the filaments up close before letting the event continue.</p>
       <figure>
