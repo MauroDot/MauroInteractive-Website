@@ -323,3 +323,40 @@ run('if(freeze)still();mix(0,0,9);mix(7,0,9);');
 assert.equal(run('christmasNight.windowBeat(sim)'),0);
 assert.equal(run("+$('track').value"),9);
 console.log('PASS: Christmas window reveal, depth snow, mobile layouts, pause and clean re-entry.');
+
+
+
+// A new synapse grows between two unconnected nodes, leaves a cleft, and
+// transfers once; additional disjoint pairs and idea-lights are bounded.
+for(const [w,h] of [[390,844],[844,390],[1280,720]]){
+ run('innerWidth='+w+';innerHeight='+h+';resize();mix(9,1,15);synapticNocturne.enter(100);synapticNocturne.draw(g,100)');
+ assert.ok(run('synapticNocturne.stats().possible>0'));
+ assert.equal(run('synapticNocturne.stats().growth'),null);
+ run('synapticNocturne.draw(g,104)');
+ const start=run('synapticNocturne.stats().growth');
+ assert.equal(start.stage,'growing');assert.equal(start.a,0);assert.ok(start.gap>1);
+ run('synapticNocturne.draw(g,108)');
+ const mid=run('synapticNocturne.stats().growth');
+ assert.equal(mid.stage,'growing');assert.ok(mid.a>0&&mid.a<1&&mid.b>0&&mid.b<1);
+ run('synapticNocturne.draw(g,111.7)');
+ const formed=run('synapticNocturne.stats().growth');
+ assert.equal(formed.stage,'formed');assert.equal(formed.a,1);assert.equal(formed.b,1);assert.equal(formed.arrived,false);
+ run('synapticNocturne.draw(g,113.1)');
+ const transfer=run('synapticNocturne.stats().growth');
+ assert.equal(transfer.stage,'transfer');assert.ok(transfer.signal>0&&transfer.signal<1);
+ run('synapticNocturne.draw(g,115)');
+ assert.equal(run('synapticNocturne.stats().growth.arrived'),true);
+ assert.ok(run('synapticNocturne.stats().ideaClusters>0'));
+ let gstate=run('synapticNocturne.stats().growths');
+ assert.equal(new Set(gstate.flatMap(e=>e.pair)).size,gstate.length*2,'active pairs use distinct cells');
+ const same=JSON.stringify(run('synapticNocturne.stats().growths'));
+ run('synapticNocturne.draw(g,115)');
+ assert.equal(JSON.stringify(run('synapticNocturne.stats().growths')),same);
+ run('synapticNocturne.draw(g,128)');
+ assert.equal(run('synapticNocturne.stats().growth.stage'),'fading');
+ run('synapticNocturne.draw(g,131)');
+ assert.ok(run('synapticNocturne.stats().growths.every(e=>e.age<26.1)'));
+ for(let j=0;j<80;j++){run('synapticNocturne.draw(g,'+(132+j*.72)+')');assert.ok(run('synapticNocturne.stats().growths.length<=2 && synapticNocturne.stats().ideaClusters<=8 && synapticNocturne.stats().activePulses<=36'));}
+ run('synapticNocturne.clear()');assert.equal(run('synapticNocturne.stats().growths.length+synapticNocturne.stats().ideaClusters'),0);
+}
+console.log('PASS: staged growth, disjoint new pairs, visible clefts, transfer particles, idea clusters, fade, bounded repeat and deterministic redraw across viewports.');
