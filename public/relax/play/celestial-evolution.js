@@ -85,11 +85,11 @@ function createSound(ac,bus){
 function chime(){sound?.chime()}
 function liveTrail(ac,destination){
  const mix=ac.createGain(),movement=ac.createGain(),panner=typeof ac.createStereoPanner==='function'?ac.createStereoPanner():null;
- mix.gain.value=.8;movement.gain.value=.84;mix.connect(movement);
+ mix.gain.value=1.3;movement.gain.value=.84;mix.connect(movement);
  if(panner){movement.connect(panner);panner.connect(destination)}else movement.connect(destination);
  const ratios=[1,1.5,2,2.5,3,4],weights=[.37,.23,.16,.08,.045,.023],voices=[];
  const nodes=[mix,movement];if(panner)nodes.push(panner);
- const lfo=ac.createOscillator(),lfoGain=ac.createGain();lfo.type='sine';lfo.frequency.value=.38;lfoGain.gain.value=.05;lfo.connect(lfoGain).connect(mix.gain);nodes.push(lfo,lfoGain);
+ const lfo=ac.createOscillator(),lfoGain=ac.createGain();lfo.type='sine';lfo.frequency.value=.38;lfoGain.gain.value=.08;lfo.connect(lfoGain).connect(mix.gain);nodes.push(lfo,lfoGain);
  const lfo2=ac.createOscillator(),lfo2Gain=ac.createGain();lfo2.type='sine';lfo2.frequency.value=.61;lfo2Gain.gain.value=.018;nodes.push(lfo2,lfo2Gain);
  for(let i=0;i<ratios.length;i++){const osc=ac.createOscillator(),gain=ac.createGain();osc.type='sine';osc.frequency.value=330*ratios[i];osc.detune.value=i%2?2:-2;gain.gain.value=weights[i];osc.connect(gain).connect(mix);voices.push({osc,gain});nodes.push(osc,gain)}
  lfo2.connect(lfo2Gain).connect(voices[3].gain.gain);
