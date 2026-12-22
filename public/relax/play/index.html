@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="guide-file" content="Serena-Welcome.mp3"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#07041b"><link rel="icon" href="/relax/midnight-mycelium.svg" type="image/svg+xml"><meta name="color-scheme" content="dark"><title>Midnight Mycelium • Nocturnal Worlds</title>
+<html lang="en"><meta charset="utf-8"><meta name="guide-file" content="Serena-Welcome.mp3"><meta name="celestial-guide-file" content="celestial-evolution-guide.mp3"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#07041b"><link rel="icon" href="/relax/midnight-mycelium.svg" type="image/svg+xml"><meta name="color-scheme" content="dark"><title>Midnight Mycelium • Nocturnal Worlds</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07041b;color:#f8ecff;font:14px system-ui,sans-serif}canvas{position:absolute;width:100%;height:100%;inset:0;touch-action:none}.ui{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(16px,4vw,56px);transition:opacity .7s}.idle .ui:not(:focus-within){opacity:0}.idle{cursor:none}.idle .ui:not(:focus-within) :is(button,label,select,input){pointer-events:none}.intro{width:max-content;max-width:100%;padding:15px 19px;border-left:1px solid #ba83ff;background:linear-gradient(90deg,#0b0527bb,transparent)}.k{font-size:10px;letter-spacing:.33em;color:#e4b9ff;text-transform:uppercase}.intro h1{font:normal clamp(27px,4vw,54px) Georgia,serif;margin:6px 0;color:#fff4fc;letter-spacing:-.035em}.intro p{margin:0;color:#dfcef3}.dock{width:max-content;max-width:100%;padding:12px 14px;background:#0c0622ed;border:1px solid #a16cc56b;border-radius:16px;box-shadow:0 12px 42px #04021580}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:7px}button,select{pointer-events:auto;background:#21133d;border:1px solid #9b72c6;border-radius:10px;color:#fff4ff;padding:8px 10px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#522c72;border-color:#f7a0ee}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #72ffd9;outline-offset:3px}label{pointer-events:auto;color:#f1ddff;display:inline-flex;align-items:center;gap:6px;padding:4px}input{accent-color:#d184ff;width:70px}.help{color:#cfb8e5;margin:7px 0 0;font-size:11px}.status{color:#91f9df}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(max-width:550px){.ui{padding:12px}.dock{width:100%}.intro p{font-size:12px}.help{line-height:1.4}}@media(prefers-reduced-motion:reduce){.ui{transition:none}}
 .dock{max-width:min(880px,100%)}.scenes{margin-bottom:8px}.scenes span{color:#dfcef3;padding-right:4px}.queue{margin-top:10px;border-top:1px solid #82639a;max-height:min(44vh,360px);overflow:auto;pointer-events:auto;padding:8px 2px 2px}.queue[hidden]{display:none}.queue h2{font:20px Georgia,serif;margin:0 0 8px}.queue ol{margin:10px 0;padding-left:28px}.queue li{margin:6px 0}.queue li span{display:inline-block;min-width:min(290px,40vw);color:#f5e5ff}.queue button{padding:4px 7px;margin-left:4px}.queue:focus-visible{outline:2px solid #72ffd9}.idle .queue{pointer-events:none}#now{color:#a5f6d9}.queue-status{min-height:1.2em}.guide-ui audio{display:none}@media(max-width:550px){button,select{padding:6px;font-size:12px}.queue{max-height:36vh}}
@@ -33,13 +33,13 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 }
 @media(max-height:500px) and (pointer:coarse){.intro{margin-top:42px}.dock{max-height:48dvh}.intro h1{font-size:23px}}
 @media(hover:none),(pointer:coarse){.keyboard-help{display:none}}
-.celestial-controls[hidden],#celestialCredit[hidden],#celestialStageHeading[hidden],#celestialMotion[hidden],#celestialRun[hidden]{display:none}#celestialStageHeading{font-size:12px;color:#f9d8ac;margin-top:3px}#celestialMotion[data-paused="true"],#celestialRun{background:#253e4e;border-color:#aadddf;color:#edfffc}.celestial-controls{padding:7px 0;border-top:1px solid #825dba55;margin-top:5px}.celestial-controls .help{flex-basis:100%;margin:3px 0}.celestial-controls select{max-width:100%}.celestial-controls a{color:#c9b4ed}#celestialCredit{font-size:11px;color:#d0c2e9;margin-top:4px}
+.celestial-controls[hidden],#celestialCredit[hidden],#celestialStageHeading[hidden],#celestialMotion[hidden],#celestialRun[hidden],#celestialTutorial[hidden]{display:none}#celestialStageHeading{font-size:12px;color:#f9d8ac;margin-top:3px}#celestialMotion[data-paused="true"],#celestialRun{background:#253e4e;border-color:#aadddf;color:#edfffc}.celestial-controls{padding:7px 0;border-top:1px solid #825dba55;margin-top:5px}.celestial-controls .help{flex-basis:100%;margin:3px 0}.celestial-controls select{max-width:100%}.celestial-controls a{color:#c9b4ed}#celestialCredit{font-size:11px;color:#d0c2e9;margin-top:4px}
 </style>
 <div class="mm-tools"><a id="back" class="mi-return" href="/relax/">Back to MI Relax</a><button id="uiToggle" class="mm-toggle" type="button" aria-controls="sceneUI back" aria-expanded="true" aria-label="Hide UI"><span>Hide UI</span><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#140c28"/><circle cx="15" cy="12" r="2" fill="#140c28"/><circle cx="10" cy="18" r="2" fill="#140c28"/></svg></button></div>
 <canvas id="sky" aria-label="Animated blacklight mushroom grove. Tap for a blossom. Hold and drag to draw a blooming river. Press R for a blossom."></canvas>
 <div class="ui" id="sceneUI"><header class="intro mm-brand"><img class="mm-mark" src="/relax/midnight-mycelium.svg" alt="" width="62" height="62"><div><div class="k">Blacklight Sessions / 002</div><h1>Midnight Mycelium</h1><p id="now">Velvet Grove · Orchid Night</p><p id="celestialStageHeading" hidden></p><p id="celestialCredit" hidden>Inspired by Ian Heinzinger’s AVA Universe</p></div></header>
 <section class="dock" aria-label="Screensaver controls"><div class="controls scenes">
-<select id="scene" aria-label="World"><option>Velvet Grove</option><option>Lantern Marsh</option><option>Starbloom Basin</option><option>Starlit Highway</option><option>Cosmic Web</option><option>Lone Star Night</option><option>Halloween Hollow</option><option>Christmas Eve Village</option><option>Living Valley</option><option>Synaptic Nocturne</option><option>Celestial Evolution</option></select><button id="celestialMotion" type="button" hidden>Resume motion</button><button id="celestialRun" type="button" hidden title="Stop Auto Drift, resume motion and begin a complete journey through every stellar path.">Run all stellar paths</button>
+<select id="scene" aria-label="World"><option>Velvet Grove</option><option>Lantern Marsh</option><option>Starbloom Basin</option><option>Starlit Highway</option><option>Cosmic Web</option><option>Lone Star Night</option><option>Halloween Hollow</option><option>Christmas Eve Village</option><option>Living Valley</option><option>Synaptic Nocturne</option><option>Celestial Evolution</option></select><button id="celestialMotion" type="button" hidden>Resume motion</button><button id="celestialRun" type="button" hidden title="Stop Auto Drift, resume motion and begin a complete journey through every stellar path.">Run all stellar paths</button><button id="celestialTutorial" type="button" hidden aria-pressed="false">Play tutorial audio</button>
 <button id="auto" aria-pressed="false" title="Shuffle worlds and soundscapes without repeats each round. Sound starts only if you enable it.">Auto Drift</button>
 <button id="autoSketch" type="button" aria-pressed="false" title="Let this world draw slow, silent trails and occasional blooms. Your touch takes priority.">Auto Sketch: off</button>
 <button id="turnout" type="button" hidden title="Ease to a stop beside the moonlit valley. Your soundscape keeps playing.">Scenic turnout</button>
@@ -54,7 +54,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 </div><div class="controls celestial-controls" id="celestialControls" hidden>
 <select id="celestialPath" aria-label="Stellar life path"><option value="tour">All stellar paths · auto journey</option><option value="0">Sun-like star</option><option value="1">Massive star → neutron star</option><option value="2">Massive star → black hole</option><option value="3">Binary → Type Ia supernova</option></select>
 <select id="celestialStage" aria-label="Evolution stage"></select><button id="celestialNext">Next stellar stage</button><button id="celestialPause" aria-pressed="false">Pause evolution</button><label>Drift speed <input id="celestialSpeed" aria-label="Evolution speed" type="range" min=".3" max="3" step=".1" value="1"></label>
-<p class="help" id="celestialInfo" role="status"></p><p class="help">For an uninterrupted stellar journey, use <strong>Run all stellar paths</strong>. Use the World menu or Auto Drift to explore the other worlds. Scroll the panel for audio and advanced controls.</p><p class="help">Artistic time-lapse and synthesized sound, not a literal simulation. <a href="https://science.nasa.gov/universe/stars/" target="_blank" rel="noopener">NASA stellar life cycles</a>.</p></div><div class="controls">
+<p class="help" id="celestialInfo" role="status"></p><p class="help"><a href="/relax/#celestial-tutorial" target="_blank" rel="noopener">Watch the captioned tutorial video</a> · Narration: Thomas Mauro (Tommy voice via ElevenLabs).</p><p class="help">For an uninterrupted stellar journey, use <strong>Run all stellar paths</strong>. Use the World menu or Auto Drift to explore the other worlds. Scroll the panel for audio and advanced controls.</p><p class="help">Artistic time-lapse and synthesized sound, not a literal simulation. <a href="https://science.nasa.gov/universe/stars/" target="_blank" rel="noopener">NASA stellar life cycles</a>.</p></div><div class="controls">
 <button id="audio" aria-pressed="false">Enable sound</button>
 <select id="track" aria-label="Soundscape"><option value="0">Velvet Canopy</option><option value="1">Spore Drift</option><option value="2">Afterglow Pool</option><option value="3">Soft tone · 174 Hz</option><option value="4">Soft tone · 220 Hz</option><option value="5">Soft tone · 432 Hz</option><option value="6">Soft tone · 528 Hz</option><option value="7">Silence</option><option value="8">Under the Velvet Ferns</option><option value="9">Starlit Highway</option><option value="10">Cosmic Web</option><option value="11">Lone Star Night · Take 1</option><option value="12">Lone Star Night · Take 2</option><option value="13">Lanterns After Midnight</option><option value="14">Snow on the Windowsill</option><option value="15">Where Starlight Returns</option><option value="16">Celestial Harmonies · live synthesis</option></select>
 <label>Music volume <input id="vol" type="range" min="0" max="100" value="23"></label>
@@ -701,8 +701,7 @@ document.addEventListener('visibilitychange',()=>{
  if(!wantsFile(selected)||!fileTracks.has(selected)){quietAll();return}
  musicHiddenAt=performance.now();
  quietEpoch++;stopRippleAudio();riverStopAudio(true);
- if(guideMedia)guideMedia.pause();
- if(guideOn)guideState(false,false);
+ stopGuide(false);
  // Finish outstanding fades before background timer throttling can stall them.
  for(const [id,v] of fileTracks){
   ++v.request;clearTimeout(v.frame);
@@ -712,7 +711,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 $('still').textContent=freeze?'Resume motion':'Pause motion';$('still').setAttribute('aria-pressed',String(freeze));
 const guideOnFile=!!document.querySelector('meta[name="guide-file"]');
-let guideOn=false,guideMedia,cycleMode='',cycleIndex=-1,cycleAt=0;
+let guideOn=false,guideMedia,tutorialMedia,guideKind='',guidePendingKind='',guideEpoch=0,cycleMode='',cycleIndex=-1,cycleAt=0;
 const storageKey='midnight-mycelium-sets-v1';
 const soundCount=$('track').options.length, stepLengths=[10,60,180,300,600];
 const examples=[{world:0,pal:0,sound:0,hold:180},{world:1,pal:1,sound:1,hold:180},{world:2,pal:2,sound:2,hold:180}];
@@ -724,7 +723,7 @@ try{worldweaverEnabled=localStorage.getItem('mi-worldweaver-v1')!=='off'}catch{}
 livingValley.setWeave(worldweaverEnabled);
 $('worldweaver').onclick=()=>{riverEnd();restSketch(1.0);worldweaverEnabled=!worldweaverEnabled;livingValley.setWeave(worldweaverEnabled);try{localStorage.setItem('mi-worldweaver-v1',worldweaverEnabled?'on':'off')}catch{}updateLabel();};
 function updateCelestialControls(v=celestialEvolution.view()){
- const active=world===10;$('celestialControls').hidden=$('celestialCredit').hidden=$('celestialStageHeading').hidden=$('celestialMotion').hidden=$('celestialRun').hidden=!active;if(!active)return;
+ const active=world===10;$('celestialControls').hidden=$('celestialCredit').hidden=$('celestialStageHeading').hidden=$('celestialMotion').hidden=$('celestialRun').hidden=!active;$('celestialTutorial').hidden=!active||!tutorialMedia;if(!active)return;
  const motion=$('celestialMotion');motion.textContent=freeze?'Resume motion':'Pause motion';motion.dataset.paused=String(freeze);motion.setAttribute('aria-pressed',String(freeze));$('celestialStageHeading').textContent=v.stage+(freeze?' · Motion paused':'');
  const path=$('celestialPath'), stage=$('celestialStage');path.value=v.tour?'tour':String(v.route);
  const sig=v.stages.join('|');if(stage.dataset.sig!==sig){stage.replaceChildren(...v.stages.map((name,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=name;return o}));stage.dataset.sig=sig}
@@ -738,7 +737,7 @@ function updateCelestialControls(v=celestialEvolution.view()){
 function mix(w,p,s){
  const changed=world!==w||pal!==p,preserveSynaptic=world===9&&w===9&&pal!==p;
  if(changed&&!freeze){const a=document.createElement('canvas');a.width=cvs.width;a.height=cvs.height;a.getContext('2d').drawImage(cvs,0,0);xf={canvas:a,at:performance.now()}}
- if(world!==w){riverEnd(true);ripples=[];restSketch(1.2);if(world===10)celestialEvolution.leave();if(w===10)celestialEvolution.enter(sim);if(w===2)basinAmbience.enter(sim);if(w===5)loneStarNight.enter(sim);if(w===6)halloweenNight.enter(sim);if(w===7)christmasNight.enter(sim);if(w===9)synapticNocturne.enter(sim);if(w===3){highwayAge=0;highwaySkyAge=0;highwayParked=false;starlitHighway.startDrive()}}
+ if(world!==w){riverEnd(true);ripples=[];restSketch(1.2);if(world===10){celestialEvolution.leave();if(guideKind==='celestial'||guidePendingKind==='celestial')stopGuide();}if(w===10)celestialEvolution.enter(sim);if(w===2)basinAmbience.enter(sim);if(w===5)loneStarNight.enter(sim);if(w===6)halloweenNight.enter(sim);if(w===7)christmasNight.enter(sim);if(w===9)synapticNocturne.enter(sim);if(w===3){highwayAge=0;highwaySkyAge=0;highwayParked=false;starlitHighway.startDrive()}}
  world=w;pal=p;$('scene').selectedIndex=w;if(changed)schedulePalette();
  if(changed){paintPoster(preserveSynaptic);paintSprites();if(freeze)xf=null;draw()}
  const soundChanged=+$('track').value!==s;$('track').value=String(s);if(sounding&&soundChanged)renew();updateLabel();
@@ -793,10 +792,21 @@ function renderQueue(){
  list.append(li)});
 }
 $('add').onclick=()=>{if(queue.length>=18){$('qstatus').textContent='This playlist can hold up to 18 steps.';return}queue.push({world,pal,sound:+$('track').value,hold:+$('hold').value});$('qstatus').textContent=save()?'Mix added and saved.':'Mix added for this visit.';renderQueue()};
-function guideState(on,syncMusic=true){guideOn=on;riverSyncGain();$('guide').setAttribute('aria-pressed',String(on));$('guide').textContent=on?'Stop welcome':'Play welcome';if(ac&&sounding)master.gain.setTargetAtTime(on?volume()*.2:volume(),ac.currentTime,.28);if(syncMusic&&fileTracks.has(+$('track').value))syncFiles()}
-if(guideOnFile){
- $('guide').hidden=false;guideMedia=new Audio(document.querySelector('meta[name="guide-file"]').content);guideMedia.preload='none';guideMedia.addEventListener('ended',()=>guideState(false));guideMedia.addEventListener('error',()=>{guideState(false);status('Welcome audio unavailable.');});$('guide').onclick=async()=>{if(guideOn){guideMedia.pause();guideState(false);return}try{const epoch=quietEpoch;guideMedia.volume=.85;guideMedia.currentTime=0;await guideMedia.play();if(epoch!==quietEpoch||document.hidden){guideMedia.pause();return}guideState(true)}catch{guideState(false);status('Welcome audio unavailable.')}};
+function guideState(on,syncMusic=true,kind='welcome'){guideOn=on;guideKind=on?kind:'';riverSyncGain();
+ $('guide').setAttribute('aria-pressed',String(on&&guideKind==='welcome'));$('guide').textContent=on&&guideKind==='welcome'?'Stop welcome':'Play welcome';
+ $('celestialTutorial').setAttribute('aria-pressed',String(on&&guideKind==='celestial'));$('celestialTutorial').textContent=on&&guideKind==='celestial'?'Stop tutorial audio':'Play tutorial audio';
+ if(ac&&sounding)master.gain.setTargetAtTime(on?volume()*.2:volume(),ac.currentTime,.28);if(syncMusic&&fileTracks.has(+$('track').value))syncFiles()}
+function stopGuide(syncMusic=true){guideEpoch++;guidePendingKind='';for(const m of [guideMedia,tutorialMedia])if(m)try{m.pause()}catch{};guideState(false,syncMusic)}
+async function playGuide(kind){const m=kind==='celestial'?tutorialMedia:guideMedia;if(!m||(kind==='celestial'&&world!==10))return;
+ if((guideKind===kind&&guideOn)||guidePendingKind===kind){stopGuide();return}
+ stopGuide();const epoch=++guideEpoch,quiet=quietEpoch;guidePendingKind=kind;
+ if(kind==='celestial'){$('celestialTutorial').textContent='Loading tutorial…';$('celestialTutorial').setAttribute('aria-pressed','true')}
+ try{m.volume=.85;m.currentTime=0;await m.play();if(epoch!==guideEpoch||quiet!==quietEpoch||document.hidden||(kind==='celestial'&&world!==10)){m.pause();if(epoch===guideEpoch){guidePendingKind='';guideState(false)}return}guidePendingKind='';guideState(true,true,kind)}
+ catch{if(epoch===guideEpoch){guidePendingKind='';guideState(false);status(kind==='celestial'?'Tutorial audio unavailable. Try the video.':'Welcome audio unavailable.')}}
 }
+function bindGuide(m,kind){m.preload='none';m.addEventListener('ended',()=>{if(guideKind===kind)stopGuide()});m.addEventListener('error',()=>{if(guideKind===kind||guidePendingKind===kind){stopGuide();status(kind==='celestial'?'Tutorial audio unavailable. Try the video.':'Welcome audio unavailable.')}})}
+if(guideOnFile){$('guide').hidden=false;guideMedia=new Audio(document.querySelector('meta[name="guide-file"]').content);bindGuide(guideMedia,'welcome');$('guide').onclick=()=>playGuide('welcome')}
+const celestialGuideFile=document.querySelector('meta[name="celestial-guide-file"]')?.content;if(celestialGuideFile){tutorialMedia=new Audio(celestialGuideFile);bindGuide(tutorialMedia,'celestial');$('celestialTutorial').onclick=()=>playGuide('celestial')}
 let rippleEnabled=false,rippleCtx,rippleBuffer,rippleOutput,rippleSource,lastRippleAt=-1e9;
 function makeTapWind(ctx){
  const sr=ctx.sampleRate,b=ctx.createBuffer(1,Math.round(sr*1.28),sr),data=b.getChannelData(0);
@@ -840,7 +850,7 @@ $('ripplesfx').onclick=rippleToggle;
 function quietAll(){
  quietEpoch++;sounding=false;clearInterval(timer);syncFiles(0);
  if(ac&&master){master.gain.cancelScheduledValues(ac.currentTime);master.gain.setValueAtTime(0,ac.currentTime);const previous=bus;bus=null;previous?.disconnect();}
- if(guideMedia) try{guideMedia.pause()}catch{}; if(guideOn)guideState(false);
+ stopGuide(false);
  rippleEnabled=false;stopRippleAudio();$('ripplesfx').setAttribute('aria-pressed','false');$('ripplesfx').textContent='Tap sound: off';
  riverEnabled=false;riverStopAudio(true);$('riversfx').setAttribute('aria-pressed','false');$('riversfx').textContent='Trail sound: off';
  $('audio').setAttribute('aria-pressed','false');$('audio').textContent='Enable sound';status('Sound is off.');
