@@ -54,7 +54,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 </div><div class="controls celestial-controls" id="celestialControls" hidden>
 <select id="celestialPath" aria-label="Stellar life path"><option value="tour">All stellar paths · auto journey</option><option value="0">Sun-like star</option><option value="1">Massive star → neutron star</option><option value="2">Massive star → black hole</option><option value="3">Binary → Type Ia supernova</option></select>
 <select id="celestialStage" aria-label="Evolution stage"></select><button id="celestialNext">Next stellar stage</button><button id="celestialPause" aria-pressed="false">Pause evolution</button><label>Drift speed <input id="celestialSpeed" aria-label="Evolution speed" type="range" min=".3" max="3" step=".1" value="1"></label>
-<p class="help" id="celestialInfo" role="status"></p><p class="help"><a href="/relax/#celestial-tutorial" target="_blank" rel="noopener">Watch the captioned tutorial video</a> · Narration: Thomas Mauro (Tommy voice via ElevenLabs).</p><p class="help">For an uninterrupted stellar journey, use <strong>Run all stellar paths</strong>. Use the World menu or Auto Drift to explore the other worlds. Scroll the panel for sound and advanced controls. Tap sound adds the stellar chime when Celestial Harmonies is selected; Trail tones creates live, movement-responsive harmonies; sweep horizontally for different notes and vertically for shimmer.</p><p class="help">Artistic time-lapse and synthesized sound, not a literal simulation. <a href="https://science.nasa.gov/universe/stars/" target="_blank" rel="noopener">NASA stellar life cycles</a>.</p></div><div class="controls">
+<p class="help" id="celestialInfo" role="status"></p><p class="help"><a href="/relax/#celestial-tutorial" target="_blank" rel="noopener">Watch the captioned tutorial video</a> · Narration: Thomas Mauro (Tommy voice via ElevenLabs).</p><p class="help">For an uninterrupted stellar journey, use <strong>Run all stellar paths</strong>. Use the World menu or Auto Drift to explore the other worlds. Scroll the panel for sound and advanced controls. Tap sound adds the stellar chime when Celestial Harmonies is selected; Trail tones plays live wind chimes as you trace; sweep horizontally for different notes and vertically for shimmer. Hold still to let the bells fade.</p><p class="help">Artistic time-lapse and synthesized sound, not a literal simulation. <a href="https://science.nasa.gov/universe/stars/" target="_blank" rel="noopener">NASA stellar life cycles</a>.</p></div><div class="controls">
 <button id="audio" aria-pressed="false">Enable sound</button>
 <select id="track" aria-label="Soundscape"><option value="0">Velvet Canopy</option><option value="1">Spore Drift</option><option value="2">Afterglow Pool</option><option value="3">Soft tone · 174 Hz</option><option value="4">Soft tone · 220 Hz</option><option value="5">Soft tone · 432 Hz</option><option value="6">Soft tone · 528 Hz</option><option value="7">Silence</option><option value="8">Under the Velvet Ferns</option><option value="9">Starlit Highway</option><option value="10">Cosmic Web</option><option value="11">Lone Star Night · Take 1</option><option value="12">Lone Star Night · Take 2</option><option value="13">Lanterns After Midnight</option><option value="14">Snow on the Windowsill</option><option value="15">Where Starlight Returns</option><option value="16">Celestial Harmonies · live synthesis</option></select>
 <label>Music volume <input id="vol" type="range" min="0" max="100" value="23"></label>
@@ -73,7 +73,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <script src="christmas-night.js?v=window-light"></script>
 <script src="living-valley.js?v=5"></script>
 <script src="synaptic-nocturne.js?v=5"></script>
-<script src="celestial-evolution.js?v=5"></script>
+<script src="celestial-evolution.js?v=6"></script>
 <script src="video-postcard.js"></script>
 <script>
 'use strict';
@@ -922,11 +922,11 @@ function riverWakeAudio(){
  }catch{return Promise.resolve(false)}
 }
 function riverLoudness(){const level=Math.min(.20,Math.pow(Number($('trailvol').value)/100,.72)*.20);return (world===10?Math.min(.28,level*2.05):level)*(guideOn?.22:1)}
-function riverSyncGain(){if(riverVoice)riverVoice.gain.gain.setTargetAtTime(riverLoudness(),riverCtx.currentTime,.08)}
+function riverSyncGain(){if(riverVoice)riverVoice.gain.gain.setTargetAtTime(riverLoudness(),riverCtx.currentTime,.08);if(world===10&&riverCtx)for(const {src,gain} of riverTails)if(src.view?.().kind==='live-wind-chimes'&&Number($('trailvol').value)===0)gain.gain.setTargetAtTime(0,riverCtx.currentTime,.035)}
 function riverStartAudio(h){
  const celestial=world===10;if(!riverEnabled||riverHold!==h||!h.active||(!celestial&&!riverBuffer)||document.hidden||freeze||riverVoice)return;
  const gain=riverCtx.createGain(),filter=riverCtx.createBiquadFilter();
- filter.type='lowpass';filter.frequency.value=celestial?2100:5100;filter.Q.value=.25;
+ filter.type='lowpass';filter.frequency.value=celestial?3600:5100;filter.Q.value=.25;
  const now=riverCtx.currentTime;
  gain.gain.setValueAtTime(0,now);gain.gain.setTargetAtTime(riverLoudness(),now,.16);
  const src=celestial?celestialEvolution.liveTrail(riverCtx,filter):riverCtx.createBufferSource();
@@ -944,7 +944,7 @@ function riverStopAudio(immediate=false){
  const voice=riverVoice,{src,gain}=voice;riverVoice=null;
  if(immediate){gain.gain.cancelScheduledValues(now);gain.gain.setValueAtTime(0,now);src.stop();return}
  if(typeof gain.gain.cancelAndHoldAtTime==='function')gain.gain.cancelAndHoldAtTime(now);else{const level=gain.gain.value;gain.gain.cancelScheduledValues(now);gain.gain.setValueAtTime(level,now)}
- riverTails.add(voice);gain.gain.setTargetAtTime(0,now,.065);src.stop(now+.30);
+ riverTails.add(voice);if(src.view?.().kind==='live-wind-chimes'){gain.gain.setTargetAtTime(0,now,.85);src.stop(now+2.1)}else{gain.gain.setTargetAtTime(0,now,.065);src.stop(now+.30);}
 }
 function riverEnd(clear=false,preserveValley=false){
  const h=riverHold;riverHold=null;
