@@ -18,7 +18,7 @@ const land=vm.createContext({Math:M,console,performance:{now:()=>0},innerWidth:1
  requestAnimationFrame:f=>{frame[0]=f;return 1},setTimeout:()=>1,clearTimeout(){},setInterval(){},addEventListener(){},Path2D:class{moveTo(){} bezierCurveTo(){} quadraticCurveTo(){} lineTo(){} closePath(){}},localStorage:{getItem:()=>null,setItem(){}},});
 land.window=land;
 const run=s=>vm.runInContext(s,land);
-for(const f of ['starlit-highway.js','cosmic-web.js','lone-star-night.js','halloween-night.js','christmas-night.js','living-valley.js'])run(read(f));
+for(const f of ['starlit-highway.js','cosmic-web.js','lone-star-night.js','halloween-night.js','christmas-night.js','living-valley.js','synaptic-nocturne.js'])run(read(f));
 run(read('index.html').match(/<script>\s*([\s\S]*?)<\/script>/)[1]);
 assert.equal(run('world'),0);assert.equal(run('sketchOn||paletteDrift||sounding'),false);
 run("let audioHits=0;rippleSound=()=>audioHits++;$('autoSketch').onclick();sim=2;tickSketch()");
@@ -34,7 +34,7 @@ run('cycleMode="";still();const ageBefore=highwayAge;const simBefore=sim;animate
 assert.equal(run('ageBefore===highwayAge && simBefore===sim && !sketch'),true);
 run('still();const ageUnpaused=highwayAge;animate(80)');
 assert.equal(run('highwayAge>ageUnpaused'),true);
-for(let w=0;w<9;w++){
+for(let w=0;w<10;w++){
  run('mix('+w+',0,9);sim=sketchAt+.1;tickSketch();sim+=.20;tickSketch();draw()');
  assert.equal(run('audioHits'),0);
  assert.ok(run('sketch.last'));
@@ -215,7 +215,7 @@ console.log('PASS: Cached nebula layers drift, pause, and remain standalone.');
 console.log('PASS: Tidal Fold travels independently of Quantum Drift; opt-in Light Migration branches, pauses, and clears.');
 console.log('PASS: Afterglow hub-only relay, destination bloom, bounded lifetime and clean scene handoff.');
 console.log('PASS: Deep Field opt-out, automatic glide, pause/resume, audio selection and separate Highway sky.');
-console.log('PASS: all nine worlds render and rotate palette; Auto Sketch paints silently; playlist guard, pause/resume, phone canvas, the three highway vignettes, and repeatable pause-safe Cosmic Web shifts.');
+console.log('PASS: all ten worlds render and rotate palette; Auto Sketch paints silently; playlist guard, pause/resume, phone canvas, the three highway vignettes, and repeatable pause-safe Cosmic Web shifts.');
 
 run("mix(4,1,15)");
 assert.equal(run("fileTracks.get(15).src==='where-starlight-returns.mp3' && fileTracks.get(10).src==='cosmic-web.mp3' && +$('track').value===15 && !sounding"),true,'The new Soundscape is separate and never autoplays');
@@ -267,6 +267,40 @@ run("$('worldweaver').onclick()");
 assert.equal(run("livingValley.creekAt({x:W*.5,y:H*.82})"),false,'Worldweaver off leaves the original light trail');
 console.log('PASS: Moon Creek is an opt-in low gesture, shimmers, retains full width, and fades.');
 
+
+// Synaptic Nocturne preserves prior numeric IDs and integrates the normal player.
+run('mix(9,1,15);synapticNocturne.enter(sim)');
+assert.equal(run("worlds.length===10 && worlds[8]==='Living Valley' && worlds[9]==='Synaptic Nocturne'"),true);
+assert.equal(run("driftWorlds.length===10 && driftWorlds.includes(9)"),true);
+assert.equal(run("valid({world:9,pal:1,sound:15,hold:180})"),true);
+for(let j=0;j<20;j++){
+ const set=new Set();
+ run('driftWorldDeck.length=0');
+ let prev=-1;
+ for(let k=0;k<10;k++){const i=run('drawDriftChoice(driftWorldDeck,driftWorlds,'+prev+')');assert.ok(!set.has(i));set.add(i);prev=i}
+ assert.equal(set.size,10);
+ assert.ok(set.has(9));
+}
+for(const [w,h] of [[390,844],[844,390],[1280,720]]){
+ run('innerWidth='+w+';innerHeight='+h+';resize()');
+ assert.ok(run('synapticNocturne.stats().cells>=7 && synapticNocturne.stats().connections>=synapticNocturne.stats().cells-1'));
+ run('synapticNocturne.tap(W*.28,H*.15,sim)');
+ assert.ok(run('synapticNocturne.stats().activePulses>0'));
+ const signatures=[];
+ for(let j=0;j<8;j++){ops.length=0;run('sim+=.30;synapticNocturne.draw(g,sim)');signatures.push(JSON.stringify(ops))}
+ assert.ok(new Set(signatures).size>4);
+ run('var trailLast=null;for(let j=0;j<600;j++){trailLast=synapticNocturne.addTrail(2,.6,{x:W*(.1+(j%60)/80),y:H*.42},trailLast,sim+j*.01)}');
+ assert.ok(run('synapticNocturne.stats().traces<=132 && synapticNocturne.stats().activePulses<=36'));
+ run('synapticNocturne.clear()');
+ assert.equal(run('synapticNocturne.stats().activePulses+synapticNocturne.stats().traces'),0);
+}
+run('mix(9,2,15);if(!freeze)still()');const pausedSyn=run('sim');
+run('for(let j=0;j<80;j++)animate(last+40)');
+assert.equal(run('sim'),pausedSyn);
+run('if(freeze)still();mix(0,0,15);mix(9,1,15)');
+assert.equal(run("synapticNocturne.stats().activePulses+synapticNocturne.stats().traces"),0);
+assert.equal(run("+$('track').value"),15);
+console.log("PASS: Synaptic Nocturne, all ten-world shuffle rounds, original IDs, palettes, portrait/landscape, bounded signals and gestures, pause/re-entry.");
 
 // Christmas world: staged front-window light, deterministic cycle, portrait/landscape and pause.
 run('mix(7,0,9);christmasNight.enter(100)');

@@ -38,7 +38,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <canvas id="sky" aria-label="Animated blacklight mushroom grove. Tap for a blossom. Hold and drag to draw a blooming river. Press R for a blossom."></canvas>
 <div class="ui" id="sceneUI"><header class="intro mm-brand"><img class="mm-mark" src="/relax/midnight-mycelium.svg" alt="" width="62" height="62"><div><div class="k">Blacklight Sessions / 002</div><h1>Midnight Mycelium</h1><p id="now">Velvet Grove · Orchid Night</p></div></header>
 <section class="dock" aria-label="Screensaver controls"><div class="controls scenes">
-<select id="scene" aria-label="World"><option>Velvet Grove</option><option>Lantern Marsh</option><option>Starbloom Basin</option><option>Starlit Highway</option><option>Cosmic Web</option><option>Lone Star Night</option><option>Halloween Hollow</option><option>Christmas Eve Village</option><option>Living Valley</option></select>
+<select id="scene" aria-label="World"><option>Velvet Grove</option><option>Lantern Marsh</option><option>Starbloom Basin</option><option>Starlit Highway</option><option>Cosmic Web</option><option>Lone Star Night</option><option>Halloween Hollow</option><option>Christmas Eve Village</option><option>Living Valley</option><option>Synaptic Nocturne</option></select>
 <button id="auto" aria-pressed="false" title="Shuffle worlds and soundscapes without repeats each round. Sound starts only if you enable it.">Auto Drift</button>
 <button id="autoSketch" type="button" aria-pressed="false" title="Let this world draw slow, silent trails and occasional blooms. Your touch takes priority.">Auto Sketch: off</button>
 <button id="turnout" type="button" hidden title="Ease to a stop beside the moonlit valley. Your soundscape keeps playing.">Scenic turnout</button>
@@ -68,6 +68,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <script src="halloween-night.js?v=lantern-fog"></script>
 <script src="christmas-night.js?v=window-light"></script>
 <script src="living-valley.js?v=5"></script>
+<script src="synaptic-nocturne.js?v=1"></script>
 <script src="video-postcard.js"></script>
 <script>
 'use strict';
@@ -81,9 +82,10 @@ const palettes=[
 const holidayWorlds={
  6:{scene:halloweenNight,help:'Tap to wake a jack-o’-lantern or a ghost. Swipe to light a trail through the fog. '},
  7:{scene:christmasNight,help:'Tap to bloom a snowflake. Swipe to string a garland of lights. '},
- 8:{scene:livingValley,help:'Tap for a nightflower. Hold and drag to grow mountains and forests. '}
+ 8:{scene:livingValley,help:'Tap for a nightflower. Hold and drag to grow mountains and forests. '},
+ 9:{scene:synapticNocturne,help:'Tap a neuron to send an impulse. Hold and drag to grow a temporary filament. ' }
 };
-let world=0,xf=null; const worlds=['Velvet Grove','Lantern Marsh', 'Starbloom Basin','Starlit Highway','Cosmic Web','Lone Star Night','Halloween Hollow','Christmas Eve Village','Living Valley'], names=['Orchid Night','Deep Water','Peach Dusk']; let pal=0,W=1,H=1,scale=1,last=performance.now(),sim=0,ripples=[],pointer={x:.5,y:.5},stardots=[],idled=false,hot=performance.now(),frameId=0;
+let world=0,xf=null; const worlds=['Velvet Grove','Lantern Marsh', 'Starbloom Basin','Starlit Highway','Cosmic Web','Lone Star Night','Halloween Hollow','Christmas Eve Village','Living Valley','Synaptic Nocturne'], names=['Orchid Night','Deep Water','Peach Dusk']; let pal=0,W=1,H=1,scale=1,last=performance.now(),sim=0,ripples=[],pointer={x:.5,y:.5},stardots=[],idled=false,hot=performance.now(),frameId=0;
 let highwayAge=0,highwaySkyAge=0,highwayParked=false,highwayAuto=false,paletteDrift=false,paletteAt=Infinity;
 try{highwayAuto=localStorage.getItem('mi-starlit-scenic-cycle-v1')==='on'}catch{}
 starlitHighway.setAutoRide(highwayAuto);
@@ -717,7 +719,7 @@ function updateLabel(){updateTurnout();updateShiftControls();$('now').textConten
 function mix(w,p,s){
  const changed=world!==w||pal!==p;
  if(changed&&!freeze){const a=document.createElement('canvas');a.width=cvs.width;a.height=cvs.height;a.getContext('2d').drawImage(cvs,0,0);xf={canvas:a,at:performance.now()}}
- if(world!==w){riverEnd(true);ripples=[];restSketch(1.2);if(w===2)basinAmbience.enter(sim);if(w===5)loneStarNight.enter(sim);if(w===6)halloweenNight.enter(sim);if(w===7)christmasNight.enter(sim);if(w===3){highwayAge=0;highwaySkyAge=0;highwayParked=false;starlitHighway.startDrive()}}
+ if(world!==w){riverEnd(true);ripples=[];restSketch(1.2);if(w===2)basinAmbience.enter(sim);if(w===5)loneStarNight.enter(sim);if(w===6)halloweenNight.enter(sim);if(w===7)christmasNight.enter(sim);if(w===9)synapticNocturne.enter(sim);if(w===3){highwayAge=0;highwaySkyAge=0;highwayParked=false;starlitHighway.startDrive()}}
  world=w;pal=p;$('scene').selectedIndex=w;if(changed)schedulePalette();
  if(changed){paintPoster();paintSprites();if(freeze)xf=null;draw()}
  const soundChanged=+$('track').value!==s;$('track').value=String(s);if(sounding&&soundChanged)renew();updateLabel();
@@ -1056,6 +1058,8 @@ $('riversfx').onclick=()=>{
 
 if(/(?:^|[?&])world=cosmic-web(?:&|$)/.test(window.location?.search||'')){world=4;pal=1;$('scene').selectedIndex=4}
 if(/(?:^|[?&])world=living-valley(?:&|$)/.test(window.location?.search||'')){world=8;pal=0;$('scene').selectedIndex=8}
+if(/(?:^|[?&])world=christmas-eve-village(?:&|$)/.test(window.location?.search||'')){world=7;pal=1;$('scene').selectedIndex=7;christmasNight.enter(sim)}
+if(/(?:^|[?&])world=synaptic-nocturne(?:&|$)/.test(window.location?.search||'')){world=9;pal=1;$('scene').selectedIndex=9;synapticNocturne.enter(sim)}
 if(/(?:^|[?&])world=starlit-highway(?:&|$)/.test(window.location?.search||'')){world=3;pal=0;$('scene').selectedIndex=3;starlitHighway.startDrive()}
 renderQueue();updateLabel();resize();frameId=requestAnimationFrame(animate);window.myceliumRecorder?.mount();
 </script></html>
