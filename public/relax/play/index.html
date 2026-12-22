@@ -39,7 +39,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <canvas id="sky" aria-label="Animated blacklight mushroom grove. Tap for a blossom. Hold and drag to draw a blooming river. Press R for a blossom."></canvas>
 <div class="ui" id="sceneUI"><header class="intro mm-brand"><img class="mm-mark" src="/relax/midnight-mycelium.svg" alt="" width="62" height="62"><div><div class="k">Blacklight Sessions / 002</div><h1>Midnight Mycelium</h1><p id="now">Velvet Grove · Orchid Night</p><p id="celestialStageHeading" hidden></p><p id="celestialCredit" hidden>Inspired by Ian Heinzinger’s AVA Universe</p></div></header>
 <section class="dock" aria-label="Screensaver controls"><div class="controls scenes">
-<select id="scene" aria-label="World"><option>Velvet Grove</option><option>Lantern Marsh</option><option>Starbloom Basin</option><option>Starlit Highway</option><option>Cosmic Web</option><option>Lone Star Night</option><option>Halloween Hollow</option><option>Christmas Eve Village</option><option>Living Valley</option><option>Synaptic Nocturne</option><option>Celestial Evolution</option></select><button id="celestialMotion" type="button" hidden>Resume motion</button><button id="celestialRun" type="button" hidden title="Stop Auto Drift, resume motion and begin a complete journey through every stellar path.">Run all stellar paths</button><button id="celestialTutorial" type="button" hidden aria-pressed="false">Play tutorial audio</button>
+<select id="scene" aria-label="World"><option>Velvet Grove</option><option>Lantern Marsh</option><option>Starbloom Basin</option><option>Starlit Highway</option><option>Cosmic Web</option><option>Lone Star Night</option><option>Halloween Hollow</option><option>Christmas Eve Village</option><option>Living Valley</option><option>Synaptic Nocturne</option><option>Celestial Evolution</option></select><button id="celestialMotion" type="button" hidden>Resume motion</button><button id="celestialRun" type="button" hidden title="Restart at the stellar nursery, stop Auto Drift, and run every stellar path automatically. Press once, then let the journey run.">Run all stellar paths</button><button id="celestialTutorial" type="button" hidden aria-pressed="false">Play tutorial audio</button>
 <button id="auto" aria-pressed="false" title="Shuffle worlds and soundscapes without repeats each round. Sound starts only if you enable it.">Auto Drift</button>
 <button id="autoSketch" type="button" aria-pressed="false" title="Let this world draw slow, silent trails and occasional blooms. Your touch takes priority.">Auto Sketch: off</button>
 <button id="turnout" type="button" hidden title="Ease to a stop beside the moonlit valley. Your soundscape keeps playing.">Scenic turnout</button>
@@ -54,7 +54,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 </div><div class="controls celestial-controls" id="celestialControls" hidden>
 <select id="celestialPath" aria-label="Stellar life path"><option value="tour">All stellar paths · auto journey</option><option value="0">Sun-like star</option><option value="1">Massive star → neutron star</option><option value="2">Massive star → black hole</option><option value="3">Binary → Type Ia supernova</option></select>
 <select id="celestialStage" aria-label="Evolution stage"></select><button id="celestialNext">Next stellar stage</button><button id="celestialPause" aria-pressed="false">Pause evolution</button><label>Drift speed <input id="celestialSpeed" aria-label="Evolution speed" type="range" min=".3" max="3" step=".1" value="1"></label>
-<p class="help" id="celestialInfo" role="status"></p><p class="help"><a href="/relax/#celestial-tutorial" target="_blank" rel="noopener">Watch the captioned tutorial video</a> · Narration: Thomas Mauro (Tommy voice via ElevenLabs).</p><p class="help">For an uninterrupted stellar journey, use <strong>Run all stellar paths</strong>. Use the World menu or Auto Drift to explore the other worlds. Scroll the panel for audio and advanced controls.</p><p class="help">Artistic time-lapse and synthesized sound, not a literal simulation. <a href="https://science.nasa.gov/universe/stars/" target="_blank" rel="noopener">NASA stellar life cycles</a>.</p></div><div class="controls">
+<p class="help" id="celestialInfo" role="status"></p><p class="help"><a href="/relax/#celestial-tutorial" target="_blank" rel="noopener">Watch the captioned tutorial video</a> · Narration: Thomas Mauro (Tommy voice via ElevenLabs).</p><p class="help">For an uninterrupted stellar journey, use <strong>Run all stellar paths</strong>. Use the World menu or Auto Drift to explore the other worlds. Scroll the panel for sound and advanced controls. Tap sound adds the stellar chime when Celestial Harmonies is selected; Trail tones enables the new synthesized drag sound.</p><p class="help">Artistic time-lapse and synthesized sound, not a literal simulation. <a href="https://science.nasa.gov/universe/stars/" target="_blank" rel="noopener">NASA stellar life cycles</a>.</p></div><div class="controls">
 <button id="audio" aria-pressed="false">Enable sound</button>
 <select id="track" aria-label="Soundscape"><option value="0">Velvet Canopy</option><option value="1">Spore Drift</option><option value="2">Afterglow Pool</option><option value="3">Soft tone · 174 Hz</option><option value="4">Soft tone · 220 Hz</option><option value="5">Soft tone · 432 Hz</option><option value="6">Soft tone · 528 Hz</option><option value="7">Silence</option><option value="8">Under the Velvet Ferns</option><option value="9">Starlit Highway</option><option value="10">Cosmic Web</option><option value="11">Lone Star Night · Take 1</option><option value="12">Lone Star Night · Take 2</option><option value="13">Lanterns After Midnight</option><option value="14">Snow on the Windowsill</option><option value="15">Where Starlight Returns</option><option value="16">Celestial Harmonies · live synthesis</option></select>
 <label>Music volume <input id="vol" type="range" min="0" max="100" value="23"></label>
@@ -73,7 +73,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <script src="christmas-night.js?v=window-light"></script>
 <script src="living-valley.js?v=5"></script>
 <script src="synaptic-nocturne.js?v=5"></script>
-<script src="celestial-evolution.js?v=2"></script>
+<script src="celestial-evolution.js?v=3"></script>
 <script src="video-postcard.js"></script>
 <script>
 'use strict';
@@ -724,7 +724,7 @@ livingValley.setWeave(worldweaverEnabled);
 $('worldweaver').onclick=()=>{riverEnd();restSketch(1.0);worldweaverEnabled=!worldweaverEnabled;livingValley.setWeave(worldweaverEnabled);try{localStorage.setItem('mi-worldweaver-v1',worldweaverEnabled?'on':'off')}catch{}updateLabel();};
 function updateCelestialControls(v=celestialEvolution.view()){
  const active=world===10;$('celestialControls').hidden=$('celestialCredit').hidden=$('celestialStageHeading').hidden=$('celestialMotion').hidden=$('celestialRun').hidden=!active;$('celestialTutorial').hidden=!active||!tutorialMedia;if(!active)return;
- const motion=$('celestialMotion');motion.textContent=freeze?'Resume motion':'Pause motion';motion.dataset.paused=String(freeze);motion.setAttribute('aria-pressed',String(freeze));$('celestialStageHeading').textContent=v.stage+(freeze?' · Motion paused':'');
+ const motion=$('celestialMotion');motion.textContent=freeze?'Resume motion':'Pause motion';motion.dataset.paused=String(freeze);motion.setAttribute('aria-pressed',String(freeze));$('celestialStageHeading').textContent=v.stage+(freeze?' · Motion paused':v.paused?' · Evolution paused':' · Next stage in '+v.nextIn+'s');
  const path=$('celestialPath'), stage=$('celestialStage');path.value=v.tour?'tour':String(v.route);
  const sig=v.stages.join('|');if(stage.dataset.sig!==sig){stage.replaceChildren(...v.stages.map((name,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=name;return o}));stage.dataset.sig=sig}
  stage.value=String(v.index);$('celestialPause').setAttribute('aria-pressed',String(v.paused));$('celestialPause').textContent=v.paused?'Resume evolution':'Pause evolution';
@@ -733,7 +733,8 @@ function updateCelestialControls(v=celestialEvolution.view()){
  $('celestialMotion').onclick=()=>{if(world!==10)return;still();document.body.classList.toggle('motion-paused',freeze);wake()};
  $('celestialRun').onclick=()=>{if(world!==10)return;stopCycle();if(freeze){still();document.body.classList.toggle('motion-paused',freeze)}celestialEvolution.setPath('tour');celestialEvolution.resumeEvolution();draw();wake()};
  $('celestialPath').onchange=()=>{celestialEvolution.setPath($('celestialPath').value);draw()};$('celestialStage').onchange=()=>{celestialEvolution.setStage(+$('celestialStage').value);draw()};$('celestialNext').onclick=()=>{celestialEvolution.next();draw()};$('celestialPause').onclick=()=>celestialEvolution.togglePause();$('celestialSpeed').oninput=()=>celestialEvolution.setSpeed($('celestialSpeed').value);
- function updateLabel(){updateTurnout();updateShiftControls();updateCelestialControls();$('now').textContent=worlds[world]+' · '+names[pal];const wv=$('worldweaver');wv.hidden=world!==8;wv.setAttribute('aria-pressed',String(worldweaverEnabled));wv.textContent='Worldweaver: '+(worldweaverEnabled?'on':'off');const holiday=holidayWorlds[world];if(world===1){const help='Tap or trace to gather fireflies. Hold and drag to draw a light trail.';cvs.setAttribute('aria-label','Lantern Marsh. '+help);$('gestureHelp').textContent=help;return}if(world===2){const help='Watch for a meteor and its reflection. Tap for a blossom or draw a light trail.';cvs.setAttribute('aria-label','Starbloom Basin. '+help);$('gestureHelp').textContent=help;return}if(holiday){const help=world===8?(worldweaverEnabled?'Drag high to raise mountains. Start a drag in the bottom third to draw Moon Creek. ':'Tap for a nightflower. Drag for a soft light trail. '):holiday.help;cvs.setAttribute('aria-label',worlds[world]+'. '+help.trim());$('gestureHelp').textContent=help;return}cvs.setAttribute('aria-label',world===3?'Starlit Highway driver’s-eye view. Tap for starlight or swipe for a neon trail.':world===4?'Cosmic Web. Tap to send light between galaxies or swipe to draw a filament.':world===5?'Lone Star Night. Tap for fireflies or swipe to draw a trail of light.':'Animated blacklight world. Tap for a blossom. Hold and drag to draw a blooming river. Press R for a blossom.');$('gestureHelp').textContent=world===3?'Watch the road change on its own. Tap or swipe for starlight. ':world===4?'Tap a bright galaxy and watch for a distant Afterglow. Swipe to weave a filament. ':world===5?'Tap for fireflies or swipe to draw a trail of light. ':'Tap for a blossom. Hold and drag to draw a blooming river. '}
+ function updateEffectLabels(){ $('ripplesfx').textContent='Tap sound: '+(rippleEnabled?'on':'off');$('riversfx').textContent=(world===10?'Trail tones: ':'Trail sound: ')+(riverEnabled?'on':'off');}
+ function updateLabel(){updateTurnout();updateShiftControls();updateCelestialControls();updateEffectLabels();$('now').textContent=worlds[world]+' · '+names[pal];const wv=$('worldweaver');wv.hidden=world!==8;wv.setAttribute('aria-pressed',String(worldweaverEnabled));wv.textContent='Worldweaver: '+(worldweaverEnabled?'on':'off');const holiday=holidayWorlds[world];if(world===1){const help='Tap or trace to gather fireflies. Hold and drag to draw a light trail.';cvs.setAttribute('aria-label','Lantern Marsh. '+help);$('gestureHelp').textContent=help;return}if(world===2){const help='Watch for a meteor and its reflection. Tap for a blossom or draw a light trail.';cvs.setAttribute('aria-label','Starbloom Basin. '+help);$('gestureHelp').textContent=help;return}if(holiday){const help=world===8?(worldweaverEnabled?'Drag high to raise mountains. Start a drag in the bottom third to draw Moon Creek. ':'Tap for a nightflower. Drag for a soft light trail. '):holiday.help;cvs.setAttribute('aria-label',worlds[world]+'. '+help.trim());$('gestureHelp').textContent=help;return}cvs.setAttribute('aria-label',world===3?'Starlit Highway driver’s-eye view. Tap for starlight or swipe for a neon trail.':world===4?'Cosmic Web. Tap to send light between galaxies or swipe to draw a filament.':world===5?'Lone Star Night. Tap for fireflies or swipe to draw a trail of light.':'Animated blacklight world. Tap for a blossom. Hold and drag to draw a blooming river. Press R for a blossom.');$('gestureHelp').textContent=world===3?'Watch the road change on its own. Tap or swipe for starlight. ':world===4?'Tap a bright galaxy and watch for a distant Afterglow. Swipe to weave a filament. ':world===5?'Tap for fireflies or swipe to draw a trail of light. ':'Tap for a blossom. Hold and drag to draw a blooming river. '}
 function mix(w,p,s){
  const changed=world!==w||pal!==p,preserveSynaptic=world===9&&w===9&&pal!==p;
  if(changed&&!freeze){const a=document.createElement('canvas');a.width=cvs.width;a.height=cvs.height;a.getContext('2d').drawImage(cvs,0,0);xf={canvas:a,at:performance.now()}}
@@ -835,9 +836,9 @@ function ensureRippleAudio(){
 async function rippleToggle(){
  rippleEnabled=!rippleEnabled;
  $('ripplesfx').setAttribute('aria-pressed',String(rippleEnabled));
- $('ripplesfx').textContent=rippleEnabled?'Tap sound: on':'Tap sound: off';
+ updateEffectLabels();
  if(!rippleEnabled){stopRippleAudio();return}
- try{await ensureRippleAudio()}catch{if(rippleEnabled){rippleEnabled=false;$('ripplesfx').setAttribute('aria-pressed','false');$('ripplesfx').textContent='Tap sound: off';status('Tap sound is unavailable.')}}
+ try{await ensureRippleAudio()}catch{if(rippleEnabled){rippleEnabled=false;$('ripplesfx').setAttribute('aria-pressed','false');updateEffectLabels();status('Tap sound is unavailable.')}}
 }
 function rippleSound(){
  if(!rippleEnabled||!rippleBuffer||rippleCtx.state!=='running'||document.hidden)return;
@@ -851,8 +852,8 @@ function quietAll(){
  quietEpoch++;sounding=false;clearInterval(timer);syncFiles(0);
  if(ac&&master){master.gain.cancelScheduledValues(ac.currentTime);master.gain.setValueAtTime(0,ac.currentTime);const previous=bus;bus=null;previous?.disconnect();}
  stopGuide(false);
- rippleEnabled=false;stopRippleAudio();$('ripplesfx').setAttribute('aria-pressed','false');$('ripplesfx').textContent='Tap sound: off';
- riverEnabled=false;riverStopAudio(true);$('riversfx').setAttribute('aria-pressed','false');$('riversfx').textContent='Trail sound: off';
+ rippleEnabled=false;stopRippleAudio();$('ripplesfx').setAttribute('aria-pressed','false');
+ riverEnabled=false;riverStopAudio(true);$('riversfx').setAttribute('aria-pressed','false');updateEffectLabels();
  $('audio').setAttribute('aria-pressed','false');$('audio').textContent='Enable sound';status('Sound is off.');
 }
 $('silenceAll').onclick=quietAll;
@@ -905,7 +906,7 @@ function tickSketch(){
  }
 }
 const riverHasAudio=true;let riverFetch;
-let riverHold=null,riverDots=[],riverMarks=[],riverBlooms=[],riverCtx,riverOutput,riverBuffer,riverDecoded,riverVoice,riverEnabled=false,riverSerial=0;const riverTails=new Set();
+let riverHold=null,riverDots=[],riverMarks=[],riverBlooms=[],riverCtx,riverOutput,riverBuffer,celestialTrailBuffer,riverDecoded,riverVoice,riverEnabled=false,riverSerial=0;const riverTails=new Set();
 const riverColors=()=>palettes[pal].slice(3);
 const riverClamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 function riverPosition(e){const r=cvs.getBoundingClientRect();return {x:riverClamp((e.clientX-r.left)*W/r.width,0,W),y:riverClamp((e.clientY-r.top)*H/r.height,0,H)}}
@@ -913,6 +914,7 @@ function riverWakeAudio(){
  if(!riverHasAudio||!riverEnabled)return Promise.resolve(false);
  try{riverCtx??=new (window.AudioContext||window.webkitAudioContext)();if(!riverOutput){riverOutput=riverCtx.createGain();riverOutput.connect(riverCtx.destination);window.myceliumRecorder?.trackAudio(riverCtx,riverOutput)}
  const ready=riverCtx.resume();
+ if(world===10){celestialTrailBuffer??=celestialEvolution.trailBuffer(riverCtx);return ready.then(()=>riverCtx.state==='running').catch(()=>false)}
  riverFetch??=fetch('glassbrook.wav').then(r=>{if(!r.ok)throw Error('Stream file unavailable');return r.arrayBuffer()}).catch(e=>{riverFetch=null;throw e});
  riverDecoded??=riverFetch.then(data=>riverCtx.decodeAudioData(data.slice(0)))
    .then(b=>{riverBuffer=b}).catch(()=>{riverDecoded=null;throw Error('Water loop could not decode')});
@@ -922,12 +924,12 @@ function riverWakeAudio(){
 function riverLoudness(){return Math.min(.20,Math.pow(Number($('trailvol').value)/100,.72)*.20)*(guideOn?.22:1)}
 function riverSyncGain(){if(riverVoice)riverVoice.gain.gain.setTargetAtTime(riverLoudness(),riverCtx.currentTime,.08)}
 function riverStartAudio(h){
- if(!riverEnabled||riverHold!==h||!h.active||!riverBuffer||document.hidden||freeze||riverVoice)return;
+ const buffer=world===10?celestialTrailBuffer:riverBuffer;if(!riverEnabled||riverHold!==h||!h.active||!buffer||document.hidden||freeze||riverVoice)return;
  const src=riverCtx.createBufferSource(),gain=riverCtx.createGain(),filter=riverCtx.createBiquadFilter();
- filter.type='lowpass';filter.frequency.value=5100;filter.Q.value=.25;
+ filter.type='lowpass';filter.frequency.value=world===10?1800:5100;filter.Q.value=.25;
  const now=riverCtx.currentTime;
  gain.gain.setValueAtTime(0,now);gain.gain.setTargetAtTime(riverLoudness(),now,.16);
- src.buffer=riverBuffer;src.loop=true;src.connect(filter).connect(gain).connect(riverOutput);
+ src.buffer=buffer;src.loop=true;src.connect(filter).connect(gain).connect(riverOutput);
  const voice={src,gain,filter};riverVoice=voice;
  src.onended=()=>{src.disconnect();filter.disconnect();gain.disconnect();riverTails.delete(voice);if(riverVoice===voice)riverVoice=null};
  src.start();
@@ -1080,9 +1082,9 @@ $('trailvolWrap').hidden=!riverHasAudio;
 $('riversfx').hidden=!riverHasAudio;
 $('riversfx').onclick=()=>{
  riverEnabled=!riverEnabled;
- const el=$('riversfx');el.setAttribute('aria-pressed',String(riverEnabled));el.textContent=riverEnabled?'Trail sound: on':'Trail sound: off';
+ const el=$('riversfx');el.setAttribute('aria-pressed',String(riverEnabled));updateEffectLabels();
  if(!riverEnabled){riverStopAudio(true);return}
- riverWakeAudio().then(ok=>{if(!ok&&riverEnabled){riverEnabled=false;el.setAttribute('aria-pressed','false');el.textContent='Trail sound: off';status('Trail sound is unavailable.')}});
+ riverWakeAudio().then(ok=>{if(!ok&&riverEnabled){riverEnabled=false;el.setAttribute('aria-pressed','false');updateEffectLabels();status('Trail sound is unavailable.')}});
 };
 
 if(/(?:^|[?&])world=cosmic-web(?:&|$)/.test(window.location?.search||'')){world=4;pal=1;$('scene').selectedIndex=4}
