@@ -68,7 +68,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <script src="halloween-night.js?v=lantern-fog"></script>
 <script src="christmas-night.js?v=window-light"></script>
 <script src="living-valley.js?v=5"></script>
-<script src="synaptic-nocturne.js?v=3"></script>
+<script src="synaptic-nocturne.js?v=4"></script>
 <script src="video-postcard.js"></script>
 <script>
 'use strict';
@@ -83,7 +83,7 @@ const holidayWorlds={
  6:{scene:halloweenNight,help:'Tap to wake a jack-o’-lantern or a ghost. Swipe to light a trail through the fog. '},
  7:{scene:christmasNight,help:'Tap to bloom a snowflake. Swipe to string a garland of lights. '},
  8:{scene:livingValley,help:'Tap for a nightflower. Hold and drag to grow mountains and forests. '},
- 9:{scene:synapticNocturne,help:'Tap a neuron to send an impulse or begin a new connection. Watch growth tips reach toward each other and idea-lights spread. Hold and drag to grow a temporary filament. ' }
+ 9:{scene:synapticNocturne,help:'Tap a neuron to send an impulse or begin a new connection. Watch new junctions grow into luminous focal cells while older cells fade. Hold and drag to grow a temporary filament. ' }
 };
 let world=0,xf=null; const worlds=['Velvet Grove','Lantern Marsh', 'Starbloom Basin','Starlit Highway','Cosmic Web','Lone Star Night','Halloween Hollow','Christmas Eve Village','Living Valley','Synaptic Nocturne'], names=['Orchid Night','Deep Water','Peach Dusk']; let pal=0,W=1,H=1,scale=1,last=performance.now(),sim=0,ripples=[],pointer={x:.5,y:.5},stardots=[],idled=false,hot=performance.now(),frameId=0;
 let highwayAge=0,highwaySkyAge=0,highwayParked=false,highwayAuto=false,paletteDrift=false,paletteAt=Infinity;

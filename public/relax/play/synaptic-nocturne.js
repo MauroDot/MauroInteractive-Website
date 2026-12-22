@@ -1,12 +1,12 @@
 /* Synaptic Nocturne - stylized microscopy, not a biological simulation. */
 const synapticNocturne=(()=>{
- const TAU=Math.PI*2, MAX_PULSES=36, MAX_TRACES=132, MAX_GROWTH=2, MAX_IDEAS=8, GROW_TIME=7.6, SIGNAL_TIME=2.5, HOLD_TIME=11, FADE_TIME=5;
+ const TAU=Math.PI*2, MAX_PULSES=36, MAX_TRACES=132, MAX_GROWTH=2, MAX_IDEAS=8, GROW_TIME=7.6, SIGNAL_TIME=2.5, HOLD_TIME=11, FADE_TIME=5, CELL_FADE=6.2, MAX_LAYER_PIXELS=4200000;
  const palettes=[
   ['#09091a','#111c38','154,116,244','103,234,221','255,184,224','203,244,255'],
   ['#04141e','#102c38','79,175,215','137,239,212','255,229,173','208,254,244'],
   ['#170b22','#352037','216,127,203','151,163,247','255,193,149','251,221,245']
  ];
- let W=1,H=1,S=1,C=palettes[0],cells=[],edges=[],particles=[],pulses=[],traces=[],flares=[],nextAt=null,sequence=0,lastTick=-Infinity,possible=[],growths=[],ideas=[],nextGrowth=null,growthSequence=0;
+ let W=1,H=1,S=1,C=palettes[0],cells=[],edges=[],particles=[],pulses=[],traces=[],flares=[],nextAt=null,sequence=0,lastTick=-Infinity,possible=[],growths=[],ideas=[],nextGrowth=null,growthSequence=0,backdrop=null,network=null,transition=null,generation=0,latestJunction=null;
  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
  const rgba=(c,a)=>'rgba('+c+','+clamp(a)+')';
  const rng=seed=>()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
@@ -56,8 +56,47 @@ const synapticNocturne=(()=>{
   dot(g,cx-nr*.12,cy+nr*.06,nr*.16,C[4],.38*alpha);g.restore();
  }
  function resetActivity(){pulses=[];traces=[];flares=[];nextAt=null;sequence=0;lastTick=-Infinity;growths=[];ideas=[];nextGrowth=null;growthSequence=0;for(const cell of cells){cell.lit=-100;cell.strength=0;cell.touched=-100}}
- function base(g,w,h,p){
+ function canvasLayer(){
+  const layer=document.createElement('canvas'),k=Math.min(1.5,Math.sqrt(MAX_LAYER_PIXELS/Math.max(1,W*H)));
+  layer.width=Math.max(1,Math.floor(W*k));layer.height=Math.max(1,Math.floor(H*k));
+  const g=layer.getContext('2d');g.setTransform(layer.width/W,0,0,layer.height/H,0,0);return{layer,g};
+ }
+ function pairsFor(){const pairs=[];for(let i=0;i<cells.length;i++)for(let j=i+1;j<cells.length;j++)pairs.push([i,j,dist(cells[i],cells[j])]);return pairs.sort((a,b)=>a[2]-b[2])}
+ function linked(i,j){return edges.some(e=>e.i===Math.min(i,j)&&e.j===Math.max(i,j))}
+ function rebuildLinks(){for(const n of cells)n.links=[];edges.forEach((e,k)=>{cells[e.i].links.push(k);cells[e.j].links.push(k)})}
+ function wire(i,j,r){
+  if(i===j||linked(i,j))return;
+  if(i>j)[i,j]=[j,i];const a=cells[i],b=cells[j],len=dist(a,b);if(len<1)return;
+  const dir={x:(b.x-a.x)/len,y:(b.y-a.y)/len},path=curve(at(a,dir,a.r*.60),at(b,dir,-b.r*.62),(r()-.5)*.32);
+  const e={i,j,path,len,split:.70+r()*.13,gap:.026};a.links.push(edges.length);b.links.push(edges.length);edges.push(e);
+ }
+ function components(){
+  const parent=cells.map((_,i)=>i),root=i=>parent[i]===i?i:(parent[i]=root(parent[i]));
+  for(const e of edges){const a=root(e.i),b=root(e.j);if(a!==b)parent[a]=b}
+  return cells.map(n=>root(n.id));
+ }
+ function refreshPossible(){
+  possible=pairsFor().filter(([i,j,len])=>{
+   if(linked(i,j)||len>S*1.16||len<S*.20)return false;
+   const a=cells[i],b=cells[j],dx=b.x-a.x,dy=b.y-a.y,dd=dx*dx+dy*dy;
+   return !cells.some(n=>{if(n.id===i||n.id===j)return false;const t=clamp(((n.x-a.x)*dx+(n.y-a.y)*dy)/dd);return Math.hypot(n.x-a.x-dx*t,n.y-a.y-dy*t)<n.r*1.19});
+  });
+ }
+ function paintNetwork(){
+  const {layer,g}=canvasLayer();g.drawImage(backdrop,0,0,W,H);
+  for(const n of cells){const r=rng(n.seed),count=4+Math.floor(r()*2);for(let j=0;j<count;j++)dendrite(g,n,j*TAU/count+n.phase+(r()-.5)*.26,1,r,.78)}
+  for(const e of edges){const a=cells[e.i],b=cells[e.j],u=e.split;
+   sheath(g,e.path,0,u,a.r*.24,Math.max(1.7,S*.0031),a.color,.92);
+   sheath(g,e.path,u+e.gap,1,Math.max(1.3,S*.0025),b.r*.21,b.color,.88);
+   for(const v of [u,u+e.gap]){const q=point(e.path,v);dot(g,q.x,q.y,Math.max(1.6,S*.0035),C[5],.43)}
+   const tip=point(e.path,u);glow(g,tip.x,tip.y,S*.016,C[4],.22);
+  }
+  for(const n of cells)soma(g,n,rng(n.seed^0x51ade));
+  return layer;
+ }
+ function base(output,w,h,p){
   W=w;H=h;S=Math.min(w,h);C=palettes[p]||palettes[0];const r=rng(120622);
+  const bgLayer=canvasLayer(),g=bgLayer.g;backdrop=bgLayer.layer;
   const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,C[0]);bg.addColorStop(.53,C[1]);bg.addColorStop(1,C[0]);g.fillStyle=bg;g.fillRect(0,0,W,H);
   for(let i=0;i<6;i++)glow(g,W*r(),H*r(),S*(.23+r()*.38),i%2?C[2]:C[3],.085+r()*.065);
   // Out-of-focus tissue behind the foreground neurons, cached once per scene/palette.
@@ -68,29 +107,61 @@ const synapticNocturne=(()=>{
   }
   const positions=W>=H?[[.10,.28],[.32,.16],[.62,.24],[.87,.31],[.76,.66],[.48,.61],[.19,.70],[.38,.91],[.89,.88]]:[[.28,.15],[.73,.24],[.23,.40],[.72,.48],[.37,.64],[.77,.80],[.18,.88]];
   cells=positions.map(([x,y],i)=>({id:i,x:x*W,y:y*H,r:S*(.055+r()*.033),phase:r()*TAU,color:i%3===0?C[2]:C[3],links:[]}));
-  // A sparse connected network plus a few local branches, not a complete graph.
-  edges=[];const pairs=[];for(let i=0;i<cells.length;i++)for(let j=i+1;j<cells.length;j++)pairs.push([i,j,dist(cells[i],cells[j])]);pairs.sort((a,b)=>a[2]-b[2]);
-  const parent=cells.map((_,i)=>i);const root=i=>parent[i]===i?i:(parent[i]=root(parent[i]));
-  function connect(i,j,len){const a=cells[i],b=cells[j],dir={x:(b.x-a.x)/len,y:(b.y-a.y)/len};const path=curve(at(a,dir,a.r*.60),at(b,dir,-b.r*.62),(r()-.5)*.37),gap=.026;const e={i,j,path,len,split:.70+r()*.13,gap};a.links.push(edges.length);b.links.push(edges.length);edges.push(e)}
-  for(const [i,j,len] of pairs)if(root(i)!==root(j)){parent[root(i)]=root(j);connect(i,j,len)}
-  for(const [i,j,len] of pairs)if(edges.length<cells.length+3&&len<S*.52&&cells[i].links.length<3&&cells[j].links.length<3&&!edges.some(e=>e.i===i&&e.j===j))connect(i,j,len);
-  // Choose nearby, not-yet-connected cells. Exclude paths grazing another soma.
-  possible=pairs.filter(([i,j,len])=>{
-   if(edges.some(e=>e.i===i&&e.j===j)||len>S*.88)return false;
-   const a=cells[i],b=cells[j],dx=b.x-a.x,dy=b.y-a.y,dd=dx*dx+dy*dy;
-   return !cells.some(n=>{if(n.id===i||n.id===j)return false;const t=clamp(((n.x-a.x)*dx+(n.y-a.y)*dy)/dd);return Math.hypot(n.x-a.x-dx*t,n.y-a.y-dy*t)<n.r*1.35});
-  });
-  for(const n of cells){const count=4+Math.floor(r()*2);for(let j=0;j<count;j++)dendrite(g,n,j*TAU/count+n.phase+(r()-.5)*.26,1,r,.78)}
-  for(const e of edges){const a=cells[e.i],b=cells[e.j],u=e.split;
-   sheath(g,e.path,0,u,a.r*.24,Math.max(1.7,S*.0031),a.color,.92);
-   // distal branch is drawn in reverse in the same path, widening into the target soma
-   sheath(g,e.path,u+e.gap,1,Math.max(1.3,S*.0025),b.r*.21,b.color,.88);
-   for(const v of [u,u+e.gap]){const q=point(e.path,v);dot(g,q.x,q.y,Math.max(1.6,S*.0035),C[5],.43)}
-   const tip=point(e.path,u);glow(g,tip.x,tip.y,S*.016,C[4],.22);
-  }
-  for(const n of cells)soma(g,n,r);
+  for(const n of cells){n.seed=120622+n.id*7631;n.born=0;n.anchorX=n.x;n.anchorY=n.y}
+  edges=[];const pairs=pairsFor();
+  for(const [i,j,len] of pairs){const c=components();if(c[i]!==c[j])wire(i,j,r)}
+  for(const [i,j,len] of pairs)if(edges.length<cells.length+3&&len<S*.52&&cells[i].links.length<3&&cells[j].links.length<3&&!linked(i,j))wire(i,j,r);
+  refreshPossible();network=paintNetwork();transition=null;generation=0;latestJunction=null;
+  output.drawImage(backdrop,0,0,W,H);
   particles=Array.from({length:65},()=>[r(),r(),r(),r()*TAU,r()]);
   resetActivity();
+ }
+ // A new focal body emerges at a completed junction. Keep the number of active
+ // bodies fixed by retiring an old nearby body; unchanged cells keep their seeds.
+ // Both entire network layers are cached, so the transition is cheap at runtime.
+ function promoteJunction(e,t){
+  if(transition||e.promotedAt!==undefined)return false;
+  const mid=point(e.path,(e.left+e.right)/2),old=cells[e.retire],a=cells[e.i],b=cells[e.j];
+  if(!old||old.id===a.id||old.id===b.id||growths.some(v=>v!==e&&(v.i===old.id||v.j===old.id||v.retire===old.id)))return false;
+  const minRadius=Math.min(...cells.filter(n=>n.id!==old.id).map(n=>dist(n,mid)-n.r*.84));
+  if(minRadius<S*.030){e.promotedAt=t;return false;}
+  const r=rng(822022+generation*4169),radius=Math.max(S*.035,Math.min(S*(.060+r()*.018),minRadius*.77));
+  const prev=network,oldEdges=edges.slice(),id=old.id;
+  generation++;
+  cells[id]={id,x:mid.x,y:mid.y,r:radius,phase:r()*TAU,color:generation%3===0?C[4]:C[3],links:[],seed:822022+generation*11903,born:generation,anchorX:old.anchorX,anchorY:old.anchorY,lit:t,strength:.9,touched:-100};
+  edges=oldEdges.filter(w=>w.i!==id&&w.j!==id);
+  rebuildLinks();wire(e.i,id,r);wire(e.j,id,r);
+  // Bridge any component cut loose by retirement; no orphan cells.
+  for(const [i,j] of pairsFor()){const c=components();if(c[i]!==c[j])wire(i,j,r)}
+  // A sparse, connected network, with the newborn's two parents protected.
+  while(edges.length>cells.length+3){
+   let removed=false;
+   for(let k=edges.length-1;k>=0;k--){if(edges[k].i===id||edges[k].j===id)continue;
+    const trial=edges.splice(k,1)[0];if(new Set(components()).size===1){removed=true;break}edges.splice(k,0,trial);}
+   if(!removed)break;
+  }
+  rebuildLinks();
+  // Preserve ongoing signals on wires that survived, without stale indexes.
+  pulses=pulses.flatMap(q=>{const k=edges.indexOf(oldEdges[q.k]);return k<0?[]:[{...q,k}]});
+  ideas=ideas.filter(v=>v.idx!==id);
+  refreshPossible();network=paintNetwork();transition={before:prev,at:t,from:{x:old.x,y:old.y},to:{x:mid.x,y:mid.y},id};
+  latestJunction={generation,retired:id,x:mid.x,y:mid.y,oldX:old.x,oldY:old.y,parents:[a.id,b.id]};
+  e.promotedAt=t;idea(id,t+.55,1);send(id,t+2.0,.71,3);return true;
+ }
+ function drawNetwork(g,t){
+  if(!network)return;
+  if(transition){
+   const q=ease((t-transition.at)/CELL_FADE);
+   g.drawImage(transition.before,0,0,W,H);g.save();g.globalAlpha=q;g.drawImage(network,0,0,W,H);g.restore();
+   const birth=transition.to,old=transition.from;
+   // The junction's tiny nucleus gathers into a luminous point; its retiring
+   // predecessor dissolves quietly into the surrounding tissue.
+   glow(g,birth.x,birth.y,S*(.024+.052*q),C[4],.38*Math.sin(q*Math.PI));
+   const dissolve=Math.sin(q*Math.PI);
+   glow(g,old.x,old.y,S*.055,C[2],.19*dissolve);
+   for(let j=0;j<12;j++){const a=j*TAU/12+transition.id*.49,rr=S*(.022+.060*q)*(1+.21*Math.sin(j*2.8));dot(g,old.x+Math.cos(a)*rr,old.y+Math.sin(a)*rr,Math.max(.6,S*.0018),C[5],.49*dissolve);}
+   for(let j=0;j<8;j++){const a=j*TAU/8+transition.id*.21,rr=S*(.018+.042*q);dot(g,birth.x+Math.cos(a)*rr,birth.y+Math.sin(a)*rr,Math.max(.7,S*.0021),C[4],.63*dissolve);}
+  }else g.drawImage(network,0,0,W,H);
  }
  function nearest(x,y){let idx=0,best=Infinity;for(const n of cells){const d=Math.hypot(x-n.x,y-n.y);if(d<best){best=d;idx=n.id}}return {idx,best}}
  function awaken(idx,t,a){const n=cells[idx];if(!n)return;n.lit=t;n.strength=Math.max(n.strength*.42,a);}
@@ -105,19 +176,48 @@ const synapticNocturne=(()=>{
  // Up to two slowly growing connections, with disjoint cell pairs. It is an artistic neuroplasticity
  // vignette, with a real visible cleft rather than cells fusing into one another.
  const ease=v=>{const q=clamp(v);return q*q*(3-2*q);};
+ // Spatial renewal stays in bounded neighborhoods around the original screen
+ // composition. Without this, repeatedly taking pair midpoints would collapse
+ // the network into its centroid and eventually stall. Alternate bow-shaped
+ // paths are possible even between two cells with an existing separate link.
+ function planGrowth(preferred){
+  const blocked=new Set(growths.flatMap(e=>[e.i,e.j,e.retire]));
+  const retire=cells.filter(n=>!blocked.has(n.id)&&n.id!==preferred).sort((a,b)=>a.born-b.born||((a.id+growthSequence)%cells.length)-((b.id+growthSequence)%cells.length));
+  const m=S*.055;
+  for(const old of retire){
+   const others=cells.filter(n=>n.id!==old.id),available=others.filter(n=>!blocked.has(n.id));
+   if(available.length<2||preferred>=0&&!available.some(n=>n.id===preferred))continue;
+   let candidates=[];
+   for(let k=0;k<24;k++){
+    const angle=(k+growthSequence*.37)*TAU/12,rad=S*(k<12?.135:.195);
+    const q={x:clamp(old.anchorX+Math.cos(angle)*rad,m,W-m),y:clamp(old.anchorY+Math.sin(angle)*rad,m,H-m)};
+    const spacing=Math.min(...others.map(n=>dist(n,q)-n.r*.85)),separation=dist(old,q)-old.r;
+    if(spacing<S*.044||separation<S*.032)continue;
+    for(let i=0;i<available.length;i++)for(let j=i+1;j<available.length;j++){
+     const a=available[i],b=available[j];if(preferred>=0&&a.id!==preferred&&b.id!==preferred)continue;
+     const da=dist(a,q),db=dist(b,q),cos=((a.x-q.x)*(b.x-q.x)+(a.y-q.y)*(b.y-q.y))/Math.max(1,da*db);
+     const score=(da+db)/S+Math.max(0,cos+.35)*.49+(linked(a.id,b.id)?.17:0)-spacing/S*.24;
+     candidates.push({a,b,q,score,retire:old.id});
+    }
+   }
+   if(candidates.length){candidates.sort((a,b)=>a.score-b.score);return candidates[growthSequence%Math.min(3,candidates.length)];}
+  }
+  return null;
+ }
  function beginGrowth(t,preferred=-1){
-  if(growths.length>=MAX_GROWTH||!possible.length)return false;
-  const free=possible.filter(([a,b])=>!growths.some(e=>e.i===a||e.j===a||e.i===b||e.j===b));
-  const choices=preferred<0?free:free.filter(([a,b])=>a===preferred||b===preferred);
-  if(!choices.length)return false;
-  const pairIndex=growthSequence++%Math.min(5,choices.length),pair=choices[pairIndex],swap=pair[1]===preferred;
-  const i=pair[swap?1:0],j=pair[swap?0:1],a=cells[i],b=cells[j],len=pair[2];
-  const dir={x:(b.x-a.x)/len,y:(b.y-a.y)/len};
-  const path=curve(at(a,dir,a.r*.65),at(b,dir,-b.r*.65),growthSequence%2?.20:-.20);
-  const mid=.54,gap=clamp(S*.014/len,.025,.052);
-  growths.push({i,j,path,reverse:path.slice().reverse(),left:mid-gap/2,right:mid+gap/2,at:t,arrived:false});
-  nextGrowth=t+5.8+(growthSequence%3)*.9;
-  awaken(i,t,.32);return true;
+  if(growths.length>=MAX_GROWTH)return false;
+  const plan=planGrowth(preferred);if(!plan)return false;
+  growthSequence++;
+  let a=plan.a,b=plan.b;if(b.id===preferred)[a,b]=[b,a];
+  const i=a.id,j=b.id,q=plan.q,da=Math.max(1,dist(a,q)),db=Math.max(1,dist(b,q));
+  const start=at(a,{x:(q.x-a.x)/da,y:(q.y-a.y)/da},a.r*.65);
+  const finish=at(b,{x:(q.x-b.x)/db,y:(q.y-b.y)/db},b.r*.65);
+  // Bow this cubic to meet at q exactly at .5, leaving a microscopic gap.
+  const path=curve(start,finish,growthSequence%2?.12:-.12),originalMid=point(path,.5),dx=(q.x-originalMid.x)/.75,dy=(q.y-originalMid.y)/.75;
+  path[1].x+=dx;path[2].x+=dx;path[1].y+=dy;path[2].y+=dy;
+  const gap=clamp(S*.015/Math.max(S*.25,da+db),.02,.057),mid=.5;
+  growths.push({i,j,retire:plan.retire,path,reverse:path.slice().reverse(),left:mid-gap/2,right:mid+gap/2,at:t,arrived:false});
+  nextGrowth=t+5.8+(growthSequence%3)*.9;awaken(i,t,.32);return true;
  }
  function growthState(e,t){
   const age=Math.max(0,t-e.at);
@@ -133,12 +233,14 @@ const synapticNocturne=(()=>{
    const state=growthState(e,t);
    if(!e.arrived&&state.age>=GROW_TIME+.55+SIGNAL_TIME){e.arrived=true;awaken(e.j,t,.96);send(e.j,t+.18,.76,3);idea(e.j,t,1);idea(e.i,t+.25,.64);}
   }
+  if(transition&&t-transition.at>=CELL_FADE)transition=null;
+  if(!transition){const candidate=growths.find(e=>e.arrived&&e.promotedAt===undefined);if(candidate)promoteJunction(candidate,t);}
   growths=growths.filter(e=>growthState(e,t).alpha>0);
   if(growths.length<MAX_GROWTH&&t>=nextGrowth){if(!beginGrowth(t))nextGrowth=t+4;}
   ideas=ideas.filter(v=>t-v.at<4.9);
  }
  function drawGrowth(g,t,e){
-  const s=growthState(e,t),a=cells[e.i],b=cells[e.j],alpha=s.alpha;
+  const s=growthState(e,t),a=cells[e.i],b=cells[e.j],alpha=s.alpha*(e.promotedAt===undefined?1:1-ease((t-e.promotedAt)/CELL_FADE));
   if(alpha<=0)return;
   const left=e.left*s.a,right=(1-e.right)*s.b;
   // The two membrane ribbons lengthen toward the cleft, with soft growth cones.
@@ -206,11 +308,12 @@ const synapticNocturne=(()=>{
   advanceGrowth(t);traces=traces.filter(p=>t-p.at<5.1);flares=flares.filter(p=>t-p.at<2.8);
  }
  function draw(g,t){
-  advance(t);g.save();
+  advance(t);g.save();drawNetwork(g,t);
   for(const [x,y,z,k,d] of particles){const u=((x+t*.0013*(.4+z)+.014*Math.sin(t*.22+k))%1+1)%1,v=((y-t*.0017*(.35+d)+.009*Math.sin(t*.16+k))%1+1)%1;dot(g,u*W,v*H,.5+z*1.23,C[5],.04+.20*z)}
   for(const e of growths)drawGrowth(g,t,e);
   for(const n of cells){const d=t-n.lit;if(d>=0&&d<2.8){
-   const env=(1-Math.exp(-d*5))*Math.exp(-d*1.5),a=env*n.strength;
+   const visibility=transition&&n.id===transition.id?ease((t-transition.at)/CELL_FADE):1;
+   const env=(1-Math.exp(-d*5))*Math.exp(-d*1.5),a=env*n.strength*visibility;
    glow(g,n.x,n.y,n.r*2.3,n.color,.62*a);membrane(g,n,1.015);g.strokeStyle=rgba(C[5],.8*a);g.lineWidth=Math.max(1.4,n.r*.038);g.stroke();
    glow(g,n.x,n.y,n.r*.60,C[4],.44*a);
   }}
@@ -224,7 +327,8 @@ const synapticNocturne=(()=>{
   }
   for(const p of pulses){
    const u=clamp((t-p.at)/p.dur);if(t<p.at)continue;const e=edges[p.k],q=p.reverse?1-u:u,tail=p.reverse?Math.min(1,q+.18):Math.max(0,q-.18);
-   const a=Math.min(q,tail),b=Math.max(q,tail),head=point(e.path,q),energy=p.strength*Math.min(1,u*5,(1-u)*7);
+   const newWireVisibility=transition&&(e.i===transition.id||e.j===transition.id)?ease((t-transition.at)/CELL_FADE):1;
+   const a=Math.min(q,tail),b=Math.max(q,tail),head=point(e.path,q),energy=p.strength*Math.min(1,u*5,(1-u)*7)*newWireVisibility;
    // Keep the actual cleft visibly open; only the small transfer bloom lives there.
    for(const [lo,hi] of [[a,Math.min(b,e.split)],[Math.max(a,e.split+e.gap),b]])if(hi>lo){
     stroke(g,e.path,lo,hi,Math.max(1.9,S*.006),C[3],.50*energy);
@@ -254,5 +358,5 @@ const synapticNocturne=(()=>{
   return {x:p.x,y:p.y};
  }
  const report=e=>({...growthState(e,lastTick),pair:[e.i,e.j],gap:dist(point(e.path,e.left),point(e.path,e.right)),arrived:e.arrived});
- return{base,draw,tap,addTrail,enter(){resetActivity()},clear(){resetActivity()},stats(){return {cells:cells.length,connections:edges.length,activePulses:pulses.length,traces:traces.length,lit:cells.filter(n=>lastTick-n.lit>=0&&lastTick-n.lit<2.8).length,possible:possible.length,growth:growths[0]?report(growths[0]):null,growths:growths.map(report),ideaClusters:ideas.length}}};
+ return{base,draw,tap,addTrail,enter(){resetActivity()},clear(){resetActivity()},stats(){return {cells:cells.length,connections:edges.length,activePulses:pulses.length,traces:traces.length,lit:cells.filter(n=>lastTick-n.lit>=0&&lastTick-n.lit<2.8).length,possible:possible.length,growth:growths[0]?report(growths[0]):null,growths:growths.map(report),ideaClusters:ideas.length,generation,connected:new Set(components()).size===1,junction:latestJunction?{...latestJunction}:null,transition:transition?ease((lastTick-transition.at)/CELL_FADE):null,bodyIds:cells.map(n=>n.born),layerPixels:network?network.width*network.height:0}}};
 })();

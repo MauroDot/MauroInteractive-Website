@@ -360,3 +360,29 @@ for(const [w,h] of [[390,844],[844,390],[1280,720]]){
  run('synapticNocturne.clear()');assert.equal(run('synapticNocturne.stats().growths.length+synapticNocturne.stats().ideaClusters'),0);
 }
 console.log('PASS: staged growth, disjoint new pairs, visible clefts, transfer particles, idea clusters, fade, bounded repeat and deterministic redraw across viewports.');
+
+
+// Evolving focal cells: a newly formed junction becomes a persistent body,
+ // a retired one fades, and the cached graph remains bounded and connected.
+for(const [w,h] of [[390,844],[844,390],[1280,720]]){
+ run('innerWidth='+w+';innerHeight='+h+';resize();mix(9,1,15);synapticNocturne.enter(100);synapticNocturne.draw(g,100)');
+ const initial=run('synapticNocturne.stats().cells');
+ run('synapticNocturne.draw(g,104);synapticNocturne.draw(g,108);synapticNocturne.draw(g,112);synapticNocturne.draw(g,115)');
+ assert.equal(run('synapticNocturne.stats().generation'),1);
+ const junction=run('synapticNocturne.stats().junction');
+ assert.ok(junction.x>=0&&junction.x<=w&&junction.y>=0&&junction.y<=h);
+ assert.ok(Math.hypot(junction.x-junction.oldX,junction.y-junction.oldY)>5);
+ assert.equal(run('synapticNocturne.stats().bodyIds.filter(id=>id===1).length'),1);
+ assert.equal(run('synapticNocturne.stats().transition'),0);
+ run('synapticNocturne.draw(g,118)');
+ assert.ok(run('synapticNocturne.stats().transition>0 && synapticNocturne.stats().transition<1'));
+ const state=JSON.stringify(run('synapticNocturne.stats()'));
+ run('synapticNocturne.draw(g,118)');
+ assert.equal(JSON.stringify(run('synapticNocturne.stats()')),state);
+ for(let j=0;j<330;j++){
+  run('synapticNocturne.draw(g,'+(122+j*1.5)+')');
+  assert.ok(run('synapticNocturne.stats().connected && synapticNocturne.stats().cells==='+initial+' && synapticNocturne.stats().connections<=synapticNocturne.stats().cells+3 && synapticNocturne.stats().layerPixels<=4200000 && synapticNocturne.stats().growths.length<=2 && synapticNocturne.stats().activePulses<=36'));
+ }
+ assert.ok(run('synapticNocturne.stats().generation>=6'),'many successive generations in each orientation');
+}
+console.log('PASS: actual junction becomes a persistent cell; previous cells retire, cached transitions and graph remain bounded over 8 minutes per viewport.');
