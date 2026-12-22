@@ -33,12 +33,13 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 }
 @media(max-height:500px) and (pointer:coarse){.intro{margin-top:42px}.dock{max-height:48dvh}.intro h1{font-size:23px}}
 @media(hover:none),(pointer:coarse){.keyboard-help{display:none}}
+.celestial-controls[hidden],#celestialCredit[hidden]{display:none}.celestial-controls{padding:7px 0;border-top:1px solid #825dba55;margin-top:5px}.celestial-controls .help{flex-basis:100%;margin:3px 0}.celestial-controls select{max-width:100%}.celestial-controls a{color:#c9b4ed}#celestialCredit{font-size:11px;color:#d0c2e9;margin-top:4px}
 </style>
 <div class="mm-tools"><a id="back" class="mi-return" href="/relax/">Back to MI Relax</a><button id="uiToggle" class="mm-toggle" type="button" aria-controls="sceneUI back" aria-expanded="true" aria-label="Hide UI"><span>Hide UI</span><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#140c28"/><circle cx="15" cy="12" r="2" fill="#140c28"/><circle cx="10" cy="18" r="2" fill="#140c28"/></svg></button></div>
 <canvas id="sky" aria-label="Animated blacklight mushroom grove. Tap for a blossom. Hold and drag to draw a blooming river. Press R for a blossom."></canvas>
-<div class="ui" id="sceneUI"><header class="intro mm-brand"><img class="mm-mark" src="/relax/midnight-mycelium.svg" alt="" width="62" height="62"><div><div class="k">Blacklight Sessions / 002</div><h1>Midnight Mycelium</h1><p id="now">Velvet Grove · Orchid Night</p></div></header>
+<div class="ui" id="sceneUI"><header class="intro mm-brand"><img class="mm-mark" src="/relax/midnight-mycelium.svg" alt="" width="62" height="62"><div><div class="k">Blacklight Sessions / 002</div><h1>Midnight Mycelium</h1><p id="now">Velvet Grove · Orchid Night</p><p id="celestialCredit" hidden>Inspired by Ian’s AVA Universe</p></div></header>
 <section class="dock" aria-label="Screensaver controls"><div class="controls scenes">
-<select id="scene" aria-label="World"><option>Velvet Grove</option><option>Lantern Marsh</option><option>Starbloom Basin</option><option>Starlit Highway</option><option>Cosmic Web</option><option>Lone Star Night</option><option>Halloween Hollow</option><option>Christmas Eve Village</option><option>Living Valley</option><option>Synaptic Nocturne</option></select>
+<select id="scene" aria-label="World"><option>Velvet Grove</option><option>Lantern Marsh</option><option>Starbloom Basin</option><option>Starlit Highway</option><option>Cosmic Web</option><option>Lone Star Night</option><option>Halloween Hollow</option><option>Christmas Eve Village</option><option>Living Valley</option><option>Synaptic Nocturne</option><option>Celestial Evolution</option></select>
 <button id="auto" aria-pressed="false" title="Shuffle worlds and soundscapes without repeats each round. Sound starts only if you enable it.">Auto Drift</button>
 <button id="autoSketch" type="button" aria-pressed="false" title="Let this world draw slow, silent trails and occasional blooms. Your touch takes priority.">Auto Sketch: off</button>
 <button id="turnout" type="button" hidden title="Ease to a stop beside the moonlit valley. Your soundscape keeps playing.">Scenic turnout</button>
@@ -52,10 +53,13 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <button id="guide" aria-pressed="false" hidden>Play welcome</button>
 </div><div class="controls">
 <button id="audio" aria-pressed="false">Enable sound</button>
-<select id="track" aria-label="Soundscape"><option value="0">Velvet Canopy</option><option value="1">Spore Drift</option><option value="2">Afterglow Pool</option><option value="3">Soft tone · 174 Hz</option><option value="4">Soft tone · 220 Hz</option><option value="5">Soft tone · 432 Hz</option><option value="6">Soft tone · 528 Hz</option><option value="7">Silence</option><option value="8">Under the Velvet Ferns</option><option value="9">Starlit Highway</option><option value="10">Cosmic Web</option><option value="11">Lone Star Night · Take 1</option><option value="12">Lone Star Night · Take 2</option><option value="13">Lanterns After Midnight</option><option value="14">Snow on the Windowsill</option><option value="15">Where Starlight Returns</option></select>
+<select id="track" aria-label="Soundscape"><option value="0">Velvet Canopy</option><option value="1">Spore Drift</option><option value="2">Afterglow Pool</option><option value="3">Soft tone · 174 Hz</option><option value="4">Soft tone · 220 Hz</option><option value="5">Soft tone · 432 Hz</option><option value="6">Soft tone · 528 Hz</option><option value="7">Silence</option><option value="8">Under the Velvet Ferns</option><option value="9">Starlit Highway</option><option value="10">Cosmic Web</option><option value="11">Lone Star Night · Take 1</option><option value="12">Lone Star Night · Take 2</option><option value="13">Lanterns After Midnight</option><option value="14">Snow on the Windowsill</option><option value="15">Where Starlight Returns</option><option value="16">Celestial Harmonies · live synthesis</option></select>
 <label>Music volume <input id="vol" type="range" min="0" max="100" value="23"></label>
 <button id="ripplesfx" type="button" aria-pressed="false">Tap sound: off</button><button id="riversfx" type="button" aria-pressed="false" hidden>Trail sound: off</button><label id="trailvolWrap" hidden>Trail volume <input id="trailvol" type="range" min="0" max="100" value="14"></label><button id="worldweaver" type="button" hidden aria-pressed="true">Worldweaver: on</button><button id="palette">Palette</button><button id="paletteDrift" type="button" aria-pressed="false" title="Gently rotate random colors in any world without changing music or scene. Pauses during Auto Drift, playlists, and paused motion.">Palette drift: off</button><button id="still" aria-pressed="false">Pause motion</button><button id="full">Full screen</button><button id="silenceAll" type="button">Silence all</button>
-</div><div class="queue" id="queue" hidden tabindex="-1">
+</div><div class="controls celestial-controls" id="celestialControls" hidden>
+<select id="celestialPath" aria-label="Stellar life path"><option value="tour">All stellar paths · auto journey</option><option value="0">Sun-like star</option><option value="1">Massive star → neutron star</option><option value="2">Massive star → black hole</option><option value="3">Binary → Type Ia supernova</option></select>
+<select id="celestialStage" aria-label="Evolution stage"></select><button id="celestialNext">Next stellar stage</button><button id="celestialPause" aria-pressed="false">Pause evolution</button><label>Drift speed <input id="celestialSpeed" aria-label="Evolution speed" type="range" min=".3" max="3" step=".1" value="1"></label>
+<p class="help" id="celestialInfo"></p><p class="help">Artistic time-lapse and synthesized sound, not a literal simulation. <a href="https://science.nasa.gov/universe/stars/" target="_blank" rel="noopener">NASA stellar life cycles</a>.</p></div><div class="queue" id="queue" hidden tabindex="-1">
 <h2>My Playlist</h2>
 <div class="controls"><label>Hold <select id="hold" aria-label="Time per playlist step"><option value="10">10 sec (preview)</option><option value="60">1 min</option><option value="180" selected>3 min</option><option value="300">5 min</option><option value="600">10 min</option></select></label>
 <button id="add" type="button">Add current mix</button><button id="playlist" type="button" aria-pressed="false">Play playlist</button><button id="next" type="button">Next step</button></div>
@@ -69,6 +73,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <script src="christmas-night.js?v=window-light"></script>
 <script src="living-valley.js?v=5"></script>
 <script src="synaptic-nocturne.js?v=5"></script>
+<script src="celestial-evolution.js?v=1"></script>
 <script src="video-postcard.js"></script>
 <script>
 'use strict';
@@ -83,9 +88,10 @@ const holidayWorlds={
  6:{scene:halloweenNight,help:'Tap to wake a jack-o’-lantern or a ghost. Swipe to light a trail through the fog. '},
  7:{scene:christmasNight,help:'Tap to bloom a snowflake. Swipe to string a garland of lights. '},
  8:{scene:livingValley,help:'Tap for a nightflower. Hold and drag to grow mountains and forests. '},
- 9:{scene:synapticNocturne,help:'Tap a neuron to send an impulse or begin a new connection. Watch new junctions grow into luminous focal cells while older cells fade. Hold and drag to grow a temporary filament. ' }
+ 9:{scene:synapticNocturne,help:'Tap a neuron to send an impulse or begin a new connection. Watch new junctions grow into luminous focal cells while older cells fade. Hold and drag to grow a temporary filament. ' },
+ 10:{scene:celestialEvolution,help:'Tap to birth a tiny star. Trace luminous stardust through the evolving cosmos.'}
 };
-let world=0,xf=null; const worlds=['Velvet Grove','Lantern Marsh', 'Starbloom Basin','Starlit Highway','Cosmic Web','Lone Star Night','Halloween Hollow','Christmas Eve Village','Living Valley','Synaptic Nocturne'], names=['Orchid Night','Deep Water','Peach Dusk']; let pal=0,W=1,H=1,scale=1,last=performance.now(),sim=0,ripples=[],pointer={x:.5,y:.5},stardots=[],idled=false,hot=performance.now(),frameId=0;
+let world=0,xf=null; const worlds=['Velvet Grove','Lantern Marsh', 'Starbloom Basin','Starlit Highway','Cosmic Web','Lone Star Night','Halloween Hollow','Christmas Eve Village','Living Valley','Synaptic Nocturne','Celestial Evolution'], names=['Orchid Night','Deep Water','Peach Dusk']; let pal=0,W=1,H=1,scale=1,last=performance.now(),sim=0,ripples=[],pointer={x:.5,y:.5},stardots=[],idled=false,hot=performance.now(),frameId=0;
 let highwayAge=0,highwaySkyAge=0,highwayParked=false,highwayAuto=false,paletteDrift=false,paletteAt=Infinity;
 try{highwayAuto=localStorage.getItem('mi-starlit-scenic-cycle-v1')==='on'}catch{}
 starlitHighway.setAutoRide(highwayAuto);
@@ -387,7 +393,7 @@ function updateSoundMotion(dt){
  if(sounding&&volume()>.0001){
   const n=+$('track').value;
   if(n===8&&!fernPlayer.paused)value=fernMotion(fernPlayer.currentTime);
-  else if(n<3&&motionMeter){
+  else if((n<3||n===16)&&motionMeter){
    motionMeter.getFloatTimeDomainData(motionBuffer);
    let sum=0;for(const v of motionBuffer)sum+=v*v;
    value=Math.min(.75,Math.sqrt(sum/motionBuffer.length)*11);
@@ -553,7 +559,7 @@ function drawTapBloom(item,t){
  }
 }
 function ripple(x,y,quiet=false){
- if(freeze||document.hidden)return;if(!quiet)rippleSound();if(world===1){marshAmbience.call(x,y,sim,true);if(!quiet)draw();return}if(world===3){starlitHighway.tap(x*W,y*H,sim,pal);if(!quiet)draw();return}if(world===4){cosmicWeb.tap(x*W,y*H,sim,{echo:!quiet});if(!quiet)draw();return}if(world===5){loneStarNight.tap(x*W,y*H,sim);if(!quiet)draw();return}if(holidayWorlds[world]){holidayWorlds[world].scene.tap(x*W,y*H,sim);if(!quiet)draw();return}if(world===2)basinAmbience.tap(x,y,sim);if(ripples.length>=5)ripples.shift();
+ if(freeze||document.hidden)return;if(!quiet){if(world===10&&sounding&&+$('track').value===16&&rippleEnabled)celestialEvolution.chime();else rippleSound()}if(world===1){marshAmbience.call(x,y,sim,true);if(!quiet)draw();return}if(world===3){starlitHighway.tap(x*W,y*H,sim,pal);if(!quiet)draw();return}if(world===4){cosmicWeb.tap(x*W,y*H,sim,{echo:!quiet});if(!quiet)draw();return}if(world===5){loneStarNight.tap(x*W,y*H,sim);if(!quiet)draw();return}if(holidayWorlds[world]){holidayWorlds[world].scene.tap(x*W,y*H,sim);if(!quiet)draw();return}if(world===2)basinAmbience.tap(x,y,sim);if(ripples.length>=5)ripples.shift();
  const c=palettes[pal],angle=Math.random()*TAU,random=Math.random;
  ripples.push({x,y,t:sim,angle,petals:[8,7,5][world],colors:[c[3],c[4],c[5],c[6]],seeds:Array.from({length:10},(_,i)=>({angle:angle+i*TAU/10+(random()-.5)*.22,delay:.18+random()*.25,distance:.57+random()*.69,size:random(),color:i%3,leaf:i%3===0}))});if(!quiet)draw();
 }
@@ -602,7 +608,7 @@ function renew(){
  const now=ac.currentTime;
  if(bus){const prev=bus;prev.gain.cancelScheduledValues(now);prev.gain.setTargetAtTime(.0001,now,.45);setTimeout(()=>prev.disconnect(),2600)}
  bus=ac.createGain();bus.gain.setValueAtTime(.0001,now);bus.gain.setTargetAtTime(1,now,.47);bus.connect(master);bar=0;nextBeat=now+.08;
- syncFiles();const n=+$('track').value;if(n>=7){return} if(n>2){const o=ac.createOscillator();o.type='sine';o.frequency.value=tones[n-3];o.connect(bus);o.start();bus.tone=o;const prior=bus;const cleanup=prior.disconnect.bind(prior);prior.disconnect=()=>{try{o.stop()}catch{}cleanup()}}
+ syncFiles();const n=+$('track').value;if(n===16){const voice=celestialEvolution.createSound(ac,bus),prior=bus,cleanup=prior.disconnect.bind(prior);prior.disconnect=()=>{voice.stop();cleanup()};return}if(n>=7){return} if(n>2){const o=ac.createOscillator();o.type='sine';o.frequency.value=tones[n-3];o.connect(bus);o.start();bus.tone=o;const prior=bus;const cleanup=prior.disconnect.bind(prior);prior.disconnect=()=>{try{o.stop()}catch{}cleanup()}}
  else{loop();timer=setInterval(loop,340)}
 }
 function status(msg){$('state').textContent=msg}
@@ -716,11 +722,19 @@ let worldweaverEnabled=true;
 try{worldweaverEnabled=localStorage.getItem('mi-worldweaver-v1')!=='off'}catch{}
 livingValley.setWeave(worldweaverEnabled);
 $('worldweaver').onclick=()=>{riverEnd();restSketch(1.0);worldweaverEnabled=!worldweaverEnabled;livingValley.setWeave(worldweaverEnabled);try{localStorage.setItem('mi-worldweaver-v1',worldweaverEnabled?'on':'off')}catch{}updateLabel();};
-function updateLabel(){updateTurnout();updateShiftControls();$('now').textContent=worlds[world]+' · '+names[pal];const wv=$('worldweaver');wv.hidden=world!==8;wv.setAttribute('aria-pressed',String(worldweaverEnabled));wv.textContent='Worldweaver: '+(worldweaverEnabled?'on':'off');const holiday=holidayWorlds[world];if(world===1){const help='Tap or trace to gather fireflies. Hold and drag to draw a light trail.';cvs.setAttribute('aria-label','Lantern Marsh. '+help);$('gestureHelp').textContent=help;return}if(world===2){const help='Watch for a meteor and its reflection. Tap for a blossom or draw a light trail.';cvs.setAttribute('aria-label','Starbloom Basin. '+help);$('gestureHelp').textContent=help;return}if(holiday){const help=world===8?(worldweaverEnabled?'Drag high to raise mountains. Start a drag in the bottom third to draw Moon Creek. ':'Tap for a nightflower. Drag for a soft light trail. '):holiday.help;cvs.setAttribute('aria-label',worlds[world]+'. '+help.trim());$('gestureHelp').textContent=help;return}cvs.setAttribute('aria-label',world===3?'Starlit Highway driver’s-eye view. Tap for starlight or swipe for a neon trail.':world===4?'Cosmic Web. Tap to send light between galaxies or swipe to draw a filament.':world===5?'Lone Star Night. Tap for fireflies or swipe to draw a trail of light.':'Animated blacklight world. Tap for a blossom. Hold and drag to draw a blooming river. Press R for a blossom.');$('gestureHelp').textContent=world===3?'Watch the road change on its own. Tap or swipe for starlight. ':world===4?'Tap a bright galaxy and watch for a distant Afterglow. Swipe to weave a filament. ':world===5?'Tap for fireflies or swipe to draw a trail of light. ':'Tap for a blossom. Hold and drag to draw a blooming river. '}
+function updateCelestialControls(v=celestialEvolution.view()){
+ const active=world===10;$('celestialControls').hidden=$('celestialCredit').hidden=!active;if(!active)return;
+ const path=$('celestialPath'), stage=$('celestialStage');path.value=v.tour?'tour':String(v.route);
+ const sig=v.stages.join('|');if(stage.dataset.sig!==sig){stage.replaceChildren(...v.stages.map((name,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=name;return o}));stage.dataset.sig=sig}
+ stage.value=String(v.index);$('celestialPause').setAttribute('aria-pressed',String(v.paused));$('celestialPause').textContent=v.paused?'Resume evolution':'Pause evolution';
+ $('celestialSpeed').value=String(v.speed);$('celestialInfo').textContent=v.stage+' · '+v.description+(!v.ready?(v.failed?' · Compatibility graphics active.':' · Gathering starlight…'):'');}
+ celestialEvolution.subscribe(v=>{updateCelestialControls(v);if(world===10&&freeze&&v.ready)draw()});
+ $('celestialPath').onchange=()=>{celestialEvolution.setPath($('celestialPath').value);draw()};$('celestialStage').onchange=()=>{celestialEvolution.setStage(+$('celestialStage').value);draw()};$('celestialNext').onclick=()=>{celestialEvolution.next();draw()};$('celestialPause').onclick=()=>celestialEvolution.togglePause();$('celestialSpeed').oninput=()=>celestialEvolution.setSpeed($('celestialSpeed').value);
+ function updateLabel(){updateTurnout();updateShiftControls();updateCelestialControls();$('now').textContent=worlds[world]+' · '+names[pal];const wv=$('worldweaver');wv.hidden=world!==8;wv.setAttribute('aria-pressed',String(worldweaverEnabled));wv.textContent='Worldweaver: '+(worldweaverEnabled?'on':'off');const holiday=holidayWorlds[world];if(world===1){const help='Tap or trace to gather fireflies. Hold and drag to draw a light trail.';cvs.setAttribute('aria-label','Lantern Marsh. '+help);$('gestureHelp').textContent=help;return}if(world===2){const help='Watch for a meteor and its reflection. Tap for a blossom or draw a light trail.';cvs.setAttribute('aria-label','Starbloom Basin. '+help);$('gestureHelp').textContent=help;return}if(holiday){const help=world===8?(worldweaverEnabled?'Drag high to raise mountains. Start a drag in the bottom third to draw Moon Creek. ':'Tap for a nightflower. Drag for a soft light trail. '):holiday.help;cvs.setAttribute('aria-label',worlds[world]+'. '+help.trim());$('gestureHelp').textContent=help;return}cvs.setAttribute('aria-label',world===3?'Starlit Highway driver’s-eye view. Tap for starlight or swipe for a neon trail.':world===4?'Cosmic Web. Tap to send light between galaxies or swipe to draw a filament.':world===5?'Lone Star Night. Tap for fireflies or swipe to draw a trail of light.':'Animated blacklight world. Tap for a blossom. Hold and drag to draw a blooming river. Press R for a blossom.');$('gestureHelp').textContent=world===3?'Watch the road change on its own. Tap or swipe for starlight. ':world===4?'Tap a bright galaxy and watch for a distant Afterglow. Swipe to weave a filament. ':world===5?'Tap for fireflies or swipe to draw a trail of light. ':'Tap for a blossom. Hold and drag to draw a blooming river. '}
 function mix(w,p,s){
  const changed=world!==w||pal!==p,preserveSynaptic=world===9&&w===9&&pal!==p;
  if(changed&&!freeze){const a=document.createElement('canvas');a.width=cvs.width;a.height=cvs.height;a.getContext('2d').drawImage(cvs,0,0);xf={canvas:a,at:performance.now()}}
- if(world!==w){riverEnd(true);ripples=[];restSketch(1.2);if(w===2)basinAmbience.enter(sim);if(w===5)loneStarNight.enter(sim);if(w===6)halloweenNight.enter(sim);if(w===7)christmasNight.enter(sim);if(w===9)synapticNocturne.enter(sim);if(w===3){highwayAge=0;highwaySkyAge=0;highwayParked=false;starlitHighway.startDrive()}}
+ if(world!==w){riverEnd(true);ripples=[];restSketch(1.2);if(world===10)celestialEvolution.leave();if(w===10)celestialEvolution.enter(sim);if(w===2)basinAmbience.enter(sim);if(w===5)loneStarNight.enter(sim);if(w===6)halloweenNight.enter(sim);if(w===7)christmasNight.enter(sim);if(w===9)synapticNocturne.enter(sim);if(w===3){highwayAge=0;highwaySkyAge=0;highwayParked=false;starlitHighway.startDrive()}}
  world=w;pal=p;$('scene').selectedIndex=w;if(changed)schedulePalette();
  if(changed){paintPoster(preserveSynaptic);paintSprites();if(freeze)xf=null;draw()}
  const soundChanged=+$('track').value!==s;$('track').value=String(s);if(sounding&&soundChanged)renew();updateLabel();
@@ -762,7 +776,7 @@ function toggleCycle(mode){
  const el=mode==='auto'?$('auto'):$('playlist');el.setAttribute('aria-pressed','true');el.textContent=mode==='auto'?'Stop Auto Drift':'Stop playlist';drive()
 }
 setInterval(()=>{if(!document.hidden&&cycleAt&&performance.now()>=cycleAt)drive()},500);
-$('scene').onchange=()=>{stopCycle();const w=$('scene').selectedIndex;mix(w,w%3,+$('track').value)};
+$('scene').onchange=()=>{stopCycle();const w=$('scene').selectedIndex;mix(w,w%3,w===10?16:+$('track').value)};
 $('auto').onclick=()=>toggleCycle('auto');$('playlist').onclick=()=>toggleCycle('playlist');
 $('next').onclick=()=>{if(cycleMode)drive();else if(queue.length)toggleCycle('playlist')};
 $('queuebtn').onclick=()=>{
@@ -1061,6 +1075,7 @@ if(/(?:^|[?&])world=cosmic-web(?:&|$)/.test(window.location?.search||'')){world=
 if(/(?:^|[?&])world=living-valley(?:&|$)/.test(window.location?.search||'')){world=8;pal=0;$('scene').selectedIndex=8}
 if(/(?:^|[?&])world=christmas-eve-village(?:&|$)/.test(window.location?.search||'')){world=7;pal=1;$('scene').selectedIndex=7;christmasNight.enter(sim)}
 if(/(?:^|[?&])world=synaptic-nocturne(?:&|$)/.test(window.location?.search||'')){world=9;pal=1;$('scene').selectedIndex=9;synapticNocturne.enter(sim)}
+if(/(?:^|[?&])world=celestial-evolution(?:&|$)/.test(window.location?.search||'')){world=10;pal=1;$('scene').selectedIndex=10;$('track').value='16';celestialEvolution.enter(sim)}
 if(/(?:^|[?&])world=starlit-highway(?:&|$)/.test(window.location?.search||'')){world=3;pal=0;$('scene').selectedIndex=3;starlitHighway.startDrive()}
 renderQueue();updateLabel();resize();frameId=requestAnimationFrame(animate);window.myceliumRecorder?.mount();
 </script></html>
