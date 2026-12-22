@@ -66,7 +66,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <script src="cosmic-web.js?v=10"></script>
 <script src="lone-star-night.js?v=porch-and-horizon"></script>
 <script src="halloween-night.js?v=lantern-fog"></script>
-<script src="christmas-night.js"></script>
+<script src="christmas-night.js?v=window-light"></script>
 <script src="living-valley.js?v=5"></script>
 <script src="video-postcard.js"></script>
 <script>
@@ -717,7 +717,7 @@ function updateLabel(){updateTurnout();updateShiftControls();$('now').textConten
 function mix(w,p,s){
  const changed=world!==w||pal!==p;
  if(changed&&!freeze){const a=document.createElement('canvas');a.width=cvs.width;a.height=cvs.height;a.getContext('2d').drawImage(cvs,0,0);xf={canvas:a,at:performance.now()}}
- if(world!==w){riverEnd(true);ripples=[];restSketch(1.2);if(w===2)basinAmbience.enter(sim);if(w===5)loneStarNight.enter(sim);if(w===6)halloweenNight.enter(sim);if(w===3){highwayAge=0;highwaySkyAge=0;highwayParked=false;starlitHighway.startDrive()}}
+ if(world!==w){riverEnd(true);ripples=[];restSketch(1.2);if(w===2)basinAmbience.enter(sim);if(w===5)loneStarNight.enter(sim);if(w===6)halloweenNight.enter(sim);if(w===7)christmasNight.enter(sim);if(w===3){highwayAge=0;highwaySkyAge=0;highwayParked=false;starlitHighway.startDrive()}}
  world=w;pal=p;$('scene').selectedIndex=w;if(changed)schedulePalette();
  if(changed){paintPoster();paintSprites();if(freeze)xf=null;draw()}
  const soundChanged=+$('track').value!==s;$('track').value=String(s);if(sounding&&soundChanged)renew();updateLabel();

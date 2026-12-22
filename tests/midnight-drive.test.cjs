@@ -266,3 +266,26 @@ assert.equal(run("livingValley.inspect().creeks.length"),0,'Finished creeks fade
 run("$('worldweaver').onclick()");
 assert.equal(run("livingValley.creekAt({x:W*.5,y:H*.82})"),false,'Worldweaver off leaves the original light trail');
 console.log('PASS: Moon Creek is an opt-in low gesture, shimmers, retains full width, and fades.');
+
+
+// Christmas world: staged front-window light, deterministic cycle, portrait/landscape and pause.
+run('mix(7,0,9);christmasNight.enter(100)');
+assert.equal(run('christmasNight.windowBeat(100)'),0);
+assert.ok(run('christmasNight.windowBeat(111)>.25 && christmasNight.windowBeat(111)<.8'));
+assert.equal(run('christmasNight.windowBeat(120)'),1);
+assert.equal(run('christmasNight.windowBeat(135)'),0);
+assert.equal(run('christmasNight.windowBeat(162)'),1);
+for(const [w,h] of [[390,844],[844,390],[1280,720]]){
+ run('innerWidth='+w+';innerHeight='+h+';resize();christmasNight.enter(100)');
+ for(const tm of [100,111,120,131,140]){
+  ops.length=0;run('christmasNight.draw(g,'+tm+')');assert.ok(ops.length>100);
+ }
+}
+run('sim=120;christmasNight.enter(100);if(!freeze)still();');
+const pausedXmas=run('sim');
+run('for(let j=0;j<80;j++)animate(last+40)');
+assert.equal(run('sim'),pausedXmas);
+run('if(freeze)still();mix(0,0,9);mix(7,0,9);');
+assert.equal(run('christmasNight.windowBeat(sim)'),0);
+assert.equal(run("+$('track').value"),9);
+console.log('PASS: Christmas window reveal, depth snow, mobile layouts, pause and clean re-entry.');
