@@ -68,7 +68,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <script src="halloween-night.js?v=lantern-fog"></script>
 <script src="christmas-night.js?v=window-light"></script>
 <script src="living-valley.js?v=5"></script>
-<script src="synaptic-nocturne.js?v=4"></script>
+<script src="synaptic-nocturne.js?v=5"></script>
 <script src="video-postcard.js"></script>
 <script>
 'use strict';
@@ -346,13 +346,14 @@ const basinAmbience=(()=>{
  function clear(){wake.length=0}
  return {base,draw,tap,enter,clear};
 })();
-function paintPoster(){
+function paintPoster(preserveSynaptic=false){
  const c=palettes[pal],r=rand(2041+world*123);p.setTransform(scale,0,0,scale,0,0);
  if(world===1){marshAmbience.base(p,c);return}
  if(world===2){basinAmbience.base(p,c);return}
  if(world===3){starlitHighway.base(p,W,H,pal);return}
  if(world===4){cosmicWeb.base(p,W,H,pal);return}
  if(world===5){loneStarNight.base(p,W,H,pal);return}
+ if(world===9&&preserveSynaptic){synapticNocturne.recolor(p,W,H,pal);return}
  if(holidayWorlds[world]){holidayWorlds[world].scene.base(p,W,H,pal);return}
  const q=p.createLinearGradient(0,0,0,H);q.addColorStop(0,c[0]);q.addColorStop(.62,c[1]);q.addColorStop(1,c[0]);p.fillStyle=q;p.fillRect(0,0,W,H);
  orb(p,W*.52,H*.43,Math.max(H*.68,W*.34),c[4],.33);orb(p,W*.16,H*.65,H*.38,c[3],.22);orb(p,W*.87,H*.64,H*.33,c[5],.15);
@@ -717,11 +718,11 @@ livingValley.setWeave(worldweaverEnabled);
 $('worldweaver').onclick=()=>{riverEnd();restSketch(1.0);worldweaverEnabled=!worldweaverEnabled;livingValley.setWeave(worldweaverEnabled);try{localStorage.setItem('mi-worldweaver-v1',worldweaverEnabled?'on':'off')}catch{}updateLabel();};
 function updateLabel(){updateTurnout();updateShiftControls();$('now').textContent=worlds[world]+' · '+names[pal];const wv=$('worldweaver');wv.hidden=world!==8;wv.setAttribute('aria-pressed',String(worldweaverEnabled));wv.textContent='Worldweaver: '+(worldweaverEnabled?'on':'off');const holiday=holidayWorlds[world];if(world===1){const help='Tap or trace to gather fireflies. Hold and drag to draw a light trail.';cvs.setAttribute('aria-label','Lantern Marsh. '+help);$('gestureHelp').textContent=help;return}if(world===2){const help='Watch for a meteor and its reflection. Tap for a blossom or draw a light trail.';cvs.setAttribute('aria-label','Starbloom Basin. '+help);$('gestureHelp').textContent=help;return}if(holiday){const help=world===8?(worldweaverEnabled?'Drag high to raise mountains. Start a drag in the bottom third to draw Moon Creek. ':'Tap for a nightflower. Drag for a soft light trail. '):holiday.help;cvs.setAttribute('aria-label',worlds[world]+'. '+help.trim());$('gestureHelp').textContent=help;return}cvs.setAttribute('aria-label',world===3?'Starlit Highway driver’s-eye view. Tap for starlight or swipe for a neon trail.':world===4?'Cosmic Web. Tap to send light between galaxies or swipe to draw a filament.':world===5?'Lone Star Night. Tap for fireflies or swipe to draw a trail of light.':'Animated blacklight world. Tap for a blossom. Hold and drag to draw a blooming river. Press R for a blossom.');$('gestureHelp').textContent=world===3?'Watch the road change on its own. Tap or swipe for starlight. ':world===4?'Tap a bright galaxy and watch for a distant Afterglow. Swipe to weave a filament. ':world===5?'Tap for fireflies or swipe to draw a trail of light. ':'Tap for a blossom. Hold and drag to draw a blooming river. '}
 function mix(w,p,s){
- const changed=world!==w||pal!==p;
+ const changed=world!==w||pal!==p,preserveSynaptic=world===9&&w===9&&pal!==p;
  if(changed&&!freeze){const a=document.createElement('canvas');a.width=cvs.width;a.height=cvs.height;a.getContext('2d').drawImage(cvs,0,0);xf={canvas:a,at:performance.now()}}
  if(world!==w){riverEnd(true);ripples=[];restSketch(1.2);if(w===2)basinAmbience.enter(sim);if(w===5)loneStarNight.enter(sim);if(w===6)halloweenNight.enter(sim);if(w===7)christmasNight.enter(sim);if(w===9)synapticNocturne.enter(sim);if(w===3){highwayAge=0;highwaySkyAge=0;highwayParked=false;starlitHighway.startDrive()}}
  world=w;pal=p;$('scene').selectedIndex=w;if(changed)schedulePalette();
- if(changed){paintPoster();paintSprites();if(freeze)xf=null;draw()}
+ if(changed){paintPoster(preserveSynaptic);paintSprites();if(freeze)xf=null;draw()}
  const soundChanged=+$('track').value!==s;$('track').value=String(s);if(sounding&&soundChanged)renew();updateLabel();
  status(sounding?(s===7?'Silent step.':'Playing '+$('track').selectedOptions[0].textContent+'.'):'Sound is off.');
 }

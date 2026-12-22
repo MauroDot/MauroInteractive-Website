@@ -82,20 +82,19 @@ const synapticNocturne=(()=>{
    return !cells.some(n=>{if(n.id===i||n.id===j)return false;const t=clamp(((n.x-a.x)*dx+(n.y-a.y)*dy)/dd);return Math.hypot(n.x-a.x-dx*t,n.y-a.y-dy*t)<n.r*1.19});
   });
  }
- function paintNetwork(){
+ function paintNetwork(ns=cells,es=edges){
   const {layer,g}=canvasLayer();g.drawImage(backdrop,0,0,W,H);
-  for(const n of cells){const r=rng(n.seed),count=4+Math.floor(r()*2);for(let j=0;j<count;j++)dendrite(g,n,j*TAU/count+n.phase+(r()-.5)*.26,1,r,.78)}
-  for(const e of edges){const a=cells[e.i],b=cells[e.j],u=e.split;
+  for(const n of ns){const r=rng(n.seed),count=4+Math.floor(r()*2);for(let j=0;j<count;j++)dendrite(g,n,j*TAU/count+n.phase+(r()-.5)*.26,1,r,.78)}
+  for(const e of es){const a=ns[e.i],b=ns[e.j],u=e.split;
    sheath(g,e.path,0,u,a.r*.24,Math.max(1.7,S*.0031),a.color,.92);
    sheath(g,e.path,u+e.gap,1,Math.max(1.3,S*.0025),b.r*.21,b.color,.88);
    for(const v of [u,u+e.gap]){const q=point(e.path,v);dot(g,q.x,q.y,Math.max(1.6,S*.0035),C[5],.43)}
    const tip=point(e.path,u);glow(g,tip.x,tip.y,S*.016,C[4],.22);
   }
-  for(const n of cells)soma(g,n,rng(n.seed^0x51ade));
+  for(const n of ns)soma(g,n,rng(n.seed^0x51ade));
   return layer;
  }
- function base(output,w,h,p){
-  W=w;H=h;S=Math.min(w,h);C=palettes[p]||palettes[0];const r=rng(120622);
+ function paintBackdrop(r){
   const bgLayer=canvasLayer(),g=bgLayer.g;backdrop=bgLayer.layer;
   const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,C[0]);bg.addColorStop(.53,C[1]);bg.addColorStop(1,C[0]);g.fillStyle=bg;g.fillRect(0,0,W,H);
   for(let i=0;i<6;i++)glow(g,W*r(),H*r(),S*(.23+r()*.38),i%2?C[2]:C[3],.085+r()*.065);
@@ -105,6 +104,10 @@ const synapticNocturne=(()=>{
    for(let j=0;j<3;j++)dendrite(g,n,j*TAU/3+n.phase,0,r,.24);
    glow(g,n.x,n.y,n.r*2.2,n.color,.09);membrane(g,n);g.fillStyle=rgba(n.color,.045);g.fill();g.strokeStyle=rgba(n.color,.15);g.lineWidth=1.1;g.stroke();dot(g,n.x,n.y,n.r*.28,C[2],.06);
   }
+ }
+ function base(output,w,h,p){
+  W=w;H=h;S=Math.min(w,h);C=palettes[p]||palettes[0];const r=rng(120622);
+  paintBackdrop(r);
   const positions=W>=H?[[.10,.28],[.32,.16],[.62,.24],[.87,.31],[.76,.66],[.48,.61],[.19,.70],[.38,.91],[.89,.88]]:[[.28,.15],[.73,.24],[.23,.40],[.72,.48],[.37,.64],[.77,.80],[.18,.88]];
   cells=positions.map(([x,y],i)=>({id:i,x:x*W,y:y*H,r:S*(.055+r()*.033),phase:r()*TAU,color:i%3===0?C[2]:C[3],links:[]}));
   for(const n of cells){n.seed=120622+n.id*7631;n.born=0;n.anchorX=n.x;n.anchorY=n.y}
@@ -116,6 +119,19 @@ const synapticNocturne=(()=>{
   particles=Array.from({length:65},()=>[r(),r(),r(),r()*TAU,r()]);
   resetActivity();
  }
+ // Palette changes repaint the existing tissue; all geometry, signal clocks,
+ // growth, junction births and the in-flight retirement transition survive.
+ function recolor(output,w,h,p){
+  if(!network||w!==W||h!==H){base(output,w,h,p);return}
+  const oldPalette=C;C=palettes[p]||palettes[0];
+  const colorCell=n=>{n.color=n.born?(n.born%3===0?C[4]:C[3]):(n.id%3===0?C[2]:C[3])};
+  for(const n of cells)colorCell(n);
+  for(const trace of traces)trace.color=trace.color===oldPalette[4]?C[4]:C[3];
+  paintBackdrop(rng(120622));
+  network=paintNetwork();
+  if(transition){for(const n of transition.oldCells)colorCell(n);transition.before=paintNetwork(transition.oldCells,transition.oldEdges)}
+  output.drawImage(backdrop,0,0,W,H);
+ }
  // A new focal body emerges at a completed junction. Keep the number of active
  // bodies fixed by retiring an old nearby body; unchanged cells keep their seeds.
  // Both entire network layers are cached, so the transition is cheap at runtime.
@@ -126,7 +142,7 @@ const synapticNocturne=(()=>{
   const minRadius=Math.min(...cells.filter(n=>n.id!==old.id).map(n=>dist(n,mid)-n.r*.84));
   if(minRadius<S*.030){e.promotedAt=t;return false;}
   const r=rng(822022+generation*4169),radius=Math.max(S*.035,Math.min(S*(.060+r()*.018),minRadius*.77));
-  const prev=network,oldEdges=edges.slice(),id=old.id;
+  const prev=network,oldEdges=edges.slice(),oldCells=cells.slice(),id=old.id;
   generation++;
   cells[id]={id,x:mid.x,y:mid.y,r:radius,phase:r()*TAU,color:generation%3===0?C[4]:C[3],links:[],seed:822022+generation*11903,born:generation,anchorX:old.anchorX,anchorY:old.anchorY,lit:t,strength:.9,touched:-100};
   edges=oldEdges.filter(w=>w.i!==id&&w.j!==id);
@@ -144,7 +160,7 @@ const synapticNocturne=(()=>{
   // Preserve ongoing signals on wires that survived, without stale indexes.
   pulses=pulses.flatMap(q=>{const k=edges.indexOf(oldEdges[q.k]);return k<0?[]:[{...q,k}]});
   ideas=ideas.filter(v=>v.idx!==id);
-  refreshPossible();network=paintNetwork();transition={before:prev,at:t,from:{x:old.x,y:old.y},to:{x:mid.x,y:mid.y},id};
+  refreshPossible();network=paintNetwork();transition={before:prev,oldCells,oldEdges,at:t,from:{x:old.x,y:old.y},to:{x:mid.x,y:mid.y},id};
   latestJunction={generation,retired:id,x:mid.x,y:mid.y,oldX:old.x,oldY:old.y,parents:[a.id,b.id]};
   e.promotedAt=t;idea(id,t+.55,1);send(id,t+2.0,.71,3);return true;
  }
@@ -358,5 +374,5 @@ const synapticNocturne=(()=>{
   return {x:p.x,y:p.y};
  }
  const report=e=>({...growthState(e,lastTick),pair:[e.i,e.j],gap:dist(point(e.path,e.left),point(e.path,e.right)),arrived:e.arrived});
- return{base,draw,tap,addTrail,enter(){resetActivity()},clear(){resetActivity()},stats(){return {cells:cells.length,connections:edges.length,activePulses:pulses.length,traces:traces.length,lit:cells.filter(n=>lastTick-n.lit>=0&&lastTick-n.lit<2.8).length,possible:possible.length,growth:growths[0]?report(growths[0]):null,growths:growths.map(report),ideaClusters:ideas.length,generation,connected:new Set(components()).size===1,junction:latestJunction?{...latestJunction}:null,transition:transition?ease((lastTick-transition.at)/CELL_FADE):null,bodyIds:cells.map(n=>n.born),layerPixels:network?network.width*network.height:0}}};
+ return{base,recolor,draw,tap,addTrail,enter(){resetActivity()},clear(){resetActivity()},stats(){return {cells:cells.length,connections:edges.length,activePulses:pulses.length,traces:traces.length,lit:cells.filter(n=>lastTick-n.lit>=0&&lastTick-n.lit<2.8).length,possible:possible.length,growth:growths[0]?report(growths[0]):null,growths:growths.map(report),ideaClusters:ideas.length,generation,connected:new Set(components()).size===1,junction:latestJunction?{...latestJunction}:null,transition:transition?ease((lastTick-transition.at)/CELL_FADE):null,bodyIds:cells.map(n=>n.born),layerPixels:network?network.width*network.height:0}}};
 })();
