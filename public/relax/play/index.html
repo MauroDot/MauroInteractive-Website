@@ -34,10 +34,11 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 @media(max-height:500px) and (pointer:coarse){.intro{margin-top:42px}.dock{max-height:48dvh}.intro h1{font-size:23px}}
 @media(hover:none),(pointer:coarse){.keyboard-help{display:none}}
 .celestial-controls[hidden],#celestialCredit[hidden],#celestialStageHeading[hidden],#celestialMotion[hidden],#celestialRun[hidden],#celestialTutorial[hidden]{display:none}#celestialStageHeading{font-size:12px;color:#f9d8ac;margin-top:3px}#celestialMotion[data-paused="true"],#celestialRun{background:#253e4e;border-color:#aadddf;color:#edfffc}.celestial-controls{padding:7px 0;border-top:1px solid #825dba55;margin-top:5px}.celestial-controls .help{flex-basis:100%;margin:3px 0}.celestial-controls select{max-width:100%}.celestial-controls a{color:#c9b4ed}#celestialCredit{font-size:11px;color:#d0c2e9;margin-top:4px}
+.celestial-quick[hidden]{display:none}.celestial-quick{margin:5px 0;padding:8px;border:1px solid #aadddf50;background:#20333b55;border-radius:10px}.celestial-quick .quick-title{flex-basis:100%;font-size:12px;color:#d6faf4;font-weight:600}.celestial-quick .help{flex-basis:100%;margin:0}.celestial-controls .quick-title{flex-basis:100%;font-size:12px;color:#f7dfaf;font-weight:600}
 </style>
 <div class="mm-tools"><a id="back" class="mi-return" href="/relax/">Back to MI Relax</a><button id="uiToggle" class="mm-toggle" type="button" aria-controls="sceneUI back" aria-expanded="true" aria-label="Hide UI"><span>Hide UI</span><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#140c28"/><circle cx="15" cy="12" r="2" fill="#140c28"/><circle cx="10" cy="18" r="2" fill="#140c28"/></svg></button></div>
 <canvas id="sky" aria-label="Animated blacklight mushroom grove. Tap for a blossom. Hold and drag to draw a blooming river. Press R for a blossom."></canvas>
-<div class="ui" id="sceneUI"><header class="intro mm-brand"><img class="mm-mark" src="/relax/midnight-mycelium.svg" alt="" width="62" height="62"><div><div class="k">Blacklight Sessions / 002</div><h1>Midnight Mycelium</h1><p id="now">Velvet Grove · Orchid Night</p><p id="celestialStageHeading" hidden></p><p id="celestialCredit" hidden>Inspired by Ian Heinzinger’s AVA Universe</p></div></header>
+<div class="ui" id="sceneUI"><header class="intro mm-brand"><img class="mm-mark" src="/relax/midnight-mycelium.svg" alt="" width="62" height="62"><div><div class="k">Blacklight Sessions / 002</div><h1>Midnight Mycelium</h1><p id="now">Velvet Grove · Orchid Night</p><p id="celestialStageHeading" hidden></p><p id="celestialCredit" hidden>Visual &amp; sound inspiration: Ian Heinzinger’s AVA Universe</p></div></header>
 <section class="dock" aria-label="Screensaver controls"><div class="controls scenes">
 <select id="scene" aria-label="World"><option>Velvet Grove</option><option>Lantern Marsh</option><option>Starbloom Basin</option><option>Starlit Highway</option><option>Cosmic Web</option><option>Lone Star Night</option><option>Halloween Hollow</option><option>Christmas Eve Village</option><option>Living Valley</option><option>Synaptic Nocturne</option><option>Celestial Evolution</option></select><button id="celestialMotion" type="button" hidden>Resume motion</button><button id="celestialRun" type="button" hidden title="Restart at the stellar nursery, stop Auto Drift, and run every stellar path automatically. Press once, then let the journey run.">Run all stellar paths</button><button id="celestialTutorial" type="button" hidden aria-pressed="false">Play tutorial audio</button>
 <button id="auto" aria-pressed="false" title="Shuffle worlds and soundscapes without repeats each round. Sound starts only if you enable it.">Auto Drift</button>
@@ -51,10 +52,10 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <button id="lightMigration" type="button" hidden aria-pressed="false" title="Let tiny lights travel, branch, and gather along the existing web.">Light Migration: off</button>
 <button id="queuebtn" aria-expanded="false" aria-controls="queue">My Playlist</button>
 <button id="guide" aria-pressed="false" hidden>Play welcome</button>
-</div><div class="controls celestial-controls" id="celestialControls" hidden>
+</div><div class="controls celestial-quick" id="celestialQuick" hidden><span class="quick-title">Sound &amp; touch</span><p class="help">Enable music or turn on tap chimes and trail chimes independently.</p></div><div class="controls celestial-controls" id="celestialControls" hidden><span class="quick-title">Explore the stellar journey</span>
 <select id="celestialPath" aria-label="Stellar life path"><option value="tour">All stellar paths · auto journey</option><option value="0">Sun-like star</option><option value="1">Massive star → neutron star</option><option value="2">Massive star → black hole</option><option value="3">Binary → Type Ia supernova</option></select>
 <select id="celestialStage" aria-label="Evolution stage"></select><button id="celestialNext">Next stellar stage</button><button id="celestialPause" aria-pressed="false">Pause evolution</button><label>Drift speed <input id="celestialSpeed" aria-label="Evolution speed" type="range" min=".3" max="3" step=".1" value="1"></label>
-<p class="help" id="celestialInfo" role="status"></p><p class="help"><a href="/relax/#celestial-tutorial" target="_blank" rel="noopener">Watch the captioned tutorial video</a> · Narration: Thomas Mauro (Tommy voice via ElevenLabs).</p><p class="help">For an uninterrupted stellar journey, use <strong>Run all stellar paths</strong>. Use the World menu or Auto Drift to explore the other worlds. Scroll the panel for sound and advanced controls. Tap sound adds the stellar chime when Celestial Harmonies is selected; Trail tones plays live wind chimes as you trace; sweep horizontally for different notes and vertically for shimmer. Hold still to let the bells fade.</p><p class="help">Artistic time-lapse and synthesized sound, not a literal simulation. <a href="https://science.nasa.gov/universe/stars/" target="_blank" rel="noopener">NASA stellar life cycles</a>.</p></div><div class="controls">
+<p class="help" id="celestialInfo" role="status"></p><p class="help"><a href="/relax/#celestial-tutorial" target="_blank" rel="noopener">Watch the captioned tutorial video</a> · Narration: Thomas Mauro (Tommy voice via ElevenLabs).</p><p class="help">For an uninterrupted stellar journey, use <strong>Run all stellar paths</strong>. Use the World menu or Auto Drift to explore the other worlds. Sound and touch controls are near the top; scroll for advanced settings. Tap sound adds the stellar chime when Celestial Harmonies is selected; Trail tones plays live wind chimes as you trace; sweep horizontally for different notes and vertically for shimmer. The bells keep ringing softly after you lift your finger; stardust slowly fades over time.</p><p class="help">Artistic time-lapse and synthesized sound, not a literal simulation. <a href="https://science.nasa.gov/universe/stars/" target="_blank" rel="noopener">NASA stellar life cycles</a>.</p></div><div class="controls" id="soundControls">
 <button id="audio" aria-pressed="false">Enable sound</button>
 <select id="track" aria-label="Soundscape"><option value="0">Velvet Canopy</option><option value="1">Spore Drift</option><option value="2">Afterglow Pool</option><option value="3">Soft tone · 174 Hz</option><option value="4">Soft tone · 220 Hz</option><option value="5">Soft tone · 432 Hz</option><option value="6">Soft tone · 528 Hz</option><option value="7">Silence</option><option value="8">Under the Velvet Ferns</option><option value="9">Starlit Highway</option><option value="10">Cosmic Web</option><option value="11">Lone Star Night · Take 1</option><option value="12">Lone Star Night · Take 2</option><option value="13">Lanterns After Midnight</option><option value="14">Snow on the Windowsill</option><option value="15">Where Starlight Returns</option><option value="16">Celestial Harmonies · live synthesis</option></select>
 <label>Music volume <input id="vol" type="range" min="0" max="100" value="23"></label>
@@ -73,7 +74,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <script src="christmas-night.js?v=window-light"></script>
 <script src="living-valley.js?v=5"></script>
 <script src="synaptic-nocturne.js?v=5"></script>
-<script src="celestial-evolution.js?v=6"></script>
+<script src="celestial-evolution.js?v=7"></script>
 <script src="video-postcard.js"></script>
 <script>
 'use strict';
@@ -723,7 +724,7 @@ try{worldweaverEnabled=localStorage.getItem('mi-worldweaver-v1')!=='off'}catch{}
 livingValley.setWeave(worldweaverEnabled);
 $('worldweaver').onclick=()=>{riverEnd();restSketch(1.0);worldweaverEnabled=!worldweaverEnabled;livingValley.setWeave(worldweaverEnabled);try{localStorage.setItem('mi-worldweaver-v1',worldweaverEnabled?'on':'off')}catch{}updateLabel();};
 function updateCelestialControls(v=celestialEvolution.view()){
- const active=world===10;$('celestialControls').hidden=$('celestialCredit').hidden=$('celestialStageHeading').hidden=$('celestialMotion').hidden=$('celestialRun').hidden=!active;$('celestialTutorial').hidden=!active||!tutorialMedia;if(!active)return;
+ const active=world===10;$('celestialControls').hidden=$('celestialCredit').hidden=$('celestialStageHeading').hidden=$('celestialMotion').hidden=$('celestialRun').hidden=!active;$('celestialTutorial').hidden=!active||!tutorialMedia;const quick=$('celestialQuick'),sounds=$('soundControls');quick.hidden=!active;if(active&&$('audio').parentNode!==quick){for(const id of ['audio','ripplesfx','riversfx','trailvolWrap'])quick.appendChild($(id));}else if(!active&&$('audio').parentNode===quick){sounds.insertBefore($('audio'),$('track'));for(const id of ['ripplesfx','riversfx','trailvolWrap'])sounds.insertBefore($(id),$('worldweaver'));}if(!active)return;
  const motion=$('celestialMotion');motion.textContent=freeze?'Resume motion':'Pause motion';motion.dataset.paused=String(freeze);motion.setAttribute('aria-pressed',String(freeze));$('celestialStageHeading').textContent=v.stage+(freeze?' · Motion paused':v.paused?' · Evolution paused':' · Next stage in '+v.nextIn+'s');
  const path=$('celestialPath'), stage=$('celestialStage');path.value=v.tour?'tour':String(v.route);
  const sig=v.stages.join('|');if(stage.dataset.sig!==sig){stage.replaceChildren(...v.stages.map((name,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=name;return o}));stage.dataset.sig=sig}
@@ -944,7 +945,7 @@ function riverStopAudio(immediate=false){
  const voice=riverVoice,{src,gain}=voice;riverVoice=null;
  if(immediate){gain.gain.cancelScheduledValues(now);gain.gain.setValueAtTime(0,now);src.stop();return}
  if(typeof gain.gain.cancelAndHoldAtTime==='function')gain.gain.cancelAndHoldAtTime(now);else{const level=gain.gain.value;gain.gain.cancelScheduledValues(now);gain.gain.setValueAtTime(level,now)}
- riverTails.add(voice);if(src.view?.().kind==='live-wind-chimes'){gain.gain.setTargetAtTime(0,now,.85);src.stop(now+2.1)}else{gain.gain.setTargetAtTime(0,now,.065);src.stop(now+.30);}
+ riverTails.add(voice);if(src.view?.().kind==='live-wind-chimes'){src.stop(now+6.2)}else{gain.gain.setTargetAtTime(0,now,.065);src.stop(now+.30);}
 }
 function riverEnd(clear=false,preserveValley=false){
  const h=riverHold;riverHold=null;
@@ -1066,7 +1067,7 @@ function riverRelease(e){
  const h=riverHold;if(!h||h.id!==e.pointerId)return;
  const point=e.type==='pointerup'?riverPosition(e):null;
  const tapped=point&&!h.active&&!h.moved&&Math.hypot(point.x-h.start.x,point.y-h.start.y)<=12;
- if(point&&!tapped&&h.holiday===livingValley){
+ if(point&&!tapped&&(h.holiday===livingValley||h.holiday===celestialEvolution)){
   h.point=point;if(!h.active)activateTrail(h);if(h.active)riverSample(h,point,true);
  }
  riverEnd();restSketch(5);if(tapped)ripple(h.start.x/W,h.start.y/H);
