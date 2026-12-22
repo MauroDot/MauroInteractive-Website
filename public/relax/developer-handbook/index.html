@@ -45,7 +45,7 @@ body.mm-handbook{background:#0b0818;color:#f6eefb}
 <section class="mm-hero">
 <p class="eyebrow">Mauro Interactive / Behind the build</p>
 <h1>Midnight Mycelium Developer Handbook</h1>
-<p class="lead">How nine procedural worlds, a living web of galaxies, and a browser-based sound engine fit together. Includes selected JavaScript from the running player.</p>
+<p class="lead">How ten procedural worlds, a living web of galaxies, and a browser-based sound engine fit together. Includes selected JavaScript from the running player.</p>
 <p class="mm-stamp">Web player reference · December 20, 2026 · Baseline <code>429c409</code></p>
 <p class="mm-actions"><a class="btn" href="/relax/play/">Play Midnight Mycelium</a> <a class="btn secondary" href="#source-licensing">Source licensing</a></p>
 </section>
@@ -134,7 +134,7 @@ not a measured guarantee for this build.</p>
 <p><strong>World IDs are persistent data.</strong> Keep these IDs
 stable: 0 Velvet Grove, 1 Lantern Marsh, 2 Starbloom Basin, 3 Starlit
 Highway, 4 Cosmic Web, 5 Lone Star Night, 6 Halloween Hollow, 7
-Christmas Eve Village, 8 Living Valley. The playlist stores numbers, and
+Christmas Eve Village, 8 Living Valley, 9 Synaptic Nocturne. The playlist stores numbers, and
 the selector uses order as an index. Append new worlds rather than
 inserting or renumbering without a migration. The three palette IDs are
 Orchid Night, Deep Water and Peach Dusk; scene modules can interpret
@@ -154,6 +154,7 @@ generated landscapes and trails, with bounded lists of live marks.</li>
 <li><strong>Living Valley:</strong> Worldweaver routes upper gestures to
 terrain; in the bottom third, a drag can draw Moon Creek. Auto Sketch
 has a special panorama path when Worldweaver is enabled.</li>
+<li><strong>Synaptic Nocturne:</strong> original stylized microscopy with cached neuron membranes, a sparse connected network, timed impulses, bounded propagations and temporary filaments. The scene is artistic, not a neuroscience simulation.</li>
 </ul>
 <p>Canvas input uses Pointer Events and converts client coordinates
 through the canvas bounding rectangle. A short unmoved release is a tap.
@@ -221,7 +222,7 @@ detached branches, screen-filling flashes, visible seams and excessive
 overdraw. Check Highway’s transparent variant separately.</p>
 <h2 id="chapter-5">5. Auto Drift, playlists
 and persistence</h2>
-<p>Auto Drift uses two independent shuffled decks: nine worlds and
+<p>Auto Drift uses two independent shuffled decks: ten worlds and
 fifteen non-silent soundscapes. It exhausts each deck before refilling
 it and avoids starting a new round on the value currently shown, where
 an alternative exists. The three palettes vary by a separate rule, not a
@@ -386,7 +387,7 @@ switch worlds with a trail active. Leave the tab and return. Look for
 stuck audio, stale labels or retained trails.</p>
 <p><strong>Specific gates:</strong></p>
 <ul>
-<li><strong>Shuffle:</strong> check all 9 worlds and 15 non-silent sound
+<li><strong>Shuffle:</strong> check all 10 worlds and 15 non-silent sound
 IDs occur once per independent round; check the round boundary and
 restart against the displayed value. Verify the playlist stays ordered,
 still accepts Silence and reloads from storage.</li>
