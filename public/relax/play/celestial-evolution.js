@@ -41,9 +41,9 @@ void main(){vec2 p=(2.*gl_FragCoord.xy-res)/min(res.x,res.y);p.y-=.08;vec3 c=sce
 `;
 const chords=[[48,55,60,64,67],[45,52,57,60,64],[48,55,59,62,67],[43,50,55,59,62],[50,57,62,65,69],[45,52,60,64,67],[47,54,59,62,66],[43,50,55,60,62],[48,55,60,65,67],[45,52,57,64,71],[50,57,61,64,69],[40,47,52,55,59],[45,52,57,64,67]];const hz=m=>440*Math.pow(2,(m-69)/12);
 let width=1,height=1,pal=0,route=0,index=0,tour=true,paused=false,elapsed=0,time=0,last=0,prior=0,oldProgress=0,fade=1,seed=3,active=false,stageLength=30,speed=1;
-let canvas,gl,program,pending=false,failed=false,loc={},lastFrame=-1,lastCountdown=-1,particles=[],seeds=[],rings=[],sound=null,notice=()=>{};
+let canvas,gl,program,pending=false,failed=false,loc={},lastFrame=-1,lastCountdown=-1,particles=[],seeds=[],rings=[],trailPoints=[],sound=null,notice=()=>{};
 const star=()=>paths[route][index];
-function view(){return {route,index,tour,paused,elapsed,speed,nextIn:Math.max(0,Math.ceil((stageLength-elapsed)/speed)),stage:star()[1],description:star()[2],count:paths[route].length,stages:paths[route].map(p=>p[1]),ready:!!program,failed,palette:pal,particles:particles.length,seeds:seeds.length};}
+function view(){return {route,index,tour,paused,elapsed,speed,nextIn:Math.max(0,Math.ceil((stageLength-elapsed)/speed)),stage:star()[1],description:star()[2],count:paths[route].length,stages:paths[route].map(p=>p[1]),ready:!!program,failed,palette:pal,particles:particles.length,seeds:seeds.length,trailPoints:trailPoints.length,trailSpan:trailPoints.length?Math.hypot(trailPoints.at(-1).x-trailPoints[0].x,trailPoints.at(-1).y-trailPoints[0].y):0,trailOldestAge:trailPoints.length?Math.max(0,last-trailPoints[0].t):0,trailMaxGap:trailPoints.reduce((d,p,j)=>j&&trailPoints[j-1].token===p.token?Math.max(d,Math.hypot(p.x-trailPoints[j-1].x,p.y-trailPoints[j-1].y)):d,0)};}
 function announce(){notice(view());if(sound) sound.retune(star()[0]);}
 function subscribe(fn){notice=fn}
 function enter(t){active=true;last=t;announce();}
@@ -52,11 +52,22 @@ function setPath(value){prior=star()[0];oldProgress=elapsed/stageLength;let v=St
 function setStage(i){prior=star()[0];oldProgress=elapsed/stageLength;index=Math.max(0,Math.min(paths[route].length-1,Number(i)||0));elapsed=0;fade=0;lastFrame=-1;announce()}
 function next(){if(index===paths[route].length-1&&tour){prior=star()[0];oldProgress=elapsed/stageLength;route=(route+1)%paths.length;index=0;elapsed=0;fade=0;seed+=.13;lastFrame=-1;announce()}else setStage((index+1)%paths[route].length)}
 function togglePause(){paused=!paused;announce()}function resumeEvolution(){paused=false;announce()}function setSpeed(v){speed=Math.max(.3,Math.min(3,Number(v)||1));notice(view())}
-function clear(){particles=[];rings=[];seeds=[]}
+function clear(){particles=[];rings=[];seeds=[];trailPoints=[]}
 function rgb(c,a){return 'rgba('+c.join(',')+','+a+')'}
-function seedAt(x,y,t,burst){let col=palettes[star()[0]];if(burst){seeds.push({x,y,t,col});rings.push({x,y,t,col});}for(let i=0;i<(burst?22:4);i++){const a=Math.random()*Math.PI*2,v=(burst?55:24)*Math.random(),life=2+Math.random()*3;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t,life,col,size:.7+Math.random()*1.7})}particles=particles.slice(-520);rings=rings.slice(-16);seeds=seeds.slice(-20)}
+function seedAt(x,y,t,burst){let col=palettes[star()[0]];if(burst){seeds.push({x,y,t,col});rings.push({x,y,t,col});}for(let i=0;i<(burst?22:4);i++){const a=Math.random()*Math.PI*2,v=(burst?55:24)*Math.random(),life=burst?2+Math.random()*3:6+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t,life,col,size:.7+Math.random()*1.7})}particles=particles.slice(-1200);rings=rings.slice(-16);seeds=seeds.slice(-20)}
 function tap(x,y,t){seedAt(x,y,t,true)}
-function addTrail(token,variant,point,old,t){if(!old||Math.hypot(point.x-old.x,point.y-old.y)>7)seedAt(point.x,point.y,t,false);return point}
+function addTrail(token,variant,point,old,t,final=false){
+ const spacing=Math.max(6,Math.min(width,height)*.013),col=palettes[star()[0]];
+ if(!old){trailPoints.push({x:point.x,y:point.y,t,token,col});seedAt(point.x,point.y,t,false);return point}
+ const dx=point.x-old.x,dy=point.y-old.y,d=Math.hypot(dx,dy);
+ if(d<spacing&&!final)return old;
+ if(d<.1)return old;
+ // Fill gaps between even widely spaced touch events, keeping the previous emitted point.
+ const count=Math.min(140,Math.max(1,Math.ceil(d/spacing)));
+ for(let j=1;j<=count;j++){const x=old.x+dx*j/count,y=old.y+dy*j/count;trailPoints.push({x,y,t,token,col});if(j%3===0||j===count)seedAt(x,y,t,false)}
+ if(trailPoints.length>2200)trailPoints=trailPoints.slice(-2200);
+ return point;
+}
 function graphicsFailed(){failed=true;pending=false;program=null;announce()}
 function prepare(){if(pending||program||failed)return;pending=true;try{canvas=document.createElement('canvas');gl=canvas.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});if(!gl){graphicsFailed();return;}canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();graphicsFailed()});fit();const sh=(kind,src)=>{const s=gl.createShader(kind);gl.shaderSource(s,src);gl.compileShader(s);return s};const vs=sh(gl.VERTEX_SHADER,vert),fs=sh(gl.FRAGMENT_SHADER,frag),p=gl.createProgram(),parallel=gl.getExtension('KHR_parallel_shader_compile');gl.attachShader(p,vs);gl.attachShader(p,fs);gl.linkProgram(p);const finish=()=>{if(failed)return;if(parallel&&!gl.getProgramParameter(p,parallel.COMPLETION_STATUS_KHR)){setTimeout(finish,60);return}try{if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error('Celestial shader did not link');gl.useProgram(p);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const v=gl.getAttribLocation(p,'p');gl.enableVertexAttribArray(v);gl.vertexAttribPointer(v,2,gl.FLOAT,false,0,0);for(const u of ['res','t','a','b','mixv','progress','oldProgress','seed','palette'])loc[u]=gl.getUniformLocation(p,u);program=p;pending=false;lastFrame=-1;announce();}catch{graphicsFailed()}};finish()}catch{graphicsFailed()}}
 function fit(){if(!canvas||!gl)return;const d=Math.min(1.15,1100/Math.max(width,height));let w=Math.max(1,Math.round(width*d)),h=Math.max(1,Math.round(height*d));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);lastFrame=-1;}}
@@ -65,7 +76,15 @@ function glow(ctx,x,y,r,c,a){const g=ctx.createRadialGradient(x,y,0,x,y,Math.max
 function fallback(ctx){ctx.fillStyle='#050711';ctx.fillRect(0,0,width,height);const id=star()[0],c=palettes[id],m=Math.min(width,height),x=width*.5,y=height*.46;for(let i=0;i<145;i++){const a=Math.sin(i*12.9898)*43758.5453,b=Math.sin(i*78.233)*43758.5453;ctx.fillStyle='rgba(220,232,255,'+(.20+(i%6)*.10)+')';ctx.fillRect((a-Math.floor(a))*width,(b-Math.floor(b))*height,1+(i%9===0),1+(i%9===0));}glow(ctx,x,y,m*.48,c,.28);let radius=m*([.18,.075,.215,.30,.20,.039,.255,.35,.04,.12,.028,.09,.06][id]);if([0,1,4,8,9,11,12].includes(id)){ctx.save();ctx.translate(x,y);ctx.rotate(-.27);ctx.strokeStyle=rgb(c,.43);ctx.lineWidth=m*.013;for(let k=0;k<5;k++){ctx.beginPath();ctx.ellipse(0,0,radius+m*(.10+k*.03),Math.max(2,(radius+m*(.10+k*.03))*(id===1||id===11||id===12?.33:.85)),0,0,Math.PI*2);ctx.stroke()}ctx.restore()}if(id!==0&&id!==9){glow(ctx,x,y,radius*1.55,c,.65);const grad=ctx.createRadialGradient(x-radius*.22,y-radius*.28,radius*.07,x,y,radius);grad.addColorStop(0,'#fff1d6');grad.addColorStop(.55,rgb(c,1));grad.addColorStop(1,'#351832');ctx.fillStyle=id===11?'#030306':grad;ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill()}}
 function draw(ctx,t,freeze=false){const dt=Math.max(0,Math.min(.10,t-last));last=t;time+=dt;if(!paused){elapsed+=dt*speed;if(elapsed>=stageLength)next()}fade=freeze?1:Math.min(1,fade+dt*.48);if(freeze)lastFrame=-1;const nextIn=Math.max(0,Math.ceil((stageLength-elapsed)/speed));if(nextIn!==lastCountdown){lastCountdown=nextIn;notice(view())}
  if(program&&gl){try{if(lastFrame<0||time-lastFrame>=.034){fit();gl.uniform2f(loc.res,canvas.width,canvas.height);gl.uniform1f(loc.t,time);gl.uniform1f(loc.a,prior);gl.uniform1f(loc.b,star()[0]);gl.uniform1f(loc.mixv,fade);gl.uniform1f(loc.progress,Math.min(1,elapsed/stageLength));gl.uniform1f(loc.oldProgress,oldProgress);gl.uniform1f(loc.seed,seed);gl.uniform1f(loc.palette,pal);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);lastFrame=time;}ctx.drawImage(canvas,0,0,width,height)}catch{graphicsFailed();fallback(ctx)}}else fallback(ctx);
- ctx.save();ctx.globalCompositeOperation='lighter';particles=particles.filter(p=>t-p.t<p.life);for(const p of particles){const age=Math.max(0,t-p.t),a=(1-age/p.life)*.66;ctx.fillStyle=rgb(p.col,a);ctx.beginPath();ctx.arc(p.x+p.vx*age*.70,p.y+p.vy*age*.70,p.size,0,Math.PI*2);ctx.fill()}rings=rings.filter(r=>t-r.t<2.6);for(const r of rings){let a=t-r.t;ctx.strokeStyle=rgb(r.col,(1-a/2.6)*.24);ctx.lineWidth=1;ctx.beginPath();ctx.arc(r.x,r.y,5+a*32,0,Math.PI*2);ctx.stroke()}seeds=seeds.filter(s=>t-s.t<7);for(const s of seeds){let age=t-s.t,alpha=Math.max(0,Math.min(1,age/1.6,(7-age)/2.5)),r=10+Math.max(0,3-age)*6;glow(ctx,s.x,s.y,r,s.col,alpha*.8);glow(ctx,s.x,s.y,Math.max(1,r*.20),[255,255,255],alpha*.85)}ctx.restore();
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ trailPoints=trailPoints.filter(p=>t-p.t<14);
+ ctx.lineCap='round';ctx.lineJoin='round';
+ for(let j=1;j<trailPoints.length;j++){const a=trailPoints[j-1],b=trailPoints[j];if(a.token!==b.token)continue;
+  const age=Math.max(0,t-a.t),f=1-Math.max(0,age-3)/11,opacity=.56*f*f;
+  ctx.strokeStyle=rgb(b.col,opacity*.23);ctx.lineWidth=5.2;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+  ctx.strokeStyle=rgb(b.col,opacity);ctx.lineWidth=1.35;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+ }
+ particles=particles.filter(p=>t-p.t<p.life);for(const p of particles){const age=Math.max(0,t-p.t),a=(1-age/p.life)*.66;ctx.fillStyle=rgb(p.col,a);ctx.beginPath();ctx.arc(p.x+p.vx*age*.70,p.y+p.vy*age*.70,p.size,0,Math.PI*2);ctx.fill()}rings=rings.filter(r=>t-r.t<2.6);for(const r of rings){let a=t-r.t;ctx.strokeStyle=rgb(r.col,(1-a/2.6)*.24);ctx.lineWidth=1;ctx.beginPath();ctx.arc(r.x,r.y,5+a*32,0,Math.PI*2);ctx.stroke()}seeds=seeds.filter(s=>t-s.t<7);for(const s of seeds){let age=t-s.t,alpha=Math.max(0,Math.min(1,age/1.6,(7-age)/2.5)),r=10+Math.max(0,3-age)*6;glow(ctx,s.x,s.y,r,s.col,alpha*.8);glow(ctx,s.x,s.y,Math.max(1,r*.20),[255,255,255],alpha*.85)}ctx.restore();
 }
 function createSound(ac,bus){
  let disposed=false,voices=[],nodes=[],notes=chords[active?star()[0]:0],counter=0;
@@ -89,7 +108,7 @@ function liveTrail(ac,destination){
  let running=false,finished=false,last=null,lastStrike=-Infinity,travel=0,target=0,brightness=.7,strikes=0;
  function clean(){if(finished||running||tails.size)return;finished=true;src.onended?.()}
  function strike(point,w,h){
-  if(!running||tails.size>=9)return;
+  if(!running||tails.size>=19)return;
   const now=ac.currentTime,nx=clamp(point.x/w,0,1),ny=clamp(point.y/h,0,1);
   const notes=chords[star()[0]],choice=Math.min(4,Math.floor(nx*5));
   // The same chord family as the tap chime, voiced like small glass/metal wind bells.
@@ -97,9 +116,9 @@ function liveTrail(ac,destination){
   target=hz(midi);brightness=.35+.65*(1-ny);strikes++;
   const gain=ac.createGain(),panner=typeof ac.createStereoPanner==='function'?ac.createStereoPanner():null;
   if(panner){panner.pan.value=(nx-.5)*.8;gain.connect(panner).connect(mix)}else gain.connect(mix);
-  const peak=.75+Math.random()*.10,attack=.035+Math.random()*.025,decay=1.75+Math.random()*.25;
-  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(peak,now+attack);gain.gain.exponentialRampToValueAtTime(.001,now+decay);
-  const partials=[[1,.81,0],[2,.13*brightness,.78],[2.74,.05*brightness,.47],[4.08,.025*brightness,.25]];
+  const peak=.65+Math.random()*.08,attack=.035+Math.random()*.025,decay=5.4+Math.random()*.6;
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(peak,now+attack);gain.gain.exponentialRampToValueAtTime(peak*.47,now+.85);gain.gain.exponentialRampToValueAtTime(peak*.13,now+2.75);gain.gain.exponentialRampToValueAtTime(.0001,now+decay);
+  const partials=[[1,.81,0],[2,.18*brightness,2.8],[2.74,.08*brightness,1.65],[4.08,.035*brightness,.65]];
   const pairs=partials.map(([ratio,weight,duration])=>{
    const o=ac.createOscillator(),p=ac.createGain();o.type='sine';o.frequency.value=target*ratio;
    p.gain.setValueAtTime(weight,now);if(duration)p.gain.exponentialRampToValueAtTime(.0001,now+duration);
@@ -115,7 +134,7 @@ function liveTrail(ac,destination){
   last={x:point.x,y:point.y,w,h};
   if(!running)return;
   // Travel, not holding still, makes individual strikes; no oscillator glissando or drone.
-  if(now-lastStrike>=.19&&travel>=.029){travel=0;lastStrike=now;strike(point,w,h)}
+  if(now-lastStrike>=.30&&travel>=.035){travel=0;lastStrike=now;strike(point,w,h)}
  }
  const src={
   onended:null,
