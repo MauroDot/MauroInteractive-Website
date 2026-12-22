@@ -73,7 +73,7 @@ button:active:not(:disabled),button.mm-key-press:not(:disabled){transform:transl
 <script src="christmas-night.js?v=window-light"></script>
 <script src="living-valley.js?v=5"></script>
 <script src="synaptic-nocturne.js?v=5"></script>
-<script src="celestial-evolution.js?v=3"></script>
+<script src="celestial-evolution.js?v=4"></script>
 <script src="video-postcard.js"></script>
 <script>
 'use strict';
@@ -921,7 +921,7 @@ function riverWakeAudio(){
  return Promise.all([ready,riverDecoded]).then(()=>riverCtx.state==='running').catch(()=>false);
  }catch{return Promise.resolve(false)}
 }
-function riverLoudness(){return Math.min(.20,Math.pow(Number($('trailvol').value)/100,.72)*.20)*(guideOn?.22:1)}
+function riverLoudness(){const level=Math.min(.20,Math.pow(Number($('trailvol').value)/100,.72)*.20);return (world===10?Math.min(.28,level*2.05):level)*(guideOn?.22:1)}
 function riverSyncGain(){if(riverVoice)riverVoice.gain.gain.setTargetAtTime(riverLoudness(),riverCtx.currentTime,.08)}
 function riverStartAudio(h){
  const buffer=world===10?celestialTrailBuffer:riverBuffer;if(!riverEnabled||riverHold!==h||!h.active||!buffer||document.hidden||freeze||riverVoice)return;
