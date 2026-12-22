@@ -84,8 +84,16 @@ function createSound(ac,bus){
 }
 function chime(){sound?.chime()}
 function trailBuffer(ac){
- const sr=ac.sampleRate,len=sr*4,b=ac.createBuffer(1,len,sr),d=b.getChannelData(0),TAU=2*Math.PI;
- for(let i=0;i<len;i++){const t=i/sr,slow=.72+.17*Math.sin(TAU*.25*t);d[i]=slow*(.24*Math.sin(TAU*110*t+.15*Math.sin(TAU*.5*t))+.16*Math.sin(TAU*165*t+.1*Math.sin(TAU*.25*t))+.10*Math.sin(TAU*220*t+.13*Math.sin(TAU*.75*t))+.035*Math.sin(TAU*330*t)+.018*Math.sin(TAU*440*t));}return b;
+ const sr=ac.sampleRate,period=6,len=sr*period,b=ac.createBuffer(1,len,sr),d=b.getChannelData(0),TAU=2*Math.PI;
+ const bell=(t,at,f)=>{const p=(t-at+period)%period;if(p>=1.65)return 0;const env=Math.pow(Math.sin(Math.PI*p/1.65),2)*Math.exp(-p*.7);return env*(.72*Math.sin(TAU*f*p)+.18*Math.sin(TAU*f*2*p)+.065*Math.sin(TAU*f*3*p))};
+ let peak=0;
+ for(let i=0;i<len;i++){
+  const t=i/sr,breath=.80+.12*Math.sin(TAU*t/period),a=.82+.18*Math.sin(TAU*t/period+.6),c=.84+.16*Math.sin(TAU*t/period+2.4);
+  const pad=breath*(.22*Math.sin(TAU*330*t+.16*Math.sin(TAU*t/period))+.18*a*Math.sin(TAU*495*t)+.17*c*Math.sin(TAU*660*t+.10*Math.sin(TAU*t/3))+.075*Math.sin(TAU*825*t)+.035*Math.sin(TAU*991*t));
+  const glass=.23*(bell(t,0,528)+bell(t,1.55,660)+bell(t,3.05,792)+bell(t,4.55,660));
+  d[i]=pad+glass;peak=Math.max(peak,Math.abs(d[i]));
+ }
+ const normalize=.82/Math.max(peak,.01);for(let i=0;i<len;i++)d[i]*=normalize;return b;
 }
 return {base,draw,tap,addTrail,enter,leave,setPath,setStage,next,togglePause,resumeEvolution,setSpeed,subscribe,view,clear,createSound,chime,trailBuffer};
 })();
