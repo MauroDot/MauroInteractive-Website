@@ -83,17 +83,38 @@ function createSound(ac,bus){
  const obj={retune,chime,stop(){if(disposed)return;disposed=true;clearInterval(timer);for(const {gain,pair} of tails){for(const n of pair){try{n.stop?.()}catch{}n.disconnect()}gain.disconnect()}tails.clear();for(const n of nodes){try{n.stop?.()}catch{}try{n.disconnect()}catch{}}if(sound===obj)sound=null}};sound=obj;return obj;
 }
 function chime(){sound?.chime()}
-function trailBuffer(ac){
- const sr=ac.sampleRate,period=6,len=sr*period,b=ac.createBuffer(1,len,sr),d=b.getChannelData(0),TAU=2*Math.PI;
- const bell=(t,at,f)=>{const p=(t-at+period)%period;if(p>=1.65)return 0;const env=Math.pow(Math.sin(Math.PI*p/1.65),2)*Math.exp(-p*.7);return env*(.72*Math.sin(TAU*f*p)+.18*Math.sin(TAU*f*2*p)+.065*Math.sin(TAU*f*3*p))};
- let peak=0;
- for(let i=0;i<len;i++){
-  const t=i/sr,breath=.80+.12*Math.sin(TAU*t/period),a=.82+.18*Math.sin(TAU*t/period+.6),c=.84+.16*Math.sin(TAU*t/period+2.4);
-  const pad=breath*(.22*Math.sin(TAU*330*t+.16*Math.sin(TAU*t/period))+.18*a*Math.sin(TAU*495*t)+.17*c*Math.sin(TAU*660*t+.10*Math.sin(TAU*t/3))+.075*Math.sin(TAU*825*t)+.035*Math.sin(TAU*991*t));
-  const glass=.23*(bell(t,0,528)+bell(t,1.55,660)+bell(t,3.05,792)+bell(t,4.55,660));
-  d[i]=pad+glass;peak=Math.max(peak,Math.abs(d[i]));
+function liveTrail(ac,destination){
+ const mix=ac.createGain(),movement=ac.createGain(),panner=typeof ac.createStereoPanner==='function'?ac.createStereoPanner():null;
+ mix.gain.value=.8;movement.gain.value=.84;mix.connect(movement);
+ if(panner){movement.connect(panner);panner.connect(destination)}else movement.connect(destination);
+ const ratios=[1,1.5,2,2.5,3,4],weights=[.37,.23,.16,.08,.045,.023],voices=[];
+ const nodes=[mix,movement];if(panner)nodes.push(panner);
+ const lfo=ac.createOscillator(),lfoGain=ac.createGain();lfo.type='sine';lfo.frequency.value=.38;lfoGain.gain.value=.05;lfo.connect(lfoGain).connect(mix.gain);nodes.push(lfo,lfoGain);
+ const lfo2=ac.createOscillator(),lfo2Gain=ac.createGain();lfo2.type='sine';lfo2.frequency.value=.61;lfo2Gain.gain.value=.018;nodes.push(lfo2,lfo2Gain);
+ for(let i=0;i<ratios.length;i++){const osc=ac.createOscillator(),gain=ac.createGain();osc.type='sine';osc.frequency.value=330*ratios[i];osc.detune.value=i%2?2:-2;gain.gain.value=weights[i];osc.connect(gain).connect(mix);voices.push({osc,gain});nodes.push(osc,gain)}
+ lfo2.connect(lfo2Gain).connect(voices[3].gain.gain);
+ let running=false,finished=false,last=null,target=330,brightness=.7,trailSpeed=0;
+ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ function move(point,w,h){
+  if(finished||!point||!(w>0&&h>0))return;
+  const now=ac.currentTime,nx=clamp(point.x/w,0,1),ny=clamp(point.y/h,0,1),wall=performance.now();
+  if(last&&wall-last.wall<24)return;
+  const speed=last?Math.hypot(point.x-last.x,point.y-last.y)/Math.max(.025,(wall-last.wall)/1000)/Math.max(1,Math.min(w,h)):0;
+  last={x:point.x,y:point.y,wall};trailSpeed=clamp(speed*.36,0,1);brightness=.34+.66*(1-ny);
+  const notes=chords[star()[0]],choice=Math.min(2,Math.floor(nx*3));
+  const shift=notes[2]<60?12:0;target=hz(notes[2+choice]+shift);
+  voices.forEach((v,i)=>{v.osc.frequency.setTargetAtTime(target*ratios[i],now,.12+i*.025);v.gain.gain.setTargetAtTime(weights[i]*(i<2?1:.46+.70*brightness),now,.16)});
+  movement.gain.setTargetAtTime(.78+.15*trailSpeed,now,.2);if(panner)panner.pan.setTargetAtTime((nx-.5)*.7,now,.18);
  }
- const normalize=.82/Math.max(peak,.01);for(let i=0;i<len;i++)d[i]*=normalize;return b;
+ const src={
+  onended:null,
+  move,
+  start(){if(running||finished)return;running=true;for(const {osc} of voices)osc.start();lfo.start();lfo2.start()},
+  stop(when=ac.currentTime){if(finished||!running)return;for(const osc of [...voices.map(v=>v.osc),lfo,lfo2])try{osc.stop(when)}catch{}},
+  disconnect(){for(const n of nodes)try{n.disconnect()}catch{}},
+  view(){return {kind:'live-oscillators',target,brightness,trailSpeed,running:running&&!finished}}
+ };
+ voices[0].osc.onended=()=>{if(finished)return;finished=true;src.onended?.()};return src;
 }
-return {base,draw,tap,addTrail,enter,leave,setPath,setStage,next,togglePause,resumeEvolution,setSpeed,subscribe,view,clear,createSound,chime,trailBuffer};
+return {base,draw,tap,addTrail,enter,leave,setPath,setStage,next,togglePause,resumeEvolution,setSpeed,subscribe,view,clear,createSound,chime,liveTrail};
 })();
