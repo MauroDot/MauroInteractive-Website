@@ -23,3 +23,39 @@ Grass: “Grass_Footsteps.wav” by Adielees9 — https://freesound.org/people/A
 Gravel: “Footsteps_Gravel_01.wav” by BenDrain — https://freesound.org/people/BenDrain/sounds/488075/
 Four short, faded and level-adjusted step variants per source. CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
 The 3D renderer uses Three.js r188 (MIT); see vendor/THREE-LICENSE.txt.
+
+THE TURNING YEAR — evolving score and living nature soundscape (CC0 1.0)
+Independent Freesound recordings. Downloaded from each source page’s public HQ preview; no AVA assets, no paid downloads. Nature beds crossfaded and level-matched; night wolf excerpt softened. Music performances are procedurally selected and volume-matched, not claimed as original recordings.
+Distant forest wind — kyles
+https://freesound.org/people/kyles/sounds/454367/
+Asset: audio/landscape/wind.mp3 — SHA256 b24618a1255b65a1c831623089ba38da8a8d2040cdd5adeaeca798e5cc4cff2e
+Forest, close up of trees rustling in the wind — Anya_Media
+https://freesound.org/people/Anya_Media/sounds/523389/
+Asset: audio/landscape/leaves.mp3 — SHA256 d791f00e2b5ca0cec0017f9651d6d09b8f8cf515e1b741bcd4e1f71179899726
+Gentle rainfall — rasunter255
+https://freesound.org/people/rasunter255/sounds/416227/
+Asset: audio/landscape/rain.mp3 — SHA256 7dfbf38f691d6de6bc7d15699a9a0d6ae12f5f1dad62207020a239bffe80b590
+Forest birds - ambient seamless loop — Magnesus
+https://freesound.org/people/Magnesus/sounds/723913/
+Asset: audio/landscape/birds.mp3 — SHA256 c807582e97073fd9f9010914b55de57929dc2ee953c3ca7c78ebbd4cd8e8f367
+Forest Night Ambience — neverak
+https://freesound.org/people/neverak/sounds/708611/
+Asset: audio/landscape/night.mp3 — SHA256 bc1d618cdf09677b078c799822e588afe67422918615d395b8ebf81628414a78
+Southern Summer Evening Ambience with Crickets 5 — RyanKingArt
+https://freesound.org/people/RyanKingArt/sounds/746366/
+Asset: audio/landscape/crickets.mp3 — SHA256 42bb96c41aac6878cc40c608d9a22b811fc96b7458ece87c7d6e2f24ab7c8890
+Tiny trickling forest creek (loopable) — Mjeno
+https://freesound.org/people/Mjeno/sounds/405138/
+Asset: audio/landscape/creek.mp3 — SHA256 3532e73963767653d26584f88742abd534c714a9580d542c54a29dd6dcb94c0e
+Wolves howling, recorded at Wolf Haven International — Paresh
+https://freesound.org/people/Paresh/sounds/158780/
+Asset: audio/landscape/wolf.mp3 — SHA256 da33fd8426da6aabffa79aac8b626a063ade770b0969c8678be5933c39249cfa
+Sleepy Upright Piano Seamless Loop — blankie.rest
+https://freesound.org/people/blankie.rest/sounds/859607/
+Asset: audio/landscape/piano.mp3 — SHA256 99906da486d052458f12567a2504fc8f36299993a4c81d37054be3ff00afd098
+Relaxing piano-AR22-2_43 — AngeloRizzo
+https://freesound.org/people/AngeloRizzo/sounds/717150/
+Asset: audio/landscape/evening.mp3 — SHA256 46163ecb8072a8c2fff146c367b57af31fc06909ea4cbc5e8178af79f8ac22e5
+Piano Drone Loop — kkenny101
+https://freesound.org/people/kkenny101/sounds/869196/
+Asset: audio/landscape/drone.mp3 — SHA256 8c5aa7cb6413c4f09e9f51ec9cf0b56c42bb6508eadaad3ed949801df62ac153
