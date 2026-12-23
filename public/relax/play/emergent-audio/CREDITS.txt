@@ -1,0 +1,18 @@
+Emergent Geometry — independently sourced sound assets
+All source files: Creative Commons Zero (CC0 1.0 Universal)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Acquired from the public Freesound HQ preview files on December 23, 2026.
+ChaliceChime.wav — ChaliceAV
+https://freesound.org/people/ChaliceAV/sounds/509926/
+Adapted normalized as tap-chalice.wav.
+Singing Bowl Strike — Qvantor
+https://freesound.org/people/Qvantor/sounds/879800/
+Adapted as tap-bowl.wav and a crossfaded sustained trail-ring.wav.
+Ambient F Sharp Minor Ethereal Choir Pad 1 — deadrobotmusic
+https://freesound.org/people/deadrobotmusic/sounds/808032/
+Adapted as 166-second crossfaded choir-loop.mp3.
+e6596472cd3c89ed432b8c07a406de7dd2314507038f9d7b8bac3a38b0edde60  tap-bowl.wav
+ef45c996732d1fc5a574843d09c096eff790aed28f2d8f73ef5d4c24364bc6f6  tap-chalice.wav
+c0c3d45242474fb4b4f2280e135dfd82a474aa67dd5038c76b9ac8173961f18e  trail-ring.wav
+0a1b8fbf666e63cf8426641cd045f8b39dfc59d4a6009db7a56176eb6e626acb  choir-loop.mp3
