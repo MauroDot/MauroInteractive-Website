@@ -1,0 +1,73 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:03.040
+Welcome back to The Singularity Effect.
+
+00:00:03.280 --> 00:00:06.560
+In this development update, we're taking rocky planets beyond
+
+00:00:06.640 --> 00:00:10.560
+surface textures, and giving them genuine three-dimensional geological
+
+00:00:10.640 --> 00:00:11.400
+relief.
+
+00:00:11.840 --> 00:00:14.880
+As we approach in the cockpit, mountains, valleys and
+
+00:00:14.960 --> 00:00:17.400
+ridges actually break the horizon.
+
+00:00:26.540 --> 00:00:29.100
+Switch to the chase camera and the same landscape
+
+00:00:29.180 --> 00:00:30.420
+remains intact.
+
+00:00:35.790 --> 00:00:39.070
+Even the moons now have recessed impact basins, raised
+
+00:00:39.150 --> 00:00:40.990
+rims and overlapping craters.
+
+00:00:46.390 --> 00:00:50.310
+Six geological profiles give worlds distinct personalities:
+
+00:00:50.390 --> 00:00:54.870
+barren, volcanic, frozen, desert, metal-rich, and
+
+00:00:55.030 --> 00:00:56.070
+airless regolith.
+
+00:00:56.700 --> 00:00:59.900
+The terrain is generated from persistent visual seeds, so
+
+00:00:59.940 --> 00:01:01.820
+you can return to the same landmarks.
+
+00:01:02.800 --> 00:01:05.760
+Here's the difference between the previous detailed renderer, the
+
+00:01:05.840 --> 00:01:08.640
+new geological shading on a flat sphere, and the
+
+00:01:08.720 --> 00:01:10.400
+new displaced geometry.
+
+00:01:10.760 --> 00:01:14.440
+The simulation's gravity and orbital behavior remain unchanged.
+
+00:01:14.880 --> 00:01:17.280
+This is actual development gameplay.
+
+00:01:17.360 --> 00:01:20.880
+Engineering verification has passed with warnings, with physical owner
+
+00:01:20.960 --> 00:01:24.160
+testing still ahead. Landing and terrain collision are not
+
+00:01:24.240 --> 00:01:25.440
+part of this update.
+
+00:01:25.480 --> 00:01:29.040
+I'm Thomas Mauro, and this is The Singularity Effect.
