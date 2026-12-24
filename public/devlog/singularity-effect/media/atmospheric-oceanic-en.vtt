@@ -1,0 +1,67 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:02.746
+Welcome back to The Singularity Effect.
+
+00:00:03.240 --> 00:00:07.425
+In our last update, we began to give each
+planet its own geological identity.
+
+00:00:07.835 --> 00:00:10.635
+Now, we're building the environment
+around that terrain.
+
+00:00:11.198 --> 00:00:13.330
+Clouds move independently of the surface.
+
+00:00:13.743 --> 00:00:20.345
+Oceans follow the existing height field, so changing
+the sea level reveals or submerges actual geological features.
+
+00:00:20.756 --> 00:00:24.631
+And atmospheric scattering changes how a world looks
+when you approach the horizon.
+
+00:00:25.116 --> 00:00:29.200
+From the cockpit, I can cross the boundary between day and night,
+
+00:00:29.200 --> 00:00:33.464
+watch the stellar disc disappear behind the planet,
+and reverse course to see the sunrise again.
+
+00:00:33.993 --> 00:00:39.047
+These are real captures from the current Unreal Engine
+development build, not a pre-rendered cinematic.
+
+00:00:55.045 --> 00:00:58.900
+There are seven environmental presets,
+from dusty and hazy worlds
+
+00:00:58.900 --> 00:01:02.442
+to frozen, volcanic, ocean-covered, and airless bodies.
+
+00:01:08.895 --> 00:01:12.200
+You can customize the atmosphere, clouds,
+and water on each individual planet,
+
+00:01:12.200 --> 00:01:15.974
+even in a system illuminated by two stars.
+
+00:01:23.451 --> 00:01:29.379
+The engineering comparison matched nearly eighty thousand physics
+records without a recorded difference at the measured precision.
+
+00:01:29.836 --> 00:01:35.199
+The environmental visuals are still approximations,
+and landing on a planet is not part of this milestone yet.
+
+00:01:35.743 --> 00:01:38.803
+This is TSE, zero zero eight C.
+
+00:01:39.252 --> 00:01:43.159
+We're getting closer to a universe that feels
+like a place you can actually explore.
+
+00:01:43.625 --> 00:01:47.540
+Physical review is still underway,
+and I'm excited to see where we go from here.
