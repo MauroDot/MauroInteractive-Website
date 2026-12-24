@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#07111e">
   <title>The Singularity Effect: From Unity to Unreal | Mauro Interactive Devlog</title>
-  <meta name="description" content="Thomas Mauro revisits his original Unity black hole sandbox in Unreal Engine, with geological terrain, planetary rendering, stellar evolution, supernova flybys, black hole mergers and the Cosmic Sandbox.">
+  <meta name="description" content="Thomas Mauro revisits his original Unity black hole sandbox in Unreal Engine, with atmospheric and oceanic worlds, geological terrain, planetary rendering, stellar evolution, supernova flybys, black hole mergers and the Cosmic Sandbox.">
   <link rel="canonical" href="https://maurointeractive.com/devlog/singularity-effect/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="The Singularity Effect: From Unity to Unreal">
-  <meta property="og:description" content="From a Unity gravity experiment to an interactive Unreal sandbox with displaced geological terrain.">
+  <meta property="og:description" content="From a Unity gravity experiment to an interactive Unreal sandbox with atmospheric horizons, clouds and oceans.">
   <meta property="og:url" content="https://maurointeractive.com/devlog/singularity-effect/">
-  <meta property="og:image" content="https://maurointeractive.com/devlog/singularity-effect/media/geological-terrain-poster.webp">
-  <meta property="og:image:alt" content="A rendered planet seen from space in The Singularity Effect">
+  <meta property="og:image" content="https://maurointeractive.com/devlog/singularity-effect/media/atmospheric-oceanic-poster.webp">
+  <meta property="og:image:alt" content="A stellar sunrise over the atmospheric rim of a planet in The Singularity Effect">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/assets/css/site.css">
   <link rel="stylesheet" href="/assets/css/devlog.css">
@@ -29,7 +29,30 @@
     <p class="lead">From a Unity black hole experiment to an Unreal Engine space sandbox.</p>
     <p class="byline">Thomas Mauro &middot; <time datetime="2026-12-11">December 11, 2026</time></p>
     <figure class="tse-hero"><a href="media/03-observatory.webp"><img src="media/03-observatory.webp" width="1440" height="810" alt="A bright orange accretion disk bends around the central shadow of Cygnus against a purple starfield."></a></figure>
-    <nav class="tse-jump" aria-label="In this devlog"><a href="#geological-terrain">Latest: Geological terrain</a><a href="#planetary-rendering">Planetary rendering</a><a href="#full-walkthrough">Full sandbox walkthrough</a><a href="#original-unity">Play the Unity original</a><a href="#stellar-evolution">Supernova flyby</a><a href="#black-hole-mergers">Black hole mergers</a><a href="#seeded-systems">Seeded systems</a><a href="#spacecraft-cameras">Spacecraft cameras</a><a href="#cosmic-sandbox">Cosmic Sandbox</a><a href="#origins">Unity origins</a><a href="#gravity">What changed</a><a href="#footage">Gameplay footage</a></nav>
+    <nav class="tse-jump" aria-label="In this devlog"><a href="#atmospheric-oceanic-worlds">Latest: Atmospheric &amp; oceanic worlds</a><a href="#geological-terrain">Geological terrain</a><a href="#planetary-rendering">Planetary rendering</a><a href="#full-walkthrough">Full sandbox walkthrough</a><a href="#original-unity">Play the Unity original</a><a href="#stellar-evolution">Supernova flyby</a><a href="#black-hole-mergers">Black hole mergers</a><a href="#seeded-systems">Seeded systems</a><a href="#spacecraft-cameras">Spacecraft cameras</a><a href="#cosmic-sandbox">Cosmic Sandbox</a><a href="#origins">Unity origins</a><a href="#gravity">What changed</a><a href="#footage">Gameplay footage</a></nav>
+    <section id="atmospheric-oceanic-worlds" aria-labelledby="atmospheric-oceanic-title">
+      <p class="eyebrow">Planetary environments &middot; <time datetime="2026-12-23">December 23, 2026</time></p>
+      <h2 id="atmospheric-oceanic-title">Atmospheric &amp; Oceanic Worlds</h2>
+      <p>TSE-008C-RC01 builds an environment around the procedural geological terrain. Cloud layers move independently, water follows the existing height field, and an atmospheric limb changes with the star's position. Fly across the day-night boundary, watch the star slip behind the horizon, and reverse course for an orbital sunrise.</p>
+      <figure>
+        <video controls playsinline preload="none" poster="media/atmospheric-oceanic-poster.webp" aria-label="Atmospheric and oceanic worlds devlog narrated by Thomas Mauro" width="1920" height="1080">
+          <source src="media/atmospheric-oceanic-devlog.mp4" type="video/mp4">
+          <track kind="captions" src="media/atmospheric-oceanic-en.vtt" srclang="en" label="English">
+          <a href="media/atmospheric-oceanic-devlog.mp4">Open the atmospheric and oceanic worlds devlog</a>
+        </video>
+        <figcaption>2:01 of actual packaged Unreal Engine gameplay. Narration: Thomas Mauro (Tommy 2 AI voice via ElevenLabs). Music: <cite>Cosmic Web</cite> (Suno). Optional English captions. <a href="media/atmospheric-oceanic-devlog.mp4">Open the video directly</a>.</figcaption>
+      </figure>
+      <h3>What to watch for</h3>
+      <ul>
+        <li><strong>0:05:</strong> Independent clouds, geological coastlines and water.</li>
+        <li><strong>0:24:</strong> Atmospheric scattering, the stellar disc disappearing at sunset and reappearing during sunrise.</li>
+        <li><strong>0:54:</strong> Seven environment presets: temperate, dusty, hazy, frozen, volcanic, ocean and airless.</li>
+        <li><strong>1:12:</strong> Independent atmosphere, cloud and sea-level controls; binary-star illumination and persistent environmental settings.</li>
+      </ul>
+      <h3>Evidence and current status</h3>
+      <p>The engineering report records 89 passing Editor tests, 28 passing Windows packaged regressions, nine compatible historical saves and 79,088 matched physics records without a difference at logged precision. Rendering remains separate from the authoritative simulation.</p>
+      <p><strong>Owner review update:</strong> after this footage was narrated, Thomas reported all 20 physical checks passed on December 23. Engineering remains PASS WITH WARNINGS. The atmospheric scattering, clouds and ocean reflections are visual approximations, and planet landing and atmospheric flight physics are not implemented in this milestone. Prior documented stress-performance and celestial-destruction limitations remain. This is a private development build showcased through footage, not a playable public release or a scientific-grade simulation.</p>
+    </section>
     <section id="geological-terrain" aria-labelledby="geological-terrain-title">
       <p class="eyebrow">Geological terrain &middot; <time datetime="2026-12-23">December 23, 2026</time></p>
       <h2 id="geological-terrain-title">When rocky worlds break the horizon</h2>
