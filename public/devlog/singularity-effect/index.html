@@ -9,10 +9,10 @@
   <link rel="canonical" href="https://maurointeractive.com/devlog/singularity-effect/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="The Singularity Effect: From Unity to Unreal">
-  <meta property="og:description" content="Explore enhanced stellar surfaces, prominences, flares and coronal mass ejections in actual Unreal Engine gameplay.">
+  <meta property="og:description" content="Watch actual Unreal Engine gameplay featuring gravitational lensing, tidal disruption, bipolar jets, and the fictional black-hole gateway.">
   <meta property="og:url" content="https://maurointeractive.com/devlog/singularity-effect/">
-  <meta property="og:image" content="https://maurointeractive.com/devlog/singularity-effect/media/stellar-activity-poster.webp">
-  <meta property="og:image:alt" content="A glowing orange stellar prominence above a detailed stellar limb">
+  <meta property="og:image" content="https://maurointeractive.com/devlog/singularity-effect/media/gravity-unleashed-poster.webp">
+  <meta property="og:image:alt" content="A luminous accretion disk and photon-ring-inspired shadow against a distorted starfield">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/assets/css/site.css">
   <link rel="stylesheet" href="/assets/css/devlog.css">
@@ -29,7 +29,33 @@
     <p class="lead">From a Unity black hole experiment to an Unreal Engine space sandbox.</p>
     <p class="byline">Thomas Mauro &middot; <time datetime="2026-12-11">December 11, 2026</time></p>
     <figure class="tse-hero"><a href="media/03-observatory.webp"><img src="media/03-observatory.webp" width="1440" height="810" alt="A bright orange accretion disk bends around the central shadow of Cygnus against a purple starfield."></a></figure>
-    <nav class="tse-jump" aria-label="In this devlog"><a href="#stellar-activity">Latest: Stellar activity</a><a href="#gas-giants-storms-rings">Gas giants, storms &amp; rings</a><a href="#atmospheric-oceanic-worlds">Atmospheric &amp; oceanic worlds</a><a href="#geological-terrain">Geological terrain</a><a href="#planetary-rendering">Planetary rendering</a><a href="#full-walkthrough">Full sandbox walkthrough</a><a href="#original-unity">Play the Unity original</a><a href="#stellar-evolution">Supernova flyby</a><a href="#black-hole-mergers">Black hole mergers</a><a href="#seeded-systems">Seeded systems</a><a href="#spacecraft-cameras">Spacecraft cameras</a><a href="#cosmic-sandbox">Cosmic Sandbox</a><a href="#origins">Unity origins</a><a href="#gravity">What changed</a><a href="#footage">Gameplay footage</a></nav>
+    <nav class="tse-jump" aria-label="In this devlog"><a href="#gravity-unleashed">Latest: Gravity Unleashed</a><a href="#stellar-activity">Stellar activity</a><a href="#gas-giants-storms-rings">Gas giants, storms &amp; rings</a><a href="#atmospheric-oceanic-worlds">Atmospheric &amp; oceanic worlds</a><a href="#geological-terrain">Geological terrain</a><a href="#planetary-rendering">Planetary rendering</a><a href="#full-walkthrough">Full sandbox walkthrough</a><a href="#original-unity">Play the Unity original</a><a href="#stellar-evolution">Supernova flyby</a><a href="#black-hole-mergers">Black hole mergers</a><a href="#seeded-systems">Seeded systems</a><a href="#spacecraft-cameras">Spacecraft cameras</a><a href="#cosmic-sandbox">Cosmic Sandbox</a><a href="#origins">Unity origins</a><a href="#gravity">What changed</a><a href="#footage">Gameplay footage</a></nav>
+    <section id="gravity-unleashed" aria-labelledby="gravity-unleashed-title">
+      <p class="eyebrow">Black holes, disruption &amp; traversal &middot; <time datetime="2026-12-26">December 26, 2026</time></p>
+      <h2 id="gravity-unleashed-title">Gravity Unleashed</h2>
+      <p>Space is becoming a place to explore and experiment with, rather than just a backdrop. TSE-008F-RC01 brings the black hole into focus: a distorted starfield, a luminous photon-ring-inspired shadow, and independently circulating accretion material. Stars, moons, and gas giants can stretch, shed material and break apart in close gravitational encounters.</p>
+      <p class="eyebrow">Video contains bright accretion effects, fast cockpit movement and celestial destruction.</p>
+      <figure>
+        <video controls playsinline preload="none" poster="media/gravity-unleashed-poster.webp" aria-label="Gravity Unleashed actual Singularity Effect gameplay reel" width="1280" height="720">
+          <source src="media/gravity-unleashed-devlog.mp4" type="video/mp4">
+          <track kind="chapters" src="media/gravity-unleashed-chapters.vtt" srclang="en" label="Gravity Unleashed chapters">
+          <a href="media/gravity-unleashed-devlog.mp4">Open the Gravity Unleashed demo reel</a>
+        </video>
+        <figcaption>1:56 of actual packaged Unreal Engine gameplay, edited for this devlog. Music: <cite>Cosmic Web: Where Starlight Returns</cite> by Thomas Mauro, originally created for Midnight Mycelium using Suno. No narration. <a href="media/gravity-unleashed-devlog.mp4">Open the video directly</a>.</figcaption>
+      </figure>
+      <h3>What to watch for</h3>
+      <ul>
+        <li><strong>0:09:</strong> The central shadow, warped background and luminous accretion disk.</li>
+        <li><strong>0:21:</strong> Stellar material streams away from a tidal encounter; rocky material and moon fragments follow.</li>
+        <li><strong>0:49:</strong> Blue gaseous streams strip away from a gas giant, with independent motion around the black hole.</li>
+        <li><strong>1:09:</strong> Competing black holes and bipolar jets.</li>
+        <li><strong>1:21:</strong> The fictional gateway assembles and its rings counter-rotate. Cockpit traversal leads into a generated solar system.</li>
+      </ul>
+      <h3>Independent engineering review</h3>
+      <p>In a fresh isolated run on Titan at native 5120 &times; 1440, the final packaged cycle passed 112/112 checks across 33,974 frames, with a 9.09 ms frame-time p95 and a 21.16 ms worst sampled frame. No GPU timeout or frame above 33.33 ms was observed in that cycle. This is a controlled measurement, not a general performance guarantee.</p>
+      <p>Fresh normal-speed scripted player-facing encounters separately demonstrated lunar fragmentation and gas-giant material stripping, including ordinary and tidal placements. The two original TSE-007C physical failures remain preserved in their historical record. Independent evidence supports 38 of 40 review gates; physical exposure comfort and hardware input review remain pending. This reel is a development preview, not a release or RC01 owner acceptance.</p>
+      <p>The black-hole optics, tidal visuals and jets are science-inspired game representations, not a full relativistic simulation. The gateway and inter-system traversal are fictional technology. A more dramatic sense of gravitational distortion and motion during entry is a future refinement.</p>
+    </section>
     <section id="stellar-activity" aria-labelledby="stellar-activity-title">
       <p class="eyebrow">Stellar activity &middot; <time datetime="2026-12-26">December 26, 2026</time></p>
       <h2 id="stellar-activity-title">Living Stars: Into the Prominence</h2>
