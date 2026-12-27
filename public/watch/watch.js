@@ -26,7 +26,7 @@
       alias.setCustomValidity(permission.value === 'credit' && !name ? 'Enter an alias to be credited, or choose anonymous.' : '');
       message.setCustomValidity(!reason || (guest && reason.length < 10) ? 'Please describe what you want to share.' : '');
       if (!form.reportValidity()) return;
-      const subject = guest ? 'Dead Air | Call-in request' : 'Dead Air | Listener message';
+      const subject = guest ? 'Observatory of the Unknown | Call-in request' : 'Observatory of the Unknown | Listener message';
       const mode = (guest ? guestPermissions : listenerPermissions)[permission.value];
       if (!mode) return;
       const lines = [
